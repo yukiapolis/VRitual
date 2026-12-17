@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: a623f8cec92512b44b41badce9b15c32
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 305629
+  packageName: Customizable Rocks and Cliffs PBR - Sample
+  packageVersion: 1.0
+  assetPath: Assets/PolishedSurfaces/System_RockSet_Sample/Art/Materials/2. URP/M_RockSet_01_Master_2_Medium_Sample.mat
+  uploadId: 822038

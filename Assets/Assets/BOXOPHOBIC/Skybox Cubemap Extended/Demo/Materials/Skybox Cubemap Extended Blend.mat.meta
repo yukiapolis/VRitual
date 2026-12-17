@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: a1a12cfab8f6f6a41940343c2a10b97c
+timeCreated: 1513355756
+licenseType: Store
+NativeFormatImporter:
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 107400
+  packageName: FREE Skybox Extended Shader
+  packageVersion: 2.4.0
+  assetPath: Assets/BOXOPHOBIC/Skybox Cubemap Extended/Demo/Materials/Skybox Cubemap
+    Extended Blend.mat
+  uploadId: 812646

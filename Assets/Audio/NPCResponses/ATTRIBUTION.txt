@@ -1,0 +1,8 @@
+MMM audio supplied and selected by the user: /Users/yuki/Downloads/MMM.m4a
+Selected source: Male Voice "hmm mmm mm" lip smacking
+Creator: SCICOFILMS.com
+Source: https://freesound.org/people/SCICOFILMS.com/sounds/440844/
+License displayed on the selected page: Creative Commons Attribution NonCommercial 3.0
+License: https://creativecommons.org/licenses/by-nc/3.0/
+Modification: converted supplied AAC/M4A to mono PCM 16-bit WAV at 48 kHz; no deliberate trimming or time stretching. Original user file preserved in Downloads.
+The supplied file is recorded as user-provided; its bitstream was not independently compared with the source download.

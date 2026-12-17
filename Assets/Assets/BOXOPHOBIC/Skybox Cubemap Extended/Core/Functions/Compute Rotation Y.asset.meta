@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 0a384bc170eac9f43b8c82d1f6996803
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 107400
+  packageName: FREE Skybox Extended Shader
+  packageVersion: 2.4.0
+  assetPath: Assets/BOXOPHOBIC/Skybox Cubemap Extended/Core/Functions/Compute Rotation
+    Y.asset
+  uploadId: 812646

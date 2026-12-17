@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: de5015d36a2c85c4ab0b81dd2dcd354b
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 201914
+  packageName: Ancient Ruins and Plants
+  packageVersion: 1.0
+  assetPath: Assets/AncientRuins/TextureMaterials/M_AncientRuins_Plants.mat
+  uploadId: 449917

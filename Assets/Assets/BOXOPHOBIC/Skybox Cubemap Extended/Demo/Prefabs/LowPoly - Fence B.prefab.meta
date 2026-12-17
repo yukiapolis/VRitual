@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 0dc8674676007894b9f460a331f4f2fd
+timeCreated: 1492248817
+licenseType: Store
+NativeFormatImporter:
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 107400
+  packageName: FREE Skybox Extended Shader
+  packageVersion: 2.4.0
+  assetPath: Assets/BOXOPHOBIC/Skybox Cubemap Extended/Demo/Prefabs/LowPoly - Fence
+    B.prefab
+  uploadId: 812646

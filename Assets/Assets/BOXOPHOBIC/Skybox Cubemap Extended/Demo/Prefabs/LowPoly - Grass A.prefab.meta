@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 1c4c9de41c62521489059b56f8488d6a
+timeCreated: 1492255353
+licenseType: Store
+NativeFormatImporter:
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 107400
+  packageName: FREE Skybox Extended Shader
+  packageVersion: 2.4.0
+  assetPath: Assets/BOXOPHOBIC/Skybox Cubemap Extended/Demo/Prefabs/LowPoly - Grass
+    A.prefab
+  uploadId: 812646

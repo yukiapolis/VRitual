@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: c4a7c266d7e7efa41a03da2944f2110e
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 8574412962073106934
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 242437
+  packageName: Low Poly Tropical Island Lite
+  packageVersion: 1.0
+  assetPath: Assets/LowPolyTropicalEnvironment_LITE/Terrain/TerrainLayer/Grass_Lite.terrainlayer
+  uploadId: 617978

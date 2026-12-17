@@ -1,0 +1,5 @@
+Rustic Wooden Chair
+Author: harbi515 (https://sketchfab.com/harbi515)
+Source: https://sketchfab.com/3d-models/rustic-wooden-chair-5ce5c2187079462b9993c623f7efa6d3
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: Converted GLB geometry to OBJ, flipped texture V coordinates, extracted textures and repacked metallic/smoothness. No mesh simplification. Scene scaling and placement may differ.

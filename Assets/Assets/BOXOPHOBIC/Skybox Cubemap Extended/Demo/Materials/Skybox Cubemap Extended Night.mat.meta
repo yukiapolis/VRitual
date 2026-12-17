@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 023eb6e420d0b2c4f8c813b6491bd38c
+timeCreated: 1513355756
+licenseType: Store
+NativeFormatImporter:
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 107400
+  packageName: FREE Skybox Extended Shader
+  packageVersion: 2.4.0
+  assetPath: Assets/BOXOPHOBIC/Skybox Cubemap Extended/Demo/Materials/Skybox Cubemap
+    Extended Night.mat
+  uploadId: 812646

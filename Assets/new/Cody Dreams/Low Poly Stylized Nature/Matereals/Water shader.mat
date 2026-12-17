@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-6798689690726041418
+MonoBehaviour:
+  m_ObjectHideFlags: 11
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  version: 10
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Water shader
+  m_Shader: {fileID: -6465566751694194690, guid: 715a92634aaea32418d3699be4cf258f, type: 3}
+  m_Parent: {fileID: 2100000, guid: 151523fbef4a0b144b91bc397685a325, type: 2}
+  m_ModifiedSerializedProperties: 22
+  m_ValidKeywords: []
+  m_InvalidKeywords:
+  - _EMISSION
+  - _SURFACE_TYPE_TRANSPARENT
+  m_LightmapFlags: 2
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses:
+  - MOTIONVECTORS
+  m_LockedProperties: _foam_speed
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Blend: 0
+    - _BlendModePreserveSpecular: 0
+    - _CastShadows: 0
+    - _Cull: 0
+    - _Deepness: 4.43
+    - _DstBlend: 10
+    - _DstBlendAlpha: 10
+    - _Glossiness: 0.5
+    - _Refraction_Speed: 0.01
+    - _Refraction_stength: 0.5
+    - _SrcBlend: 5
+    - _SrcBlendAlpha: 1
+    - _Strength: 0.219
+    - _WorkflowMode: 0
+    - _ZTest: 2
+    - _amplitute: 1
+    - _length: 0
+    - _smotness: 1
+    - _speed: 0.1
+    - _wave_height: 0.94
+    - _wave_strength: 0.3
+    m_Colors:
+    - _Foam_color: {r: 0.8726415, g: 1, b: 0.9305521, a: 0.5882353}
+    - _Horizon_color: {r: 0, g: 0.7283535, b: 1, a: 0.5882353}
+    - _Shallow_color: {r: 0.3254902, g: 1, b: 0.8325388, a: 0.19607843}
+    - _deep_color: {r: 0, g: 0.3717215, b: 0.6698113, a: 0.39215687}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

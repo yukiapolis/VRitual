@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 40d92e5883ba7bf4ea4be6ccde1c4331
+timeCreated: 1517938592
+licenseType: Store
+DefaultImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 107400
+  packageName: FREE Skybox Extended Shader
+  packageVersion: 2.4.0
+  assetPath: Assets/BOXOPHOBIC/Skybox Cubemap Extended/Demo/Demo Night.unity
+  uploadId: 812646
