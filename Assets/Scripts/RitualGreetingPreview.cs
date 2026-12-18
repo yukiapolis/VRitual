@@ -38,7 +38,7 @@ public class RitualGreetingPreview : MonoBehaviour
     protected void SetStage(string s){if(hint)hint.Clear();Stage=s;if(s=="AwaitStanding"){standingConfirmed=false;standingHold=0;}if(s=="AwaitSitting"){sittingConfirmed=false;sittingHold=0;}Debug.Log("["+Label+"] "+s,this);}
     protected void Block(string s){Failure=s;SetStage("Blocked");if(hint)hint.ShowImmediate("Interaction paused");Debug.LogError("["+Label+"] "+s,this);}
     protected IEnumerator Start(){yield return WaitBeforeSetup();if(Failure!=null)yield break;yield return SetUp();}
-    protected IEnumerator SetUp(){yield return null;var arrival=opening.GetComponent<RitualArrivalPlacement>();if(arrival){while(!arrival.Ready){if(arrival.Failure!=null){Block(arrival.Failure);yield break;}yield return null;}}player=FindFirstObjectByType<PlayerController>();if(!player){Block("Missing player");yield break;}maleMode=RitualSession.SelectedGender==Gender.Male;center=RitualArrivalPlacement.SeatPosition(player);center.y=0;forward=Vector3.ProjectOnPlane((opening.maleSeat.position+opening.femaleSeat.position)*.5f-center,Vector3.up).normalized;right=Vector3.Cross(Vector3.up,forward);chair=opening.playerChair.transform;
+    protected IEnumerator SetUp(){yield return null;if(!opening || !opening.Space){Block("Missing RitualArea bindings");yield break;}var arrival=opening.GetComponent<RitualArrivalPlacement>();if(arrival){while(!arrival.Ready){if(arrival.Failure!=null){Block(arrival.Failure);yield break;}yield return null;}}player=FindFirstObjectByType<PlayerController>();if(!player){Block("Missing player");yield break;}maleMode=RitualSession.SelectedGender==Gender.Male;center=RitualArrivalPlacement.SeatPosition(player);forward=Vector3.ProjectOnPlane((opening.maleSeat.position+opening.femaleSeat.position)*.5f-center,Vector3.up).normalized;right=Vector3.Cross(Vector3.up,forward);chair=opening.playerChair.transform;
         MakeUI();
         if (AutoStart) { yield return Greeting(); yield break; }
         opening.greetingReady.AddListener(Begin);
@@ -122,8 +122,7 @@ public class RitualGreetingPreview : MonoBehaviour
             SetStage("MovingChair");
             ClearSeat(opening.male);
             yield return new WaitForSeconds(1f);
-            var b = chair.GetComponentsInChildren<Renderer>(true).FirstBounds();
-            var chairCenter = new Vector3(b.center.x, 0f, b.center.z);
+            var chairCenter = chair.Find("FloorCenter").position;
             yield return Move(opening.male, center - right * 1.3f);
             if (Failure != null) yield break;
             yield return Move(opening.male, chairCenter - forward * .48f);
@@ -134,7 +133,7 @@ public class RitualGreetingPreview : MonoBehaviour
             chairTravel = 0f;
             chairSlidePlayed = false;
             carryChair = true;
-            yield return Move(opening.male, opening.male.position - right * 1.15f);
+            yield return Move(opening.male, opening.male.position + (opening.Space.Anchor("SpareChairStorage").position - chairCenter));
             carryChair = false;
             ReleaseHands(opening.maleVisible.GetComponent<UniversalIKController>());
             if (Failure != null)
@@ -238,7 +237,7 @@ public class RitualGreetingPreview : MonoBehaviour
         ClearSeat(host);
         yield return Move(host, seat.position);
         if (Failure != null) yield break;
-        yield return Face(host, center);
+        yield return Face(host, host.position + seat.forward);
         if (sit)
         {
             SetBool(host, chairSeat ? "Sit" : "SitDown", true);
@@ -310,7 +309,7 @@ public class RitualGreetingPreview : MonoBehaviour
         if(shoulders){npcHandL.position=player.playerAnimator.GetBoneTransform(HumanBodyBones.RightUpperArm).position; npcHandR.position=player.playerAnimator.GetBoneTransform(HumanBodyBones.LeftUpperArm).position;ApplyHands(ik,npcHandL,npcHandR);}
         if (feet) ApplyFootReach();
         if(lean&&visible){var spine=visible.GetBoneTransform(HumanBodyBones.Spine);if(spine&&maleMode)spine.rotation=Quaternion.AngleAxis(8,actor.right)*spine.rotation;if(headTarget)ik.SetHeadTarget(headTarget,true);else if(feet)ik.SetHeadTarget(footR,true);}
-        if(carryChair){var delta=opening.male.position-chairLastMale;chair.position+=delta;chairLastMale=opening.male.position;PlayChairSlideAfterMovement(delta);var b=chair.GetComponentsInChildren<Renderer>(true).FirstBounds();var l=TargetCached("ChairGripLeft");var r=TargetCached("ChairGripRight");l.position=b.center-forward*.3f-right*.2f+Vector3.up*.25f;r.position=b.center-forward*.3f+right*.2f+Vector3.up*.25f;ApplyHands(opening.maleVisible.GetComponent<UniversalIKController>(),l,r);}}
+        if(carryChair){var delta=opening.male.position-chairLastMale;chair.position+=delta;chairLastMale=opening.male.position;PlayChairSlideAfterMovement(delta);var l=chair.Find("GripLeft");var r=chair.Find("GripRight");ApplyHands(opening.maleVisible.GetComponent<UniversalIKController>(),l,r);}}
     void ApplyFootReach()
     {
         var toeOffset = RitualArrivalPlacement.SeatForward(player) * .06f + Vector3.up * .05f;
@@ -355,7 +354,6 @@ public class RitualGreetingPreview : MonoBehaviour
     void MakeUI(){var go=new GameObject("GreetingInstructions");go.transform.SetParent(transform,false);var canvas=go.AddComponent<Canvas>();canvas.renderMode=RenderMode.WorldSpace;var rect=go.GetComponent<RectTransform>();rect.sizeDelta=new Vector2(650,140);rect.localScale=Vector3.one*.001f;ui=rect;var text=new GameObject("Text");text.transform.SetParent(rect,false);prompt=text.AddComponent<TextMeshProUGUI>();prompt.rectTransform.sizeDelta=new Vector2(650,140);prompt.fontSize=28;prompt.alignment=TextAlignmentOptions.Center;prompt.color=Color.white;prompt.raycastTarget=false;hint=text.AddComponent<RitualDelayedHint>();hint.Bind(prompt);Show("");}
     void Show(string s,string fallback=""){if(hint)hint.Request(s,fallback);}
     Transform Target(string n){var t=new GameObject(n).transform;t.SetParent(transform,false);return t;}
-    Transform TargetCached(string n){var t=transform.Find(n);return t?t:Target(n);}
     Transform Goal(string n,Transform bone){var t=new GameObject(n).transform;t.SetParent(bone,false);t.position=bone.position+actor.forward*.06f;return t;}
     Renderer Marker(Transform goal){var go=GameObject.CreatePrimitive(PrimitiveType.Sphere);Destroy(go.GetComponent<Collider>());go.transform.SetParent(goal,false);go.transform.localScale=Vector3.one*(.06f/Mathf.Abs(goal.lossyScale.x));return go.GetComponent<Renderer>();}
     Material Material(Color c){var m=new Material(Shader.Find("Unlit/Color"));m.color=c;return m;}

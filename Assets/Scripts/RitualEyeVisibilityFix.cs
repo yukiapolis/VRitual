@@ -47,6 +47,8 @@ public sealed class RitualEyeVisibilityFix : MonoBehaviour
                 {originalLayers[r]=r.gameObject.layer;r.gameObject.layer=layer;}
             yield break;
         }
+        // The first-person branch above always wins, even on a misconfigured rig.
+        if (GetComponent<RitualHostRigBindings>()) yield break;
         var seen=new HashSet<string>();
         foreach(var eye in GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(r=>IsEye(r)&&r.GetComponentInParent<Animator>()==animator))
         {

@@ -1,5 +1,6 @@
 using System.Collections;
 // Same choreography, independent execution state and metrics, gated by the completed meal.
+[UnityEngine.DefaultExecutionOrder(200)]
 public sealed class RitualSecondBowPreview : RitualFirstBowPreview
 {
     public RitualHostMealPreview meal;

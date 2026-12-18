@@ -1,5 +1,6 @@
 using System.Collections;
 // Third execution of the shared choreography, with independent state and counters.
+[UnityEngine.DefaultExecutionOrder(200)]
 public sealed class RitualThirdBowPreview : RitualFirstBowPreview
 {
     public RitualFinalConversationPreview conversation;

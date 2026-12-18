@@ -7,6 +7,7 @@ using UnityEngine.Events;
 // Attached only to the opening-flow diagnostic copy.
 public class RitualOpeningPreview : MonoBehaviour
 {
+    public RitualSpaceBindings Space { get; internal set; }
     public Transform male, female, maleSeat, femaleSeat, tableApproach, maleEntrance, femaleEntrance;
     public Animator maleVisible, femaleVisible;
     public GameObject carriedBasin, tableBasin, playerChair;
@@ -41,6 +42,7 @@ public class RitualOpeningPreview : MonoBehaviour
 
     private void Awake()
     {
+        if (!Space) { Fail("Missing or invalid RitualArea bindings"); return; }
         HideHostUntilPlaced(male);
         HideHostUntilPlaced(female);
     }
@@ -58,6 +60,7 @@ public class RitualOpeningPreview : MonoBehaviour
 
     private IEnumerator Start()
     {
+        if (!Alive) yield break;
         var arrival = GetComponent<RitualArrivalPlacement>();
         isMale = RitualSession.SelectedGender == Gender.Male;
         if (arrival)
@@ -68,7 +71,7 @@ public class RitualOpeningPreview : MonoBehaviour
                 yield return null;
             }
         }
-        player=FindFirstObjectByType<PlayerController>();
+        player=Space.player;
         if(!player || !RitualSession.HasSelection) { Fail("Choose a role through the test courtyard first."); yield break; }
         if (enableWatchAgain && !TryGetComponent<RitualWatchAgain>(out _))
             gameObject.AddComponent<RitualWatchAgain>();
@@ -126,7 +129,7 @@ public class RitualOpeningPreview : MonoBehaviour
     private bool Place(Transform host,Vector3 position)
     {
         NavMeshHit hit; if(!NavMesh.SamplePosition(position,out hit,.4f,NavMesh.AllAreas)){Fail(host.name+" entrance is outside navigation.");return false;}
-        host.position=hit.position;host.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(maleSeat.position-position,Vector3.up));
+        host.position=hit.position;host.rotation=(host == male ? maleEntrance : femaleEntrance).rotation;
         var agent=host.GetComponent<NavMeshAgent>();agent.enabled=true;agent.Warp(hit.position);agent.speed=.7f;agent.acceleration=1.2f;agent.angularSpeed=100;agent.autoBraking=true;agent.stoppingDistance=.06f;return true;
     }
     private IEnumerator Walk(Transform host, Transform target, Vector3? approach = null)
@@ -139,7 +142,7 @@ public class RitualOpeningPreview : MonoBehaviour
         agent.isStopped=true;agent.ResetPath();foreach(var a in host.GetComponentsInChildren<Animator>(true))Bool(a,"Walk",false);
     }
     private IEnumerator Turn(Transform host) =>
-        RitualHostMotion.TurnTowards(host, player.controlledCamera.position - host.position);
+        RitualHostMotion.TurnTowards(host, (host == male ? maleSeat : femaleSeat).forward);
     private IEnumerator MaleEntry(){yield return Walk(male,maleSeat);if(!Alive)yield break;yield return Turn(male);foreach(var a in male.GetComponentsInChildren<Animator>(true))Bool(a,"Sit",true);yield return new WaitForSeconds(2);MaleSeated=true;Debug.Log("[OpeningPreview] Male seated");}
     private IEnumerator FemaleEntry()
     {

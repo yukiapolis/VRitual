@@ -137,19 +137,15 @@ public sealed class RitualDrinkPreview : MonoBehaviour
         SetStage("CarryingCup");
         var forward=Vector3.ProjectOnPlane(opening.male.forward,Vector3.up).normalized;
         var hostPoint=opening.male.position+forward*.38f;
-        yield return Move(hostPoint-Vector3.Cross(Vector3.up,forward)*.56f);if(Failure!=null)yield break;
+        yield return Move(opening.Space.Anchor("ServeHost").position);if(Failure!=null)yield break;
         yield return Face(hostPoint);SetStage("HostOffering");
         yield return Present(false);if(Failure!=null)yield break;
         SetStage("HostDrinking");
         if (hostSipAudio) hostSipAudio.Play();
         yield return TiltAndHold(false, DrinkDuration);
         SetStage("HostRetracting");yield return Retract();
-        var seat=RitualArrivalPlacement.SeatPosition(player);seat.y=0;
-        var toHosts=Vector3.ProjectOnPlane(opening.male.position-seat,Vector3.up).normalized;
-        var seatRight = RitualArrivalPlacement.SeatRight(player);
-        var approach = RitualSession.SelectedGender == Gender.Male
-            ? seat + toHosts * .36f + seatRight * .34f
-            : seat + toHosts * .60f + seatRight * .55f;
+        var seat=RitualArrivalPlacement.SeatPosition(player);
+        var approach = opening.Space.ServePlayer.position;
         SetStage("PlayerApproach");yield return Move(approach);if(Failure!=null)yield break;
         yield return Face(seat);
         if(RitualSession.SelectedGender==Gender.Male)
@@ -192,7 +188,7 @@ public sealed class RitualDrinkPreview : MonoBehaviour
         if (!receiverHands) { Block("Missing player hand tracking for the drink"); yield break; }
 
         // Reoffer below the mouth. If the sip already counted, resume at the return.
-        var offeredCenter = new Vector3(seat.x, Mathf.Max(.22f, Mouth(true).y - halfHeight - .28f), seat.z)
+        var offeredCenter = new Vector3(seat.x, Mathf.Max(seat.y + .22f, Mouth(true).y - halfHeight - .28f), seat.z)
             + RitualArrivalPlacement.SeatForward(player) * .32f
             + RitualArrivalPlacement.SeatRight(player) * .06f;
         bool reoffering = false, sipped = false, lowered = false;

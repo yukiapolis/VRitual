@@ -76,7 +76,7 @@ public partial class RitualHostMealPreview : MonoBehaviour
             yield return new WaitForSeconds(1.2f);
         yield return PickUpMeal();
         if (Failure != null) yield break;
-        var forward=Vector3.ProjectOnPlane(opening.male.forward,Vector3.up).normalized;var basinPoint=opening.male.position+forward*.38f;yield return Move(basinPoint-Vector3.Cross(Vector3.up,forward)*.56f);if(Failure!=null)yield break;yield return Face(basinPoint);SetStage("OfferingFood");offering=true;float t=0;while(t<2){t+=Time.deltaTime;progress=Mathf.SmoothStep(0,1,t/2);yield return null;}progress=1;float deadline=Time.time+8,held=0;while(held<.6f){held=HandError<.12f?held+Time.deltaTime:0;if(Time.time>deadline){Block("Host feeding hand cannot reach: "+HandError);yield break;}yield return null;}
+        var forward=Vector3.ProjectOnPlane(opening.male.forward,Vector3.up).normalized;var basinPoint=opening.male.position+forward*.38f;yield return Move(opening.Space.Anchor("ServeHost").position);if(Failure!=null)yield break;yield return Face(basinPoint);SetStage("OfferingFood");offering=true;float t=0;while(t<2){t+=Time.deltaTime;progress=Mathf.SmoothStep(0,1,t/2);yield return null;}progress=1;float deadline=Time.time+8,held=0;while(held<.6f){held=HandError<.12f?held+Time.deltaTime:0;if(Time.time>deadline){Block("Host feeding hand cannot reach: "+HandError);yield break;}yield return null;}
         SetStage("HostEating");yield return new WaitForSeconds(.8f);SetStage("HostResponse");if(!TryPlayResponse()){Block("MMM could not start exactly once");yield break;}yield return null;while(Voice.isPlaying)yield return null;ResponseEndedDsp=AudioSettings.dspTime;
         if(ResponseEndedDsp-ResponseStartedDsp<responseClip.length-.08){Block("MMM stopped before the approved full clip finished");yield break;}
         SetStage("RetractingSpoon");RetractionStartedDsp=AudioSettings.dspTime;t=0;while(t<2){t+=Time.deltaTime;progress=1-Mathf.SmoothStep(0,1,t/2);yield return null;}progress=0;offering=false;CompletionCount++;SetStage("ReadyForParticipant");readyForParticipant.Invoke();
@@ -90,10 +90,7 @@ public partial class RitualHostMealPreview : MonoBehaviour
         }
         SetStage("PlayerApproach");
         var seat = RitualArrivalPlacement.SeatPosition(player);
-        seat.y = 0;
-        var forwardToHosts = Vector3.ProjectOnPlane(opening.male.position-seat, Vector3.up).normalized;
-        yield return Move(seat + forwardToHosts * (femaleGuest ? .66f : .36f)
-            + RitualArrivalPlacement.SeatRight(player) * (femaleGuest ? .32f : .34f));
+        yield return Move(opening.Space.ServePlayer.position);
         if (Failure != null) yield break;
         yield return Face(seat);
         if (!femaleGuest)

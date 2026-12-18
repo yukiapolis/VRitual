@@ -61,7 +61,7 @@ public sealed class RitualDeparturePreview : MonoBehaviour
     IEnumerator Depart()
     {
         player=FindFirstObjectByType<PlayerController>();
-        if(!player||!tableFood||!tableCup||!opening.maleEntrance||!opening.femaleEntrance){Block("Missing participant, props or exit route");yield break;}
+        if(!player||!tableFood||!tableCup||!opening.Space){Block("Missing participant, props or exit route");yield break;}
         var expected=RitualSession.SelectedGender==Gender.Male?PlayerPoseController.PlayerPose.Sit:PlayerPoseController.PlayerPose.Crouch;
         if(player.poseController.CurrentPose!=expected){Block("Participant has not returned to the seated pose");yield break;}
         player.locomotionLock.SetMovementLocked(true);
@@ -92,8 +92,8 @@ public sealed class RitualDeparturePreview : MonoBehaviour
     }
     IEnumerator MaleDeparture()
     {
-        yield return Move(opening.male,opening.maleEntrance.position);if(Failure!=null)yield break;
-        yield return Move(opening.male,opening.femaleEntrance.position);if(Failure!=null)yield break;
+        yield return Move(opening.male, opening.Space.Anchor("HostMaleExit").position);
+        if (Failure != null) yield break;
         opening.maleVisible.gameObject.SetActive(false);opening.male.gameObject.SetActive(false);
         MaleExited=true;MaleExitTime=Time.realtimeSinceStartupAsDouble;
     }
@@ -177,97 +177,18 @@ public sealed class RitualDeparturePreview : MonoBehaviour
     }
     IEnumerator ApproachTable()
     {
-        var actor = opening.female;
-        var preferred = opening.tableApproach.position;
-        var right = opening.tableApproach.right;
-        var table = RitualNavigationClearance.Table(gameObject);
-        var back = table
-            ? Vector3.ProjectOnPlane(preferred - table.transform.TransformPoint(table.center), Vector3.up).normalized
-            : -opening.tableApproach.forward;
         var midpoint = (foodAtTable + cupAtTable) * .5f;
-        // Approach across the line between the props so each shoulder has its own near-side grip.
-        if (!table)
+        if (!RitualTableTransfer.TryPositionNear(opening, midpoint, null, out var stand))
         {
-            Block("Missing departure table clearance bounds");
+            Block("No reachable fountain approach for departure");
             yield break;
         }
-        var bounds = table.bounds;
-        var offset = actor.GetComponent<NavMeshAgent>().radius + .05f;
-        bool alongDepth = Mathf.Abs(foodAtTable.z - cupAtTable.z) > Mathf.Abs(foodAtTable.x - cupAtTable.x);
-        var sideA = alongDepth ? new Vector3(bounds.min.x - offset, actor.position.y, midpoint.z)
-            : new Vector3(midpoint.x, actor.position.y, bounds.min.z - offset);
-        var sideB = alongDepth ? new Vector3(bounds.max.x + offset, actor.position.y, midpoint.z)
-            : new Vector3(midpoint.x, actor.position.y, bounds.max.z + offset);
-        if ((sideB - midpoint).sqrMagnitude < (sideA - midpoint).sqrMagnitude)
-            (sideA, sideB) = (sideB, sideA);
-        var candidates = new[] { sideA, sideB, preferred, preferred + right * .25f, preferred - right * .25f, preferred + back * .20f };
-        string lastFailure = null;
-        foreach (var target in candidates)
-        {
-            lastFailure = null;
-            yield return Move(actor, target, message => lastFailure = message);
-            if (Failure != null || lastFailure == null) yield break;
-        }
-        Block("Could not reach the departure collection point: " + lastFailure);
+        yield return Move(opening.female, stand);
     }
 
     IEnumerator LeaveTable()
     {
-        var table = RitualNavigationClearance.Table(gameObject);
-        if (!table) { Block("Missing departure table clearance bounds"); yield break; }
-        var actor = opening.female;
-        var agent = actor.GetComponent<NavMeshAgent>();
-        if (!agent || !agent.isOnNavMesh) { Block(actor.name + " departure navigation is not ready"); yield break; }
-
-        var bounds = table.bounds;
-        float clearance = Mathf.Max(.36f, agent.radius + .12f);
-        float west = bounds.min.x - clearance;
-        float east = bounds.max.x + clearance;
-        float south = bounds.min.z - clearance;
-        float north = bounds.max.z + clearance;
-        var exit = opening.maleEntrance.position;
-        // The collider is rotated out of horizontal local axes. Use its world floor footprint.
-        var corners = new System.Collections.Generic.List<Vector3>
-        {
-            new Vector3(west, actor.position.y, south),
-            new Vector3(west, actor.position.y, north),
-            new Vector3(east, actor.position.y, south),
-            new Vector3(east, actor.position.y, north)
-        };
-        corners.Sort((left, right) =>
-            (Vector3.Distance(left, actor.position) + Vector3.Distance(left, exit))
-            .CompareTo(Vector3.Distance(right, actor.position) + Vector3.Distance(right, exit)));
-        string lastFailure = "no complete path around the table";
-
-        foreach (var corner in corners)
-        {
-            var route = new[] { corner, exit, opening.femaleEntrance.position };
-            var from = actor.position;
-            var path = new NavMeshPath();
-            bool complete = true;
-            foreach (var target in route)
-            {
-                if (!TryPath(agent, from, target, path, out var destination))
-                {
-                    complete = false;
-                    break;
-                }
-                from = destination;
-            }
-            if (!complete) continue;
-
-            Debug.Log("[DeparturePreview] Using table clearance waypoint " + corner.ToString("F2"), this);
-            string routeFailure = null;
-            foreach (var target in route)
-            {
-                yield return Move(actor, target, message => routeFailure = message);
-                if (Failure != null) yield break;
-                if (routeFailure != null) break;
-            }
-            if (routeFailure == null) yield break;
-            lastFailure = routeFailure;
-        }
-        Block(actor.name + " could not leave the table: " + lastFailure);
+        yield return Move(opening.female, opening.Space.Anchor("HostFemaleExit").position);
     }
 
     static bool TryPath(NavMeshAgent agent, Vector3 from, Vector3 target, NavMeshPath path, out Vector3 destination)

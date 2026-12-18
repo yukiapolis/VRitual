@@ -57,7 +57,9 @@ public sealed class RitualArrivalPlacement : MonoBehaviour
     IEnumerator Start()
     {
         if(!GetComponent<RitualInteractionProgress>())gameObject.AddComponent<RitualInteractionProgress>();
-        if(!player)player=FindFirstObjectByType<PlayerController>();
+        var flow = GetComponent<RitualOpeningPreview>();
+        if (!flow || !flow.Space) { FailPlacement("Missing RitualArea bindings"); yield break; }
+        player = flow.Space.player;
         if (!player || !player.playerRigRoot || !player.controlledCamera || !RitualSession.HasSelection)
         { FailPlacement("Missing player, tracking rig or selected role."); yield break; }
         bool male=RitualSession.SelectedGender==Gender.Male;
@@ -143,17 +145,6 @@ public sealed class RitualArrivalPlacement : MonoBehaviour
             trackedFrames++;
         }
         calibratedBodyPosition=body.position;calibratedBodyRotation=body.rotation;calibratedBodyScale=body.localScale;BodyAnchorCaptured=true;
-        if (!male)
-        {
-            var opening = GetComponent<RitualOpeningPreview>();
-            var chair = opening ? opening.playerChair : null;
-            var visuals = chair ? chair.GetComponentsInChildren<Renderer>(true) : null;
-            if (visuals == null || visuals.Length == 0)
-            { FailPlacement("Missing chair visual for the participant's floor seat."); yield break; }
-            chair.SetActive(true);
-            var bounds = visuals.FirstBounds();
-            chair.transform.position += Vector3.ProjectOnPlane(Anchor.position - bounds.center, Vector3.up);
-        }
         StandingPlacementReady = true;
         if (male)
         {

@@ -43,31 +43,18 @@ public static class RitualTableTransfer
         var agent = actor.GetComponent<NavMeshAgent>();
         var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
         var route = new NavMeshPath();
-        var table = RitualNavigationClearance.Table(opening.gameObject);
-        var fallback = opening.tableApproach.position;
-        if (!table)
-            return TryStand(actor.position, fallback, skip, filter, route, out stand);
-        var bounds = table.bounds;
-        var min = bounds.min;
-        var max = bounds.max;
-        float floor = actor.position.y;
-        float offset = agent.radius + .09f;
-        float x = Mathf.Clamp(prop.x, min.x, max.x);
-        float z = Mathf.Clamp(prop.z, min.z, max.z);
-        // The collider's local axes are rotated. Search all four sides of its world footprint.
-        var candidates = new[]
-        {
-            new Vector3(min.x - offset, floor, z),
-            new Vector3(max.x + offset, floor, z),
-            new Vector3(x, floor, min.z - offset),
-            new Vector3(x, floor, max.z + offset)
+        var space = opening.Space;
+        var table = space.NavigationCollider;
+        var candidates = new[] {
+            space.Altar("ApproachFront").position, space.Altar("ApproachSide").position,
+            opening.tableApproach.position
         };
         float best = float.PositiveInfinity;
         stand = default;
         foreach (var point in candidates)
         {
             if (!TryStand(actor.position, point, skip, filter, route, out var candidate)) continue;
-            if (InsideTable(bounds, candidate)) continue;
+            if (InsideTable(table, candidate)) continue;
             float cost = Vector3.ProjectOnPlane(candidate - prop, Vector3.up).sqrMagnitude;
             if (cost >= best) continue;
             stand = candidate;
@@ -75,7 +62,7 @@ public static class RitualTableTransfer
         }
         if (!float.IsPositiveInfinity(best)) return true;
 
-        return TryStand(actor.position, fallback, skip, filter, route, out stand) && !InsideTable(bounds, stand);
+        return false;
     }
 
     static bool TryStand(Vector3 from, Vector3 point, Vector3? skip, NavMeshQueryFilter filter,
@@ -98,10 +85,10 @@ public static class RitualTableTransfer
             || Vector3.ProjectOnPlane(position - previous.Value, Vector3.up).sqrMagnitude >= .12f * .12f;
     }
 
-    static bool InsideTable(Bounds bounds, Vector3 point)
+    static bool InsideTable(BoxCollider table, Vector3 point)
     {
-        return point.x >= bounds.min.x && point.x <= bounds.max.x
-            && point.z >= bounds.min.z && point.z <= bounds.max.z;
+        var local = table.transform.InverseTransformPoint(point) - table.center;
+        return Mathf.Abs(local.x) < table.size.x * .5f && Mathf.Abs(local.z) < table.size.z * .5f;
     }
 
     public struct Lean

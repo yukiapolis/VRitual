@@ -11,6 +11,12 @@ public sealed class RitualSeatedHostHands : MonoBehaviour
     readonly float[] oldRotationWeight=new float[2];
     readonly bool[] owned=new bool[2];readonly Quaternion[] restingRotation=new Quaternion[2];
     float stable;
+    bool assisting;
+    public void SetAssisting(bool value)
+    {
+        assisting = value;
+        if (value) Release(0);
+    }
     public bool LeftResting=>owned[0];public bool RightResting=>owned[1];
     public void Configure(Animator visible)
     {
@@ -41,6 +47,7 @@ public sealed class RitualSeatedHostHands : MonoBehaviour
         stable+=Time.deltaTime;if(stable<.3f)return;
         for(int i=0;i<2;i++)
         {
+            if (i == 0 && assisting) continue;
             bool left=i==0;var current=left?ik.leftHandTarget:ik.rightHandTarget;bool active=left?ik.enableLeftHandIK:ik.enableRightHandIK;
             if(active&&current!=targets[i]){owned[i]=false;continue;}
             if(!ik.enableIK){Release(i);continue;}
