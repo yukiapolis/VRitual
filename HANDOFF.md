@@ -1,4 +1,19 @@
+<!-- HANDOFF_STATE
+TURN: CODEX
+SEQ: 1
+BATCH: C# Batch 1+2+3 (RitualSpaceBindings, RitualHostRigBindings, RitualSeatedAssist + Slow Bow)
+UNITY_LOCK: NEON
+UPDATED_BY: NEON
+UPDATED_AT: 2026-12-18 03:16
+-->
+
 # VRitual Multi-Agent Handoff Log
+
+> **Auto-Handoff Protocol (`HANDOFF_STATE` block above):**
+> - Only the agent named in `TURN:` executes work (`CODEX`, `NEON`, `YUKI`, or `DONE`).
+> - When your turn is finished, append your dated entry under `## Handoff History`, then **as your final write**, increment `SEQ`, update `BATCH` / `UPDATED_BY` / `UPDATED_AT`, and flip `TURN:` to the next owner (`NEON` ↔ `CODEX`).
+> - **Safety circuit breaker:** If a design decision from Yuki is required or the same issue fails twice in a row, set `TURN: YUKI` and state the blocker clearly.
+> - **Completion:** When all 6 batches + visual/Play Mode verification pass with 0 errors, Neon sets `TURN: DONE`.
 
 > **Project Root:** `/Users/yuki/Documents/Master Thesis/VRitual-Animation-new-`
 > **Unity Version:** `6000.0.63f1` (Built-in Render Pipeline / Standard)
