@@ -331,11 +331,11 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.3602941, g: 0.36824176, b: 0.36824176, a: 1}
-  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
-  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_AmbientSkyColor: {r: 0.68, g: 0.62, b: 0.56, a: 1}
+  m_AmbientEquatorColor: {r: 0.54, g: 0.45, b: 0.38, a: 1}
+  m_AmbientGroundColor: {r: 0.32, g: 0.25, b: 0.2, a: 1}
   m_AmbientIntensity: 1
-  m_AmbientMode: 3
+  m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
   m_SkyboxMaterial: {fileID: 2100000, guid: 7a269862411a7094b9110b598bcf616c, type: 2}
   m_HaloStrength: 0.5
@@ -4177,7 +4177,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   WomanIK: {fileID: 535741340}
-  WomanIK2: {fileID: 1745404498}
+  WomanIK2: {fileID: 994005076}
   LeftTra: {fileID: 1646901619}
   RightTra: {fileID: 1597108406}
   grabSmoothDuration: 0.05
@@ -5595,8 +5595,8 @@ MonoBehaviour:
   reminderButtonText: "\u4E0B\u4E00\u6B65"
   NPC_Male: {fileID: 1214769162}
   NPC_Woman: {fileID: 1443641089}
-  maleAni2: {fileID: 1745404499}
-  womanAni2: {fileID: 1827494425}
+  maleAni2: {fileID: 994005075}
+  womanAni2: {fileID: 480565631}
   Male_InitTra: {fileID: 2026431269969408042}
   Woman_InitTra: {fileID: 1798237260}
   Male_PlayerStandTra: {fileID: 695347692}
@@ -8267,7 +8267,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   WomanIK: {fileID: 535741340}
-  WomanIK2: {fileID: 1745404498}
+  WomanIK2: {fileID: 994005076}
   LeftTra: {fileID: 1992634066}
   RightTra: {fileID: 0}
   grabSmoothDuration: 0.05
@@ -12492,7 +12492,7 @@ PrefabInstance:
     - target: {fileID: 1608299626948387671, guid: a92d7e8b883dec0469628b2fecccbb7b, type: 3}
       propertyPath: WomanIK2
       value: 
-      objectReference: {fileID: 1745404498}
+      objectReference: {fileID: 994005076}
     - target: {fileID: 4532701334021521383, guid: a92d7e8b883dec0469628b2fecccbb7b, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.98232013
@@ -16770,8 +16770,8 @@ MonoBehaviour:
   reminderButtonText: "\u4E0B\u4E00\u6B65"
   NPC_Male: {fileID: 1214769162}
   NPC_Woman: {fileID: 1443641089}
-  maleAni2: {fileID: 1745404499}
-  womanAni2: {fileID: 1827494425}
+  maleAni2: {fileID: 994005075}
+  womanAni2: {fileID: 480565631}
   Woman_InitTra: {fileID: 1798237260}
   Woman_Tra1: {fileID: 154955488}
   Woman_Tra2: {fileID: 1993459622}
@@ -25431,7 +25431,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   WomanIK: {fileID: 535741340}
-  WomanIK2: {fileID: 1745404498}
+  WomanIK2: {fileID: 994005076}
   LeftTra: {fileID: 365707955}
   RightTra: {fileID: 1245086872}
   grabSmoothDuration: 0.05
@@ -28877,7 +28877,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 1f9bc8e4e1522d74ca4d07f00911eec7, type: 2}
+  - {fileID: 2100000, guid: 9e124387ca0394e8383d903a498636e1, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -34912,8 +34912,8 @@ MonoBehaviour:
   reminderButtonText: "\u4E0B\u4E00\u6B65"
   NPC_Male: {fileID: 1214769162}
   NPC_Woman: {fileID: 1443641089}
-  maleAni2: {fileID: 1745404499}
-  womanAni2: {fileID: 1827494425}
+  maleAni2: {fileID: 994005075}
+  womanAni2: {fileID: 480565631}
   Male_InitTra: {fileID: 2026431269969408042}
   MaleTra1: {fileID: 1199742423}
   Woman_InitTra: {fileID: 1798237260}
@@ -34922,7 +34922,7 @@ MonoBehaviour:
   Leave_Woman: {fileID: 1279553985}
   TableTra: {fileID: 797259009}
   MaleIK: {fileID: 1214769163}
-  MaleIK2: {fileID: 1745404498}
+  MaleIK2: {fileID: 994005076}
   Head: {fileID: 5078076122423862966}
   LeftJB: {fileID: 8455934313504595970}
   RightJB: {fileID: 7962551915138586666}
@@ -43937,6 +43937,132 @@ MonoBehaviour:
   m_Teleporting:
     m_PersistentCalls:
       m_Calls: []
+--- !u!1001 &480565628
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1443641088}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+      propertyPath: m_Name
+      value: AlbatrossWoman_Refined
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: ea0669f1bc3d6fe4f97b051c032d30c0, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 480565632}
+  m_SourcePrefab: {fileID: 100100000, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+--- !u!1 &480565629 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+  m_PrefabInstance: {fileID: 480565628}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &480565630 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+  m_PrefabInstance: {fileID: 480565628}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &480565631 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+  m_PrefabInstance: {fileID: 480565628}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &480565632
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 480565629}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38e32b72c7e1a98449a4c452ab4922d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  enableIK: 1
+  ikSmoothDuration: 0.3
+  enableHeadIK: 0
+  headTarget: {fileID: 0}
+  headWeight: 1
+  lookAtBodyWeight: 0.1
+  lookAtHeadWeight: 0.65
+  lookAtEyesWeight: 0.65
+  lookAtClampWeight: 0.5
+  enableLeftHandIK: 0
+  leftHandTarget: {fileID: 0}
+  leftHandPositionWeight: 1
+  leftHandRotationWeight: 1
+  enableRightHandIK: 0
+  rightHandTarget: {fileID: 0}
+  rightHandPositionWeight: 1
+  rightHandRotationWeight: 1
+  enableLeftFootIK: 0
+  leftFootTarget: {fileID: 0}
+  leftFootPositionWeight: 1
+  leftFootRotationWeight: 1
+  enableRightFootIK: 0
+  rightFootTarget: {fileID: 0}
+  rightFootPositionWeight: 1
+  rightFootRotationWeight: 1
+  leftElbowHint: {fileID: 0}
+  rightElbowHint: {fileID: 0}
 --- !u!1 &481991763
 GameObject:
   m_ObjectHideFlags: 0
@@ -46246,7 +46372,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a070769e281e7a941868115ea6de092a, type: 2}
+  - {fileID: 2100000, guid: 118c9d9784a0b46848c375fd39d8a96d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -51384,7 +51510,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   WomanIK: {fileID: 535741340}
-  WomanIK2: {fileID: 1745404498}
+  WomanIK2: {fileID: 994005076}
   LeftTra: {fileID: 306507040}
   RightTra: {fileID: 0}
   grabSmoothDuration: 0.05
@@ -81991,6 +82117,148 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 0}
+--- !u!1001 &994005072
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1214769161}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -5538751756592888872, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.39698347
+      objectReference: {fileID: 0}
+    - target: {fileID: -5538751756592888872, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.5761037
+      objectReference: {fileID: 0}
+    - target: {fileID: -5538751756592888872, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.40564087
+      objectReference: {fileID: 0}
+    - target: {fileID: -5538751756592888872, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.5881871
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+      propertyPath: m_Name
+      value: AlbatrossMan_Refined
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: ea0669f1bc3d6fe4f97b051c032d30c0, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 994005076}
+  m_SourcePrefab: {fileID: 100100000, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+--- !u!1 &994005073 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  m_PrefabInstance: {fileID: 994005072}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &994005074 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  m_PrefabInstance: {fileID: 994005072}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &994005075 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  m_PrefabInstance: {fileID: 994005072}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &994005076
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 994005073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38e32b72c7e1a98449a4c452ab4922d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  enableIK: 1
+  ikSmoothDuration: 0.3
+  enableHeadIK: 0
+  headTarget: {fileID: 0}
+  headWeight: 1
+  lookAtBodyWeight: 0.1
+  lookAtHeadWeight: 0.65
+  lookAtEyesWeight: 0.65
+  lookAtClampWeight: 0.5
+  enableLeftHandIK: 0
+  leftHandTarget: {fileID: 0}
+  leftHandPositionWeight: 1
+  leftHandRotationWeight: 1
+  enableRightHandIK: 0
+  rightHandTarget: {fileID: 0}
+  rightHandPositionWeight: 1
+  rightHandRotationWeight: 1
+  enableLeftFootIK: 0
+  leftFootTarget: {fileID: 0}
+  leftFootPositionWeight: 1
+  leftFootRotationWeight: 1
+  enableRightFootIK: 0
+  rightFootTarget: {fileID: 0}
+  rightFootPositionWeight: 1
+  rightFootRotationWeight: 1
+  leftElbowHint: {fileID: 0}
+  rightElbowHint: {fileID: 0}
 --- !u!1 &994493874
 GameObject:
   m_ObjectHideFlags: 0
@@ -89077,7 +89345,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   WomanIK: {fileID: 1507012038}
-  WomanIK2: {fileID: 1827494426}
+  WomanIK2: {fileID: 480565632}
   LeftTra: {fileID: 682109273}
   RightTra: {fileID: 2018302653}
   grabSmoothDuration: 0.05
@@ -92235,7 +92503,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 05519e4e877675a4a95b6b0bf83e2a5b, type: 2}
+  - {fileID: 2100000, guid: 118c9d9784a0b46848c375fd39d8a96d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -94633,7 +94901,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   WomanIK: {fileID: 535741340}
-  WomanIK2: {fileID: 1745404498}
+  WomanIK2: {fileID: 994005076}
   LeftTra: {fileID: 710263678}
   RightTra: {fileID: 0}
   grabSmoothDuration: 0.05
@@ -98567,7 +98835,7 @@ PrefabInstance:
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: c72913d5af4b4584987d783e8d58da0e, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1745404496}
+      addedObject: {fileID: 994005074}
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: c72913d5af4b4584987d783e8d58da0e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1181203069}
@@ -103336,7 +103604,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 1f9bc8e4e1522d74ca4d07f00911eec7, type: 2}
+  - {fileID: 2100000, guid: 9e124387ca0394e8383d903a498636e1, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -111407,7 +111675,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   WomanIK: {fileID: 1107376677}
-  WomanIK2: {fileID: 1827494426}
+  WomanIK2: {fileID: 480565632}
   LeftTra: {fileID: 564168450}
   RightTra: {fileID: 1804277712}
   grabSmoothDuration: 0.05
@@ -112316,7 +112584,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 1f9bc8e4e1522d74ca4d07f00911eec7, type: 2}
+  - {fileID: 2100000, guid: 9e124387ca0394e8383d903a498636e1, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -119624,8 +119892,8 @@ MonoBehaviour:
   reminderButtonText: "\u4E0B\u4E00\u6B65"
   NPC_Male: {fileID: 1214769162}
   NPC_Woman: {fileID: 1443641089}
-  maleAni2: {fileID: 1745404499}
-  womanAni2: {fileID: 1827494425}
+  maleAni2: {fileID: 994005075}
+  womanAni2: {fileID: 480565631}
   Male_InitTra: {fileID: 2026431269969408042}
   MaleTra1: {fileID: 1199742423}
   Woman_InitTra: {fileID: 1798237260}
@@ -119635,9 +119903,9 @@ MonoBehaviour:
   BehindChair: {fileID: 1208487148}
   ChairMovedTra: {fileID: 0}
   MaleIK: {fileID: 1214769163}
-  MaleIK2: {fileID: 1745404498}
+  MaleIK2: {fileID: 994005076}
   WomanIK: {fileID: 1443641090}
-  WomanIK2: {fileID: 1827494426}
+  WomanIK2: {fileID: 480565632}
   Head: {fileID: 5078076122423862966}
   LeftJB: {fileID: 8455934313504595970}
   RightJB: {fileID: 7962551915138586666}
@@ -121229,69 +121497,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -4120962864465345595, guid: 7ea0e0f1e37344a45818e8839e116435, type: 3}
---- !u!1001 &1378401663
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 1443641088}
-    m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: 7b1aae482b9edc5498e4f01ba4a3e99e, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 7b1aae482b9edc5498e4f01ba4a3e99e, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 7b1aae482b9edc5498e4f01ba4a3e99e, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 7b1aae482b9edc5498e4f01ba4a3e99e, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 7b1aae482b9edc5498e4f01ba4a3e99e, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 7b1aae482b9edc5498e4f01ba4a3e99e, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 7b1aae482b9edc5498e4f01ba4a3e99e, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 7b1aae482b9edc5498e4f01ba4a3e99e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 7b1aae482b9edc5498e4f01ba4a3e99e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 7b1aae482b9edc5498e4f01ba4a3e99e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: 7b1aae482b9edc5498e4f01ba4a3e99e, type: 3}
-      propertyPath: m_Name
-      value: albatrossWoman
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7b1aae482b9edc5498e4f01ba4a3e99e, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1827494425}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7b1aae482b9edc5498e4f01ba4a3e99e, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1827494426}
-  m_SourcePrefab: {fileID: 100100000, guid: 7b1aae482b9edc5498e4f01ba4a3e99e, type: 3}
 --- !u!114 &1379041120
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -123570,7 +123775,7 @@ PrefabInstance:
     - target: {fileID: 1019745942192528865, guid: 142e89c1571b2d6469280cb2b13ccdb1, type: 3}
       propertyPath: WomanIK2
       value: 
-      objectReference: {fileID: 1827494426}
+      objectReference: {fileID: 480565632}
     - target: {fileID: 2309123811711535589, guid: 142e89c1571b2d6469280cb2b13ccdb1, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -125221,7 +125426,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 1f9bc8e4e1522d74ca4d07f00911eec7, type: 2}
+  - {fileID: 2100000, guid: 9e124387ca0394e8383d903a498636e1, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -131467,7 +131672,7 @@ PrefabInstance:
       addedObject: {fileID: 1741209308}
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: c72913d5af4b4584987d783e8d58da0e, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1827494424}
+      addedObject: {fileID: 480565630}
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: c72913d5af4b4584987d783e8d58da0e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1714182245}
@@ -134111,8 +134316,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 1
-  m_Color: {r: 1, g: 0.94509804, b: 0.8392157, a: 1}
-  m_Intensity: 1.5
+  m_Color: {r: 1, g: 0.94, b: 0.84, a: 1}
+  m_Intensity: 1.32
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -134637,8 +134842,8 @@ MonoBehaviour:
   reminderButtonText: "\u4E0B\u4E00\u6B65"
   NPC_Male: {fileID: 1214769162}
   NPC_Woman: {fileID: 1443641089}
-  maleAni2: {fileID: 1745404499}
-  womanAni2: {fileID: 1827494425}
+  maleAni2: {fileID: 994005075}
+  womanAni2: {fileID: 480565631}
   Woman_InitTra: {fileID: 1798237260}
   Woman_Tra1: {fileID: 154955488}
   Woman_Tr2: {fileID: 604685297}
@@ -136869,7 +137074,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 1f9bc8e4e1522d74ca4d07f00911eec7, type: 2}
+  - {fileID: 2100000, guid: 9e124387ca0394e8383d903a498636e1, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -145198,7 +145403,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 05519e4e877675a4a95b6b0bf83e2a5b, type: 2}
+  - {fileID: 2100000, guid: 118c9d9784a0b46848c375fd39d8a96d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -146748,8 +146953,8 @@ MonoBehaviour:
   reminderButtonText: "\u4E0B\u4E00\u6B65"
   NPC_Male: {fileID: 1214769162}
   NPC_Woman: {fileID: 1443641089}
-  maleAni2: {fileID: 1745404499}
-  womanAni2: {fileID: 1827494425}
+  maleAni2: {fileID: 994005075}
+  womanAni2: {fileID: 480565631}
   Woman_InitTra: {fileID: 1798237260}
   Woman_Tra1: {fileID: 154955488}
   Woman_Tra2: {fileID: 1993459622}
@@ -150231,8 +150436,8 @@ MonoBehaviour:
   tableApproach: {fileID: 1565937831}
   maleEntrance: {fileID: 1453588295}
   femaleEntrance: {fileID: 987519520}
-  maleVisible: {fileID: 1745404499}
-  femaleVisible: {fileID: 1827494425}
+  maleVisible: {fileID: 994005075}
+  femaleVisible: {fileID: 480565631}
   carriedBasin: {fileID: 3564965893051770481}
   tableBasin: {fileID: 908428993}
   playerChair: {fileID: 1208487148}
@@ -150662,7 +150867,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   WomanIK: {fileID: 1419699311}
-  WomanIK2: {fileID: 1827494426}
+  WomanIK2: {fileID: 480565632}
   LeftTra: {fileID: 1100160251}
   RightTra: {fileID: 1809877082}
   grabSmoothDuration: 0.05
@@ -156601,7 +156806,7 @@ PrefabInstance:
     - target: {fileID: 6930097150712139641, guid: 429e150f4d90bd244a6aa67d27e8471a, type: 3}
       propertyPath: WomanIK2
       value: 
-      objectReference: {fileID: 1827494426}
+      objectReference: {fileID: 480565632}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -156882,152 +157087,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 717094092888007636, guid: 6713423a5516d264da9e4967681ddeff, type: 3}
   m_PrefabInstance: {fileID: 1745363493}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &1745404495
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 1214769161}
-    m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: 3957323b6909ce646be25d612fb9c885, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 0.1
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 3957323b6909ce646be25d612fb9c885, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0.1
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 3957323b6909ce646be25d612fb9c885, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 0.1
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 3957323b6909ce646be25d612fb9c885, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 3957323b6909ce646be25d612fb9c885, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 3957323b6909ce646be25d612fb9c885, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 3957323b6909ce646be25d612fb9c885, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 3957323b6909ce646be25d612fb9c885, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 3957323b6909ce646be25d612fb9c885, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 3957323b6909ce646be25d612fb9c885, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 3957323b6909ce646be25d612fb9c885, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 3957323b6909ce646be25d612fb9c885, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 3957323b6909ce646be25d612fb9c885, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: 3957323b6909ce646be25d612fb9c885, type: 3}
-      propertyPath: m_Name
-      value: unisex-walking
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3957323b6909ce646be25d612fb9c885, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1745404499}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3957323b6909ce646be25d612fb9c885, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1745404498}
-  m_SourcePrefab: {fileID: 100100000, guid: 3957323b6909ce646be25d612fb9c885, type: 3}
---- !u!4 &1745404496 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 3957323b6909ce646be25d612fb9c885, type: 3}
-  m_PrefabInstance: {fileID: 1745404495}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &1745404497 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 3957323b6909ce646be25d612fb9c885, type: 3}
-  m_PrefabInstance: {fileID: 1745404495}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1745404498
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1745404497}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 38e32b72c7e1a98449a4c452ab4922d6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  enableIK: 1
-  ikSmoothDuration: 0.3
-  enableHeadIK: 0
-  headTarget: {fileID: 0}
-  headWeight: 1
-  lookAtBodyWeight: 0.1
-  lookAtHeadWeight: 0.65
-  lookAtEyesWeight: 0.2
-  lookAtClampWeight: 0.5
-  enableLeftHandIK: 0
-  leftHandTarget: {fileID: 0}
-  leftHandPositionWeight: 1
-  leftHandRotationWeight: 1
-  enableRightHandIK: 0
-  rightHandTarget: {fileID: 0}
-  rightHandPositionWeight: 1
-  rightHandRotationWeight: 1
-  enableLeftFootIK: 0
-  leftFootTarget: {fileID: 0}
-  leftFootPositionWeight: 1
-  leftFootRotationWeight: 1
-  enableRightFootIK: 0
-  rightFootTarget: {fileID: 0}
-  rightFootPositionWeight: 1
-  rightFootRotationWeight: 1
-  leftElbowHint: {fileID: 0}
-  rightElbowHint: {fileID: 0}
---- !u!95 &1745404499
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1745404497}
-  m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: 3957323b6909ce646be25d612fb9c885, type: 3}
-  m_Controller: {fileID: 9100000, guid: ea0669f1bc3d6fe4f97b051c032d30c0, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &1745833241
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -163232,7 +163291,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   WomanIK: {fileID: 1214769163}
-  WomanIK2: {fileID: 1745404498}
+  WomanIK2: {fileID: 994005076}
   LeftTra: {fileID: 1422799227}
   RightTra: {fileID: 0}
   grabSmoothDuration: 0.05
@@ -164353,77 +164412,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1824408131}
   m_Mesh: {fileID: -7441956861570048466, guid: 7ea0e0f1e37344a45818e8839e116435, type: 3}
---- !u!1 &1827494423 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 7b1aae482b9edc5498e4f01ba4a3e99e, type: 3}
-  m_PrefabInstance: {fileID: 1378401663}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &1827494424 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7b1aae482b9edc5498e4f01ba4a3e99e, type: 3}
-  m_PrefabInstance: {fileID: 1378401663}
-  m_PrefabAsset: {fileID: 0}
---- !u!95 &1827494425
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1827494423}
-  m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: c72913d5af4b4584987d783e8d58da0e, type: 3}
-  m_Controller: {fileID: 9100000, guid: ea0669f1bc3d6fe4f97b051c032d30c0, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
---- !u!114 &1827494426
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1827494423}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 38e32b72c7e1a98449a4c452ab4922d6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  enableIK: 1
-  ikSmoothDuration: 0.3
-  enableHeadIK: 0
-  headTarget: {fileID: 0}
-  headWeight: 1
-  lookAtBodyWeight: 0.1
-  lookAtHeadWeight: 0.65
-  lookAtEyesWeight: 0.2
-  lookAtClampWeight: 0.5
-  enableLeftHandIK: 0
-  leftHandTarget: {fileID: 0}
-  leftHandPositionWeight: 1
-  leftHandRotationWeight: 1
-  enableRightHandIK: 0
-  rightHandTarget: {fileID: 0}
-  rightHandPositionWeight: 1
-  rightHandRotationWeight: 1
-  enableLeftFootIK: 0
-  leftFootTarget: {fileID: 0}
-  leftFootPositionWeight: 1
-  leftFootRotationWeight: 1
-  enableRightFootIK: 0
-  rightFootTarget: {fileID: 0}
-  rightFootPositionWeight: 1
-  rightFootRotationWeight: 1
-  leftElbowHint: {fileID: 0}
-  rightElbowHint: {fileID: 0}
 --- !u!64 &1827995460
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -164739,7 +164727,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 05519e4e877675a4a95b6b0bf83e2a5b, type: 2}
+  - {fileID: 2100000, guid: 118c9d9784a0b46848c375fd39d8a96d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -166211,7 +166199,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a070769e281e7a941868115ea6de092a, type: 2}
+  - {fileID: 2100000, guid: 118c9d9784a0b46848c375fd39d8a96d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -188355,7 +188343,7 @@ PrefabInstance:
     - target: {fileID: 5129659082146425594, guid: 0a455514150f9b04f8849ec99a05bc24, type: 3}
       propertyPath: WomanIK2
       value: 
-      objectReference: {fileID: 1745404498}
+      objectReference: {fileID: 994005076}
     - target: {fileID: 6497075785617238202, guid: 0a455514150f9b04f8849ec99a05bc24, type: 3}
       propertyPath: m_Name
       value: "\u6D17\u624BIK"
@@ -193051,7 +193039,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   WomanIK: {fileID: 458166211}
-  WomanIK2: {fileID: 1827494426}
+  WomanIK2: {fileID: 480565632}
   LeftTra: {fileID: 758799670}
   RightTra: {fileID: 190757785}
   grabSmoothDuration: 0.05
@@ -206459,7 +206447,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   WomanIK: {fileID: 1443641090}
-  WomanIK2: {fileID: 1827494426}
+  WomanIK2: {fileID: 480565632}
   LeftTra: {fileID: 9108304000845923419}
   RightTra: {fileID: 4138115654986525793}
   grabSmoothDuration: 0.05
