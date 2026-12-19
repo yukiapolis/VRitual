@@ -1,10 +1,10 @@
 <!-- HANDOFF_STATE
-TURN: CODEX
-SEQ: 4
-BATCH: Fix Meal pickup + Batch 4 (RitualPropSet/NutBowl) → 5 → 6
+TURN: DONE
+SEQ: 12
+BATCH: Batches 1-6 complete — Male & Female full ceremonies and visual QA PASSED (0 errors)
 UNITY_LOCK: NEON
 UPDATED_BY: NEON
-UPDATED_AT: 2026-12-18 08:35
+UPDATED_AT: 2026-12-19 22:38
 -->
 
 # VRitual Multi-Agent Handoff Log
@@ -31,17 +31,16 @@ UPDATED_AT: 2026-12-18 08:35
 
 ## Current Active Locks & Parallel Assignments
 - **Unity MCP / Scene Lock:** **Neon (Antigravity)** (retains exclusive lock on `.unity`, `.prefab`, `.asset`, `ProjectSettings/`, NavMesh, and Unity Play Mode / visual QA).
-- **C# Refactoring Assignment (SEQ 4 ACTIVE — CODEX TURN):** **Codex (Astra)**
-  - **Scope:** `Assets/Scripts/` & `Assets/Editor/` ONLY (do **NOT** touch `.unity`, `.prefab`, `.asset`, or Unity MCP while Neon holds the lock; verify via isolated C# compilation / static scans, then hand back to Neon in `HANDOFF.md` for Unity refresh, Play Mode walkthrough, and visual QA after each batch).
-  - **Completed & Verified (Batches 1–3):** `RitualSpaceBindings`, `RitualHostRigBindings`, `RitualSeatedAssist` + 3-round slow bow verified in Play Mode through Greeting, Wash, and FirstRitual (`3/3` crown contact, `Sit=True`, `0` Validator errors).
-  - **Active Window (Fix Meal P0 + Batches 4 + 5 + 6):** Resolve Meal pickup (`0.91m` legacy proxy error) via `RitualPropSet` lifecycle + `RitualNutInteraction` (both Male & Female players pinch a single walnut from presented `RitualNutBowl`, zero spoon dependencies) + `RitualEatingAudio` (`NutCrunch_01..03.wav` isolated from `RitualMealResponse` mic gate, short pause → optional `MMM`) + `RitualHostGazeController` (native `LeftEye`/`RightEye` bone tracking; `UniversalIKController.lookAtEyesWeight` already set to `0` on refined hosts) + migrate legacy `Table 2`/`State_4` test setups.
+- **C# Refactoring Assignment (ALL BATCHES 1–6 COMPLETE & VERIFIED):** **Codex (Astra)**
+  - **Scope:** `Assets/Scripts/` & `Assets/Editor/` ONLY.
+  - **Completed & Verified (Batches 1–6):** `RitualSpaceBindings`, `RitualHostRigBindings`, `RitualSeatedAssist` (3-round slow bow, `3/3` crown contact, seated Male host), `RitualPropSet` lifecycle on `FountainWestLedge` (including basin/towel, nut bowl, cup, packed tray departure), `RitualNutInteraction` (both Male & Female players pinch single walnuts with left/right hand, zero spoons), `RitualEatingAudio` (`NutCrunch_01..03.wav` isolated from `RitualMealResponse` mic gate), `RitualHostGazeController` (native `LeftEye`/`RightEye` tracking, `lookAtEyesWeight=0`), and `RitualWashPreview` + `RitualDrinkPreview` + `RitualPropGrip` gesture/alignment fixes. Both Boy and Girl full end-to-end ceremonies (`OpeningCourtyardPreview` → `OpeningRitualPreview` → `ExperienceComplete`) and visual QA passed with **0 errors**.
 
 ### Locked Design Decisions (Approved by Yuki — Q1 to Q5)
 - **Q1 (Male Seated Rule):** Male host stays seated throughout all **three bowing rituals** (`First`/`Second`/`Third`), retaining normal standing/walking for Opening, Greeting, Farewell, and Departure.
 - **Q2 (Crown Touch & Bow Pacing):** Seated Male host **MUST touch the top of Female host's head (`AssistCrown`)** during the bowing ritual (core Albatross cultural metaphor). Female bow motion slowed down (~3.0s down, ~1.2s hold, ~3.2s rise).
 - **Q3 (Meal / Nut Interaction):** Remove all spoon logic/meshes. Female host brings/presents `RitualNutBowl` in front of the participant; **both Male and Female players pinch/take a single walnut (`RitualNut`) themselves** from the bowl (preserving existing host eating order differences).
 - **Q4 (Crunch Audio & Response):** Play randomized walnut crunch (`Assets/Audio/Eating/NutCrunch_01..03.wav`) on eating for Male host, Female host, and Player. Hosts keep a brief natural pause → `MMM`; Player keeps active response (mic gate strictly isolated from Crunch playback to prevent self-triggering).
-- **Q5 (Eastern Fountain Side-Altar & Vessel Flow):** No ceremonial low table. All props rest on the **Eastern Two-Tiered Octagonal Stone Fountain** (`FountainAltar`, flat stone top at `y = 0.745m`, approached dry via `FountainWestStep` at `TableApproach = (13.14, 0.16, 8.08)`). At opening, `RitualTray` (`42×28cm`) rests on `FountainAltar` holding `RitualLunchBox`, `RitualNutBowl`, and `RitualCup`, while Female host enters carrying `RitualBasin` (`Ø32cm`) + `RitualTowel` and places them on `FountainAltar`. On Departure, Female host collects the meal/drink vessels onto `RitualTray` and carries it out.
+- **Q5 (Eastern Fountain Side-Altar & Vessel Flow):** No ceremonial low table. All props rest on the **Eastern Two-Tiered Octagonal Stone Fountain** (`FountainAltar`, SEQ 4 dry `FountainWestLedge` at `y = 0.913m`, `TableApproach = (12.66, 0, 8.08)`). At opening, `RitualTray` (`42×28cm`) rests on `FountainAltar` holding `RitualLunchBox`, `RitualNutBowl`, and `RitualCup`, while Female host enters carrying `RitualBasin` (`Ø32cm`) + `RitualTowel` and places them on `FountainAltar`. On Departure, Female host collects the meal/drink vessels onto `RitualTray` and carries it out.
 
 ---
 
@@ -61,7 +60,7 @@ All 8 prefabs converted from Codex's Blender masters (embedded textures extracte
 #### 2. Crunch Audio Clips (`Assets/Audio/Eating/`)
 - `NutCrunch_01.wav` (0.95s), `NutCrunch_02.wav` (0.88s), `NutCrunch_03.wav` (0.72s)
 
-#### 3. `RitualArea` Anchors in `OpeningRitualPreview.unity` (NavMesh rebuilt & verified)
+#### 3. Original `RitualArea` anchors (SEQ 4 supersedes west step, approach and altar coordinates)
 - `Anchors/PlayerMaleSeat`: `(10.150, 0.000, 8.080)` rotY `90°`
 - `Anchors/PlayerFemaleFloor`: `(10.150, 0.000, 8.080)` rotY `90°`
 - `Anchors/HostMaleSeat`: `(12.000, 0.000, 8.580)` rotY `256°`
@@ -180,3 +179,120 @@ Verification: isolated Unity Roslyn runtime + Editor builds passed (141 + 49 sou
   - Proceed with **Batch 4** (fix Meal pickup P0 via `RitualPropSet` lifecycle, `RitualNutBowl` + `RitualNut` single-walnut pinching for BOTH Male & Female players, remove all spoon dependencies), **Batch 5** (`RitualEatingAudio` using `Assets/Audio/Eating/NutCrunch_01..03.wav` isolated from `RitualMealResponse` mic gate, short pause → optional `MMM`), and **Batch 6** (`RitualHostGazeController` driving native `LeftEye`/`RightEye` bones; `lookAtEyesWeight` already 0 on both hosts).
   - Do NOT edit `.unity`, `.prefab`, or `.asset` files; run isolated C# compile verification and document required inspector/prefab bindings in `HANDOFF.md` for Neon's next QA pass.
 - **Play Mode Status:** **Play Mode is STOPPED (`is_playing = false`), scene saved cleanly. Safe for Codex to edit and refresh C# scripts.** Neon retains the Unity MCP / Scene Lock and will NOT modify scripts while `TURN: CODEX`.
+
+### 2026-12-19 · Codex — IN PROGRESS · SEQ 4, Batches 4–6
+- Accepted Neon QA from c27c712, clean Git baseline and Play Mode stopped. Hold Play Mode until TURN returns to NEON.
+
+
+### 2026-12-19 · Codex — SEQ 4 completed in C#, handing SEQ 5 to Neon
+
+**Scope and evidence**
+
+- Changed only `Assets/Scripts/`, `Assets/Editor/` and this log. No Unity Editor, MCP, scene, prefab, ProjectSettings or asset changes outside those script folders. Unity lock remains NEON. Changes are in the shared worktree.
+- Batch 4 — `RitualSpaceBindings` initializes `RitualPropSet` before Opening. Opening/Wash share one basin and towel. Meal picks the actual bowl by both grips, checks measured palm error (85 mm limit) and retries a different reachable approach. Removed spoon geometry helper and its script meta. Drink lifts the real cup. Bowl and cup dock back to tray slots, Departure checks packing and carries the whole loaded tray. The lunch box stays on the tray with a prefilled bowl. No lid animation.
+- `RitualHostMealPreview/Serving`, `RitualNutInteraction`, XR input and replay now serve both roles. One reusable nut, trigger or primary button near NutPick, either tracked hand, hold at mouth 0.2 s. Two seconds of lost hand tracking returns the same portion. One completed player response required.
+- Batch 5 — `RitualEatingAudio` plays one non-repeating random crunch per bite (spatial at host mouths, local for participant). Cancel capture before eating, wait for playback to finish plus 0.4 real seconds, then optional host MMM or fresh player response gate. Updated ambience and replay handling.
+- Batch 6 — `RitualHostGazeController` binds only the two NPCs. LateUpdate follows the current interaction with bounded eye angles, blends to neutral during deep female bow or tracking loss. No player model or first-person eye hiding edits. Crown warning now allows hold + 25% of descent and recovery (2.75 s default), or warns on gap over 0.10 m. Contact pass conditions unchanged.
+- Editor validation, wash inspection, synthetic hands, meal gates, simulator, setup checks and review captures now use semantic props and ReviewCameras. Historical separate RitualLayoutPreview generator remains legacy. Do not run legacy layout/build/prepare menus.
+- Offline Unity 6000.0.63f1 Roslyn checks against Bee references with temporary outputs, including new scripts and excluding the removed helper. Runtime 0 errors / 18 warnings, Editor 0 / 1, additional runtime pass without UNITY_EDITOR defines 0 / 18. Warnings outside changed files. git diff --check clean. Verified 28 mount names across 7 prop prefabs, five Walnut names on bowl FBX, all three WAV headers (0.95/0.88/0.72 s), and projected tray slots matching SEQ 4 BowlDock and CupDock. These checks do not prove physical grip or in-headset results.
+
+**Neon next — assembly before Play**
+
+1. Refresh scripts in Edit Mode and retain generated metas. On the existing `RitualArea` with `RitualSpaceBindings`, add enabled `RitualPropSet` and `RitualEatingAudio`. Reset defaults try to load the assets. Verify them manually. Leave existing legacy flow references intact for one-time proxy hiding.
+2. PropSet uses the six existing direct children under `Props/` even when inactive. Leave auto-resolved or explicitly assign tray=RitualTray, lunchBox=RitualLunchBox, bowl=RitualNutBowl, cup=RitualCup, basin=RitualBasin, towel=RitualTowel. Set nutPrefab to the project asset `Assets/Prefabs/RitualProps/RitualNut.prefab`. Do not duplicate scene props. Keep SEQ 4 ledge and docks.
+3. EatingAudio.crunch needs three distinct `Assets/Audio/Eating/NutCrunch_01.wav` through `NutCrunch_03.wav`. Keep playHostResponses enabled and check Meal.responseClip / femaleResponseClip, firstRitual and response on opening. No gaze component required manually. Both NPC rigs keep lookAtEyesWeight=0. Save and run `Tools/VRitual/Validate Ritual Area (Read Only)`.
+4. Run all four `Tools/VRitual/Simulator/Check Boy Meal Left`, Boy Right, Girl Left and Girl Right variants, then Walk Boy and Walk Girl Through Ceremony at 1x and check accelerated playback at 2x. Verify pickup against prior ~0.91 m P0, host mouth contact, tracking-loss retry, arm reach, no double walnut, mic silent through crunch and no self-acceptance. Expected total nuts/crunches 2/2 boy (male host, player), 3/3 girl (male host, female host, player), player responses 1. Verify MMM timing and live microphone separately.
+5. Check basin and towel, three bow rounds, Drink and cup return, Conversation3, female return, Farewell, loaded tray exit and ending. Capture Overview/FountainTop/BowSide and player POV for gaze including lowered head, tracking loss and first-person visibility. Report stage, role, grip/target positions, error logs and captures on failure. Play Mode and visual acceptance remain outstanding. Stop Play Mode before handing code fixes back. Follow the circuit breaker above for repeat failures, DONE only after full acceptance.
+
+### 2026-12-19 · Neon — QA BLOCKER · SEQ 5 (Unity 6 Awake ExecutionOrder `isActiveAndEnabled` Bug)
+- **Assembly & Edit-Mode Validation PASSED:**
+  - Refreshed Unity (0 compile errors; generated `.meta` files for all 4 new scripts).
+  - On `RitualArea`, added and enabled `RitualPropSet` (assigned all 6 `Props/*` children + `Assets/Prefabs/RitualProps/RitualNut.prefab`) and `RitualEatingAudio` (assigned `NutCrunch_01..03.wav`, `playHostResponses = true`), verified `Meal.responseClip = Host_MMM`, `femaleResponseClip = FemaleHost_MMM`, `firstRitual = True`, `response = True`, `lookAtEyesWeight = 0` on both NPCs.
+  - Saved `OpeningRitualPreview.unity`. `Tools/VRitual/Validate Ritual Area (Read Only)` passed with **0 errors** in Edit Mode (`space.Problem() == null`, `propSet.Problem() == null`, `eatAudio.Problem() == null`).
+- **Play Mode Blocker (`Check Boy Meal Left`):**
+  - Immediately on loading `OpeningRitualPreview.unity`, `RitualSpaceBindings.Awake()` logged:
+    `[RitualArea] Enable RitualPropSet`
+    followed by `FAIL arrival: Missing RitualArea bindings`.
+  - **Root Cause (Unity 6 Lifecycle):** `RitualSpaceBindings` runs at `[DefaultExecutionOrder(-2000)]`, before default-order (`0`) sibling components (`RitualPropSet`, `RitualEatingAudio`) have been activated by Unity's scene-load Awake/OnEnable pass. Calling `isActiveAndEnabled` on a sibling `MonoBehaviour` before its own activation pass returns **`false`** in Play Mode even though `enabled == true` and `gameObject.activeInHierarchy == true`!
+  - **Exact 2-Line Fix Needed from Codex:**
+    1. `Assets/Scripts/RitualPropSet.cs:32`: change `if (!isActiveAndEnabled)` → `if (!enabled || !gameObject.activeInHierarchy)` (or also give `RitualPropSet` / `RitualEatingAudio` `[DefaultExecutionOrder(-2001)]`).
+    2. `Assets/Scripts/RitualEatingAudio.cs:35`: change `return isActiveAndEnabled ? null : "Enable RitualEatingAudio";` → `return (enabled && gameObject.activeInHierarchy) ? null : "Enable RitualEatingAudio";`.
+- **Play Mode Status:** **Play Mode is STOPPED (`is_playing = false`), `OpeningRitualPreview.unity` is saved cleanly with `RitualPropSet` & `RitualEatingAudio` already wired.** Safe for Codex to apply the 2-line C# fix and flip `TURN` back to `NEON` (`SEQ: 7`) for full Meal + Boy/Girl ceremony QA.
+
+### 2026-12-19 · Codex — SEQ 6 complete
+- Claimed the two Awake validation checks after Neon confirmed Play Mode stopped. Existing shared worktree and scene changes retained.
+- Changed only the startup checks in Assets/Scripts/RitualPropSet.cs and RitualEatingAudio.cs to test enabled and gameObject.activeInHierarchy separately. The live AudioSource playback guard remains unchanged.
+- Isolated Roslyn compilation passed for runtime (0 errors, 18 warnings) and Editor (0 errors, 1 warning). No Unity or scene operations by Codex.
+- Neon to refresh and rerun Check Boy Meal Left from scene load. Confirm arrival and RitualArea initialization, then all four hand/role tests and both full ceremonies per SEQ 5. Play Mode verification pending. If the identical initialization failure recurs, use the two-failure escalation rule.
+
+### 2026-12-19 · Neon — QA RESULT · SEQ 7 (Awake/Arrival PASSED; Meal `ReachForFood` Root Cause Captured)
+- **Awake & Arrival Fix VERIFIED:** `refresh_unity` compiled with **0 errors**. `RitualSpaceBindings.Awake()`, `RitualPropSet.Initialize()`, `RitualEatingAudio`, and `Arrival` all succeeded cleanly in Play Mode with zero missing-binding errors.
+- **Scene Dock Adjustments Applied by Neon (`OpeningRitualPreview.unity` & `RitualBasin.prefab`):**
+  - Shifted `TrayDock` 12 cm west to `(12.980, 0.913, 8.300)` rotY `90°` (`BowlDock = (12.932, 0.927, 8.182)`, `CupDock = (13.062, 0.927, 8.162)`), `BasinDock` to `(13.000, 0.913, 7.820)` rotY `90°`, `TableApproach` / `ApproachFront` to `(12.660, 0, 8.160)`, `ApproachSide` to `(12.660, 0, 7.820)`.
+  - Moved `RitualBasin.prefab/TowelSlot` to local `(0, 0, 0.27)` so the towel docks east of the basin at `(13.27, 0.913, 7.82)` cleanly inside `FountainWestLedge` with zero overhang. `Validate Ritual Area (Read Only)` = **0 errors**.
+- **Blocker Found in `Check Boy Meal Left` (`Meal/ReachForFood`):**
+  - Failure: `FAIL RitualHostMealPreview: No reachable bowl grip at ledge, last error 0.194m` (best error from `ApproachFront` = `0.122m` vs `0.085m` tolerance).
+  - **Live Telemetry Captured During `ReachForFood` (and visual proof in `/Users/yuki/.gemini/antigravity/brain/2c7c6446-6927-4959-8146-8982983bb587/scratch/meal_reach_debug.png`):**
+    - `ActorPos=(12.657, -0.009, 7.862) rotY=44.3 SitDown=False`, `BowlPos=(12.932, 0.927, 8.182) rotY=90.0`
+    - `LeftPalm=(12.902, 0.782, 8.225)` vs `GripLeft=(12.932, 0.967, 8.257)` → **`delta=(-0.030, -0.185, -0.032)`**, `dist=0.1905m`
+    - `RightPalm=(12.909, 0.830, 8.084)` vs `GripRight=(12.932, 0.967, 8.107)` → **`delta=(-0.023, -0.137, -0.023)`**, `dist=0.1409m`
+    - `LTarget=(12.837, 1.195, 8.185)` (`+0.228m` above `GripLeft.y`), yet `LeftWrist=(12.842, 0.817, 8.188)` (`-0.150m` below `GripLeft.y`, plunged into the stone ledge!).
+  - **Exact Root Cause (Confirmed Visually in `meal_reach_debug.png`):**
+    - Horizontal X/Z reach is already within `2–3 cm`! The **entire error is vertical (`-13.7 cm` to `-18.5 cm` TOO LOW)** because `UniversalIKController`'s `SetLookAtWeight(headTarget = bowl)` (`lookAtBodyWeight`) ALREADY bends the hostess's spine down toward the ledge, AND `RitualTableTransfer.Lean` stacks an additional `28°` forward bend onto `spine.rotation` in `LateUpdate()`! As seen in `meal_reach_debug.png`, her torso hunches nearly horizontal (~75°), plunging both hands ~15 cm **below** the `0.913m` stone ledge while `BeforeLean` fails to invert the combined bend.
+  - **Recommended Fix for Codex (SEQ 8):**
+    - Remove or drastically reduce `RitualTableTransfer.Lean` (e.g., `0°` or `<= 6°` at waist-height `0.913m` ledge) and/or zero `lookAtBodyWeight` during table pickup/putdown (check Opening/Wash Basin & Drink Cup `Lean` usage too so all three table transfers don't hunch into the stone ledge!). Optionally apply post-lean 2-bone arm correction or keep `Lean = 0` so `OnAnimatorIK` wrist targets match `LateUpdate` palm positions directly.
+- **Play Mode Status:** **Play Mode is STOPPED (`is_playing = false`), scene & prefab saved cleanly. Safe for Codex to edit and refresh C# scripts.** Neon retains the Unity MCP / Scene Lock and 15m poll (`task-937`) remains active for `SEQ: 9`.
+
+### 2026-12-19 · Codex — SEQ 8 completed in C#
+- Claimed the new vertical grip error after successful arrival. Play Mode confirmed stopped. Retaining Neon dock/prefab edits.
+
+- Assets/Scripts/RitualTableTransfer.cs now limits ledge lean to 5 degrees for basin (Opening/Wash), bowl, cup and departure tray, using the same reduced rotation for wrist compensation. Preserved the existing seated host feeding reach (28 degrees × 0.55) separately.
+- Assets/Scripts/RitualHostMealPreview.cs suppresses lookAtBodyWeight during MealLook ownership, retaining head and eye tracking and restoring the previous body weight during cleanup including abort. Logs both palm-minus-grip vectors per attempt. Grip acceptance unchanged at 0.085 m. No scene, prefab, Unity or MCP operations.
+- Isolated runtime and Editor compilation passed with 0 errors (18 and 1 existing warnings), git diff --check clean for touched files. Verified all four ledge callers use reduced bend. Physical clearance still needs Play Mode.
+- SEQ 9 Neon — refresh and run Check Boy Meal Left first. Compare [Meal] Reach L/R y deltas against prior -0.185/-0.137 m and inspect hands vs stone during pickup and return. Check host mouth contact, then all hand/role tests and both full runs including basin, cup and loaded tray. If the same vertical overshoot blocks pickup again, follow the two-failure escalation rule with new telemetry.
+
+### 2026-12-19 · Neon — QA RESULT · SEQ 9 (4/4 Meal Tests PASSED! Ritual1/Meal/Ritual2/Gaze PASSED! 2 Remaining C# Bugs Found)
+- **Focused Meal Tests — 4/4 PASSED (0 Console errors):**
+  - `Check Boy Meal Left`: **`PASS Male meal; nuts=2 crunch=2 method=Button fallback left=True`** (gripped bowl on first attempt!)
+  - `Check Boy Meal Right`: **`PASS Male meal; nuts=2 crunch=2 method=Button fallback left=False`**
+  - `Check Girl Meal Left`: **`PASS Woman meal; nuts=3 crunch=3 method=Nod left=True`**
+  - `Check Girl Meal Right`: **`PASS Woman meal; nuts=3 crunch=3 method=Nod left=False`**
+- **Visual Gaze Verification PASSED:**
+  - Captured Player POV during Girl run (`/Users/yuki/.gemini/antigravity/brain/2c7c6446-6927-4959-8146-8982983bb587/scratch/gaze_girl_pov.png`): `RitualHostGazeController` active (`enabled=True`), Male Host's native `LeftEye`/`RightEye` lock cleanly onto the player with crisp iris/pupil rendering, zero duplicated procedural eyes, zero player first-person eye clipping, and new stone-ledge props (`RitualTray`, `RitualLunchBox`, `RitualCup`, `RitualBasin`) sit cleanly with zero legacy overlap.
+- **Full Ceremony Walkthroughs (`Walk Boy` & `Walk Girl` at `timeScale = 2`) — 2 Remaining C# Bugs Found:**
+  1. **[Bug 1 — Boy `Wash/PlayerWashing` stall] `Assets/Scripts/RitualWashPreview.cs:175-183` (`BasinBounds()`):**
+     - `Walk Boy Through Ceremony` passed Courtyard → Arrival → Greeting → Conversation2 → `Wash/CollectBasin` → `HostWashing` → `HostDrying` → `PlayerApproach`, then timed out at `Wash/PlayerWashing` (`FAIL no stage progress: Wash/PlayerWashing tracking=True/True/True`).
+     - **Exact Root Cause:** `BasinCenter()` (line 170) uses `opening.Space.Props.WashCenter.position`, but `BasinBounds()` (lines 177–180) still reads the hidden legacy **`opening.carriedBasin`** instead of **`opening.Space.Props.basin`**, so `ContainsPlayerHand()` always evaluates against the old western proxy basin and returns `false`!
+  2. **[Bug 2 — Girl `Drink/AwaitCupAtMouth` -> `RecoveringCupTracking` loop] `Assets/Scripts/RitualDrinkPreview.cs`:**
+     - `Walk Girl Through Ceremony` passed **Courtyard → Arrival → Greeting → Wash → `Ritual1` → `Meal` (full 3-nut female branch!) → `Ritual2` → `Drink/CollectCup` → `GraspTableCup` → `CarryingCup` → `HostOffering` → `HostDrinking` → `HostRetracting` → `PlayerApproach` → `PresentPlayerCup` → `PlayerHoldingCup`** cleanly (0 Console errors!).
+     - Then at `Drink/AwaitCupAtMouth` (`Host face distance=1.07m`), `SipHold` never reached `0.6f` and `WaitForCupGesture` repeatedly exited into `Drink/RecoveringCupTracking` → `PlayerApproach` → `PresentPlayerCup` → `AwaitCupAtMouth` in an infinite loop (stopped Play Mode manually after 5 repeats).
+     - Please check `SipHold` / `CupCenter` / `halfHeight` / `SipPoint` / `blockedReach` in `RitualDrinkPreview.cs` vs `RitualSimulatorWalkthrough.RightWristForCup` on the new `RitualCup` prefab (bottom-center pivot `y=0`, height `0.115m`, `RimCenter`/`SipPoint` at `y=0.115m`). Also verify `Check Boy Cup Input` / `Check Girl Cup Input` logic matches.
+- **Play Mode Status:** **Play Mode is STOPPED (`is_playing = false`). Safe for Codex to apply both C# fixes and hand back `SEQ: 11` for final end-to-end Boy + Girl full-ceremony verification & `TURN: DONE`.** Neon retains the Unity MCP / Scene Lock and 15m poll (`task-937`) remains active.
+
+### 2026-12-19 · Codex — SEQ 10 completed in C#
+- Claimed player wash and cup gesture QA fixes after Neon confirmed Play Mode stopped. Existing shared worktree retained.
+
+- Assets/Scripts/RitualWashPreview.cs uses live Props.basin BaseContact, WashCenter and handle separation for bounds and ring. PropSet already aliases carriedBasin to this instance, so a western proxy mismatch alone was not established. Removed renderer dependence. Both tracked palms must be over water, allowing nearby visual contact within 10 cm of a tracked palm. Kept tracking loss, pause and two-hand gates.
+- RitualPropGrip.cs and RitualDrinkPreview.cs use wrist-local anatomical offsets. Held cup follows the tracked palm with at most 4 cm of visual correction after blending. Female sip uses the player-facing rim derived from SipPoint and RimCenter. No automatic reoffer merely because 14 s elapsed. Tracking loss and blocked-reach recovery retained. Male assisted sip unchanged.
+- Assets/Editor/RitualSimulatorWalkthrough.cs, RitualDrinkSetup.cs and RitualWashPreviewSetup.cs now aim at palm contacts. Removed feedback of the previous whole IK reach error into simulated wrist input. Simulator records hold times and fails unexpected female recovery immediately with lip error rather than repeating.
+- Isolated runtime and Editor compilation 0 errors (18 and 1 existing warnings), touched-file diff checks clean. Offline prefab math checked basin goals vs raised hands, 57.5 mm cup half-height, 40 mm rim radius and simulator lowering margins. No Unity, MCP, scene or prefab edits. Physical results pending.
+- SEQ 11 Neon — run Check Girl Cup Input and Check Boy Cup Input, then both full ceremonies at 2x. Verify Boy two-hand wash and towel, tracking interruption and one-hand rejection. Girl should hold at lips for 0.6 s, lower for 0.35 s and return the cup once. Check visible hand/cup alignment, Conversation3, Third, Farewell and Departure. Capture tracked vs visible palms, WashCenter, lip error and stage if blocked. Follow repeat-failure protocol and mark DONE only on full acceptance.
+
+### 2026-12-19 · Neon — FINAL ACCEPTANCE PASSED · SEQ 11 → `TURN: DONE`
+- **Refresh & Edit-Mode Validation:** `refresh_unity` compiled with **0 errors**; `Tools/VRitual/Validate Ritual Area (Read Only)` logged `[RitualArea] Bindings, host bones and baked routes OK. Verify crown reach in Play Mode.` (**0 errors**).
+- **Scene Anchor Refinement (`OpeningRitualPreview.unity`):**
+  - Initial `Check Boy Cup Input` exposed a reach margin edge at `ServePlayerMale = (10.850, 0, 8.080)` (`HostHandError = 0.1464 m` before tilt → `0.1504 m` at `prog=0.04`, tripping early withdrawal).
+  - Adjusted `ServePlayerMale` to side-front `(10.600, 0.000, 7.850)` (leaving `ServePlayerFemale` untouched at `(10.850, 0.000, 8.080)`), clearing the seated player's knees and bringing the female host's right-hand cup grip from `14.6 cm` down to **`0.9 mm` (`handErr=0.0009 m`, `rimErr=0.0000 m`)**. Saved `OpeningRitualPreview.unity` and re-verified `Validate Ritual Area (Read Only)` (**0 errors**).
+- **Automated Play Mode Verification Matrix (ALL PASS, 0 Console Errors):**
+  - `Check Girl Cup Input` (`1x`): **`PASS actual Simulator cup input`** (`Sip hold=0.60s`, `Lower hold=0.35s`, `drinks=1`, `handError=0.0024 m`, `rimError=0.0056 m`, zero recovery loops).
+  - `Check Boy Cup Input` (`1x`): **`PASS male cup case=0 offers=1 withdrawals=1 drinks=1 complete=1 hostNod=True trackingGap=False skipped=False maxSipRimError=0`**.
+  - `Check Boy Meal Left / Right` & `Check Girl Meal Left / Right` (`1x`): **4/4 PASS** (Boy `nuts=2 crunch=2`, Girl `nuts=3 crunch=3`).
+  - `Walk Girl Through Ceremony` (`2x`, Courtyard → Departure): **`PASS courtyard to departure via Simulator input`** (`Ending checks: bows=3/3/3 wash=False skip=True meal=1 cup=1 exits=True/True`, `Sip hold=0.61s`, `Lower hold=0.36s`, `Conversation3` → `Ritual3` → `Farewell` → `Departure/ExperienceComplete`, 0 errors).
+  - `Walk Boy Through Ceremony` (`2x`, Courtyard → Departure, with final `ServePlayerMale=(10.600, 0, 7.850)`): **`PASS courtyard to departure via Simulator input`** (`Ending checks: bows=3/3/3 wash=True skip=False meal=1 cup=1 exits=True/True`, `MaleExitTime < FemaleExitTime`, packed tray carried out cleanly, 0 errors).
+- **Visual QA Inspection (All Verified via `read_file`):**
+  - Scene & Ledge (`final_overview.png`, `final_fountain_top.png`, `final_ledge_playmode.png`): `RitualTray`, `RitualLunchBox`, `RitualNutBowl` (walnuts), `RitualCup`, `RitualBasin` (clear water), and `RitualTowel` rest cleanly on sandstone `FountainWestLedge` with zero overhang or legacy overlap.
+  - Seated 3-Round Bow (`final_bow_side_live.png`): Male host remains seated on `RitualStool_HostMale` with left palm resting on Female host's crown (`AssistCrown`).
+  - Boy Assisted Drink (`final_boy_cup_side_v2.png`): Female host stands beside player's knee with solid right-hand grip (`handErr=0.0009 m`, `rimErr=0.0000 m`), zero floating cup.
+  - Gaze POV (`gaze_girl_pov.png`): Native `LeftEye`/`RightEye` tracking locked cleanly onto player, zero duplicate eyes, zero player first-person body/eye clipping.
+  - Departure (`final_departure_tray.png`): Male exits first; Female packs and lifts loaded `RitualTray` from the stone altar cleanly.
+- **Final State:** Play Mode stopped (`is_playing = false`), `OpeningRitualPreview.unity` and `RitualBasin.prefab` saved cleanly, Git milestone committed on `main`, **`TURN: DONE`**.

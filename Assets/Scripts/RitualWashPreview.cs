@@ -68,8 +68,8 @@ public class RitualWashPreview : MonoBehaviour
         }
         Debug.LogError("[WashPreview] " + s, this);
     }
-    IEnumerator Start(){player=FindFirstObjectByType<PlayerController>();if(!player){Block("Missing player");yield break;}maleMode=RitualSession.SelectedGender==Gender.Male;hands=player.playerAnimator.GetComponent<FemaleHandTrackingPreview>();maleIK=opening.maleVisible.GetComponent<UniversalIKController>();femaleIK=opening.femaleVisible.GetComponent<UniversalIKController>();activeHost=maleMode?opening.maleVisible:opening.femaleVisible;activeIK=activeHost.GetComponent<UniversalIKController>();lookTarget=Target("Conversation2HostLook");hostL=Target("HostWashLeft");hostR=Target("HostWashRight");LeftGoal=Target("PlayerWashLeft");RightGoal=Target("PlayerWashRight");towelTarget=Target("TowelWipeTarget");cloth=opening.carriedBasin.transform.Find("毛巾");if(!cloth||!hands||!opening.reminderClip){Block("Missing existing towel, hand tracking or reminder audio");yield break;}clothParent=cloth.parent;clothPos=cloth.localPosition;clothRot=cloth.localRotation;clothScale=cloth.localScale;MakeUI();
-        washingAudio = CreateContactLoop("BasinHandWash", opening.carriedBasin.transform);
+    IEnumerator Start(){if(!opening || !opening.Space) yield break;player=FindFirstObjectByType<PlayerController>();if(!player){Block("Missing player");yield break;}maleMode=RitualSession.SelectedGender==Gender.Male;hands=player.playerAnimator.GetComponent<FemaleHandTrackingPreview>();maleIK=opening.maleVisible.GetComponent<UniversalIKController>();femaleIK=opening.femaleVisible.GetComponent<UniversalIKController>();activeHost=maleMode?opening.maleVisible:opening.femaleVisible;activeIK=activeHost.GetComponent<UniversalIKController>();lookTarget=Target("Conversation2HostLook");hostL=Target("HostWashLeft");hostR=Target("HostWashRight");LeftGoal=Target("PlayerWashLeft");RightGoal=Target("PlayerWashRight");towelTarget=Target("TowelWipeTarget");cloth=opening.Space.Props.towel;if(!cloth||!hands||!opening.reminderClip){Block("Missing existing towel, hand tracking or reminder audio");yield break;}MakeUI();
+        washingAudio = CreateContactLoop("BasinHandWash", opening.Space.Props.basin);
         dryingAudio = CreateContactLoop("TowelHandDry", cloth);
         while(greeting.Stage!="Complete"){if(greeting.Failure!=null){Block("Greeting failed");yield break;}yield return null;}
         GazeTarget=activeHost.GetBoneTransform(HumanBodyBones.Head);if(!GazeTarget){Block("Missing visible host gaze target");yield break;}attention=gameObject.AddComponent<RitualConversationAttention>();if(!attention.Begin(opening,player)){Block("Missing conversation host setup");yield break;}hiss=attention.Reminder;SetStage("Conversation2");while(GazeSeconds<RitualAttentionState.RequiredSeconds)yield return null;attention.End();attention=null;Show("");
@@ -167,17 +167,21 @@ public class RitualWashPreview : MonoBehaviour
     IEnumerator Face(Vector3 p) => RitualHostMotion.TurnTowards(opening.female, p - opening.female.position);
     void Bool(string name,bool v){foreach(var a in opening.female.GetComponentsInChildren<Animator>(true))foreach(var p in a.parameters)if(p.name==name&&p.type==AnimatorControllerParameterType.Bool){a.SetBool(name,v);break;}}
     void Seat(Transform host,bool sit){Bool("SitDown",sit);if(!sit){Bool("DunXia",false);Bool("Sit",false);}}
-    Vector3 BasinCenter(){var renderer=opening.carriedBasin.GetComponent<Renderer>();return renderer?renderer.bounds.center:opening.carriedBasin.transform.position;}
-    void BeginDry(){dryPreviousSmooth=femaleIK.ikSmoothDuration;drySmoothCaptured=true;femaleIK.SetSmoothDuration(Mathf.Min(dryPreviousSmooth,.08f));opening.BasinRightHandFree=true;drying=true;dryStarted=Time.time;contactTimer=0;towelPickup=cloth.GetComponentsInChildren<Renderer>().FirstBounds().center;towelDisplayCenter=towelPickup;cloth.SetParent(opening.femaleVisible.GetBoneTransform(HumanBodyBones.RightHand),true);dryClothInitialScale=cloth.localScale;dryClothTargetScale=dryClothInitialScale;var rs=cloth.GetComponentsInChildren<Renderer>();if(rs.Length>0){var b=rs.FirstBounds();var max=Mathf.Max(b.size.x,Mathf.Max(b.size.y,b.size.z));if(max>.23f)dryClothTargetScale*=.23f/max;}cloth.gameObject.SetActive(true);}
+    Vector3 BasinCenter() => opening.Space.Props.WashCenter.position;
+    void BeginDry(){
+        clothParent=cloth.parent;clothPos=cloth.localPosition;clothRot=cloth.localRotation;clothScale=cloth.localScale;
+        dryPreviousSmooth=femaleIK.ikSmoothDuration;drySmoothCaptured=true;femaleIK.SetSmoothDuration(Mathf.Min(dryPreviousSmooth,.08f));opening.BasinRightHandFree=true;drying=true;dryStarted=Time.time;contactTimer=0;towelPickup=cloth.Find("Grip").position;towelDisplayCenter=towelPickup;cloth.SetParent(opening.femaleVisible.GetBoneTransform(HumanBodyBones.RightHand),true);dryClothInitialScale=cloth.localScale;dryClothTargetScale=dryClothInitialScale;var rs=cloth.GetComponentsInChildren<Renderer>();if(rs.Length>0){var b=rs.FirstBounds();var max=Mathf.Max(b.size.x,Mathf.Max(b.size.y,b.size.z));if(max>.23f)dryClothTargetScale*=.23f/max;}cloth.gameObject.SetActive(true);}
     void EndDry(){if(drySmoothCaptured){femaleIK.SetSmoothDuration(dryPreviousSmooth);drySmoothCaptured=false;}drying=false;opening.BasinRightHandFree=false;femaleIK.SetHandTarget(false,null,false,0);cloth.SetParent(clothParent,false);cloth.localPosition=clothPos;cloth.localRotation=clothRot;cloth.localScale=clothScale;}
     Bounds BasinBounds()
     {
-        var own=opening.carriedBasin.GetComponent<Renderer>();
-        if(own)return own.bounds;
-        var all=opening.carriedBasin.GetComponentsInChildren<Renderer>(true);
-        bool found=false;var bounds=new Bounds(opening.carriedBasin.transform.position,Vector3.one*.3f);
-        foreach(var r in all){if(cloth&&(r.transform==cloth||r.transform.IsChildOf(cloth)))continue;if(!found){bounds=r.bounds;found=true;}else bounds.Encapsulate(r.bounds);}
-        return bounds;
+        // Geometry, ring and hand tests all follow the same live basin. Exclude towel,
+        // effects and renderer bounds, which can extend well beyond the water surface.
+        var basin = opening.Space.Props.basin;
+        var top = BasinCenter();
+        float bottom = basin.Find("BaseContact").position.y;
+        float diameter = Vector3.Distance(basin.Find("GripLeft").position,basin.Find("GripRight").position);
+        float height = Mathf.Max(.001f,top.y-bottom);
+        return new Bounds(top-Vector3.up*(height*.5f),new Vector3(diameter,height,diameter));
     }
     // Broad elliptical volume above the actual bowl rim, in metres, independent of two precise markers.
     public static bool InBasinVolume(Bounds basin,Vector3 point)
@@ -192,7 +196,12 @@ public class RitualWashPreview : MonoBehaviour
         bool washing = Stage == "PlayerWashing";
         bool dryingHands = Stage == "PlayerDrying";
         if (!washing && !dryingHands) return;
-        playerWashReady = tracked && ContainsPlayerHand(visibleLeft) && ContainsPlayerHand(visibleRight);
+        var bounds = BasinBounds();
+        // The wrist targets remain valid even if seated arm IK clips the visible reach.
+        // Do not count a parked visual hand when the controller has moved away.
+        bool OverWater(Vector3 physical,Vector3 visible) => InBasinVolume(bounds,physical) ||
+            ((physical-visible).sqrMagnitude <= .01f && InBasinVolume(bounds,visible));
+        playerWashReady = tracked && OverWater(trackedLeft,visibleLeft) && OverWater(trackedRight,visibleRight);
         dt = Mathf.Max(0, dt);
         outsideSeconds = playerWashReady ? 0f : outsideSeconds + dt;
         if (!washCommitted)
@@ -258,7 +267,8 @@ public class RitualWashPreview : MonoBehaviour
     static bool Tracked(XRNode side)=>RitualXRInput.IsTracked(side);
     void LateUpdate(){if(!player)return;if(ui){ui.position=player.controlledCamera.position+player.controlledCamera.forward*.65f-player.controlledCamera.up*.03f;ui.rotation=player.controlledCamera.rotation;}
         if(Stage=="Conversation2"){attention.Tick(Tracked(XRNode.Head),player.controlledCamera.position,player.controlledCamera.forward);GazeSeconds=attention.State.GazeSeconds;ReminderCount=attention.ReminderCount;}
-        var center=BasinCenter();if(ownsBasin&&Stage!="ReturnBasin"&&!drying&&!stowing&&cloth&&opening.carriedBasin.activeInHierarchy){var clothRenderers=cloth.GetComponentsInChildren<Renderer>(true);if(clothRenderers.Length>0){var bounds=clothRenderers.FirstBounds();var farSide=Vector3.ProjectOnPlane(center-player.controlledCamera.position,Vector3.up).normalized;var desired=center+farSide*.18f-Vector3.up*.065f;cloth.position+=desired-bounds.center;}}var playerRight=RitualArrivalPlacement.SeatRight(player);float height=.015f;LeftGoal.position=center-playerRight*.075f+Vector3.up*height;RightGoal.position=center+playerRight*.075f+Vector3.up*height;
+        var center=BasinCenter();
+        var playerRight=RitualArrivalPlacement.SeatRight(player);float height=.015f;LeftGoal.position=center-playerRight*.075f+Vector3.up*height;RightGoal.position=center+playerRight*.075f+Vector3.up*height;
         if(hostHands){var right=opening.male.right;float y=Stage=="HostDrying"?.13f:.015f;var wave=Stage=="HostWashing"?Mathf.Sin(Time.time*3)*.018f:0;hostL.position=center-right*.07f+Vector3.up*(y+wave);hostR.position=center+right*.07f+Vector3.up*(y-wave);maleIK.enableIK=true;maleIK.SetHandTarget(true,hostL,true,0);maleIK.SetHandTarget(false,hostR,true,0);HostHandError=Mathf.Max(Vector3.Distance(opening.maleVisible.GetBoneTransform(HumanBodyBones.LeftHand).position,hostL.position),Vector3.Distance(opening.maleVisible.GetBoneTransform(HumanBodyBones.RightHand).position,hostR.position));if(Stage=="HostWashing")HostWashSeconds=HostHandError<.14f?HostWashSeconds+Time.deltaTime:0;}
         if ((Stage == "PlayerWashing" || Stage == "PlayerDrying") && !RitualWatchAgain.SuppressInput)
         {
@@ -267,7 +277,8 @@ public class RitualWashPreview : MonoBehaviour
 #endif
             EvaluatePlayerHands(Time.deltaTime, Tracked(XRNode.LeftHand) && Tracked(XRNode.RightHand)
                 && hands.TracksLeftWrist && hands.TracksRightWrist,
-                hands.LeftTarget.position, hands.RightTarget.position,
+                hands.LeftTarget ? hands.LeftTarget.position + RitualPropGrip.TrackedPalmOffset(player.playerAnimator,true,hands.LeftTarget) : Vector3.zero,
+                hands.RightTarget ? hands.RightTarget.position + RitualPropGrip.TrackedPalmOffset(player.playerAnimator,false,hands.RightTarget) : Vector3.zero,
                 RitualPropGrip.Center(player.playerAnimator, true), RitualPropGrip.Center(player.playerAnimator, false));
         }
         bool washingHost = Stage == "HostWashing" && hostHands && HostWashSeconds > 0f;
@@ -286,7 +297,7 @@ public class RitualWashPreview : MonoBehaviour
             var wipe=Vector3.Lerp(leftPalm,rightPalm,.5f+.4f*Mathf.Sin((elapsed-.9f)*3))+Vector3.up*.025f;
             towelTarget.position=elapsed<.45f?Vector3.Lerp(towelPickup,presentation,Mathf.SmoothStep(0,1,elapsed/.45f)):elapsed<.9f?Vector3.Lerp(presentation,wipe,Mathf.SmoothStep(0,1,(elapsed-.45f)/.45f)):wipe;towelTarget.position=RitualPropGrip.WristForGrip(opening.femaleVisible,false,towelTarget.position);femaleIK.SetHandTarget(false,towelTarget,true,0);var wrist=opening.femaleVisible.GetBoneTransform(HumanBodyBones.RightHand);cloth.localScale=Vector3.Lerp(dryClothInitialScale,dryClothTargetScale,Mathf.SmoothStep(0,1,elapsed/.65f));var desiredCloth=RitualPropGrip.Center(opening.femaleVisible,false)+Vector3.down*.025f;
             towelDisplayCenter=Vector3.Lerp(towelPickup,desiredCloth,Mathf.SmoothStep(0,1,elapsed/.65f));
-            var clothBounds=cloth.GetComponentsInChildren<Renderer>().FirstBounds();cloth.position+=towelDisplayCenter-clothBounds.center;
+            cloth.position+=towelDisplayCenter-cloth.Find("DryContact").position;
             float error = Vector3.Distance(wrist.position, towelTarget.position);
             towelContact = elapsed >= TowelApproachDuration && error < .16f && (!dryingHost || HostHandError < .14f);
             if (dryingHost) HostDrySeconds = towelContact ? HostDrySeconds + Time.deltaTime : 0f;

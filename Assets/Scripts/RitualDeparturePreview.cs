@@ -20,28 +20,21 @@ public sealed class RitualDeparturePreview : MonoBehaviour
     public double MaleExitTime {get; private set;}
     public double FemaleExitTime {get; private set;}
     public bool ItemsCarried {get; private set;}
-    public bool CarriedVisualsVisible=>(food&&food.activeInHierarchy)||(cup&&cup.activeInHierarchy);
+    public bool CarriedVisualsVisible => carrying && tray && tray.gameObject.activeInHierarchy;
     public float CarryHandError {get; private set;}
     public float MaximumCarryHandError {get; private set;}
     PlayerController player;UniversalIKController ik;
-    GameObject food,cup;Vector3 foodOffset,cupOffset;Transform leftGrip,rightGrip;bool carrying, reachingForItems, foodInLeftHand;
-    float itemLift = 1f, tableLean, reachWeight, pickupError;
-    Vector3 foodAtTable, cupAtTable, leftStart, rightStart;
+    Transform tray, leftGrip, rightGrip;
+    bool carrying, reachingForItems;
+    float itemLift, tableLean, reachWeight, pickupError;
+    Vector3 leftStart, rightStart;
     void SetStage(string value){stage=value;Debug.Log("[DeparturePreview] "+value,this);}
     void Block(string text)
     {
         if (Failure != null) return;
         Failure = text;
         SetStage("Blocked");
-        if (carrying)
-        {
-            carrying = false;
-            Release();
-            if (food) food.SetActive(false);
-            if (cup) cup.SetActive(false);
-            if (tableFood) tableFood.SetActive(true);
-            if (tableCup) tableCup.SetActive(true);
-        }
+        RestoreTray();
         Debug.LogError("[DeparturePreview] " + text, this);
     }
     IEnumerator Start()
@@ -66,12 +59,8 @@ public sealed class RitualDeparturePreview : MonoBehaviour
         if(player.poseController.CurrentPose!=expected){Block("Participant has not returned to the seated pose");yield break;}
         player.locomotionLock.SetMovementLocked(true);
         ik=opening.femaleVisible.GetComponent<UniversalIKController>();
-        food=CloneVisual(tableFood,"DepartureFood",out foodOffset);cup=CloneVisual(tableCup,"DepartureWater",out cupOffset);
-        if(!food||!cup){Block("Missing departure prop visuals");yield break;}
-        food.transform.SetParent(opening.female,true);cup.transform.SetParent(opening.female,true);
-        foodAtTable = food.transform.TransformPoint(foodOffset);
-        cupAtTable = cup.transform.TransformPoint(cupOffset);
-        food.SetActive(false);cup.SetActive(false);
+        tray = opening.Space.Props.tray;
+        if (!opening.Space.Props.Packed) { Block("Meal vessels have not returned to their tray slots"); yield break; }
         leftGrip=Target("DepartureLeftGrip");rightGrip=Target("DepartureRightGrip");
         SetStage("HostsStanding");
         bool maleRising = RitualHostMotion.BeginStanding(opening.male);
@@ -85,7 +74,7 @@ public sealed class RitualDeparturePreview : MonoBehaviour
         if (Failure != null) yield break;
         SetStage("WaitingForMaleExit");while(!MaleExited){if(Failure!=null)yield break;yield return null;}
         SetStage("FemaleLeaving");yield return LeaveTable();if(Failure!=null)yield break;
-        carrying=false;Release();opening.femaleVisible.gameObject.SetActive(false);opening.female.gameObject.SetActive(false);
+        carrying=false;Release();tray.gameObject.SetActive(false);opening.femaleVisible.gameObject.SetActive(false);opening.female.gameObject.SetActive(false);
         FemaleExited=true;FemaleExitTime=Time.realtimeSinceStartupAsDouble;
         SetStage("EndingPause");yield return new WaitForSeconds(3);
         CompletionCount++;SetStage("ExperienceComplete");experienceEnded.Invoke();
@@ -97,24 +86,10 @@ public sealed class RitualDeparturePreview : MonoBehaviour
         opening.maleVisible.gameObject.SetActive(false);opening.male.gameObject.SetActive(false);
         MaleExited=true;MaleExitTime=Time.realtimeSinceStartupAsDouble;
     }
-    static GameObject CloneVisual(GameObject source,string name,out Vector3 offset)
-    {
-        offset=Vector3.zero;var root=new GameObject(name);
-        foreach(var mesh in source.GetComponentsInChildren<MeshFilter>(true))
-        {
-            var renderer=mesh.GetComponent<Renderer>();if(!renderer)continue;
-            var go=new GameObject(mesh.name);go.transform.SetPositionAndRotation(mesh.transform.position,mesh.transform.rotation);
-            go.transform.localScale=mesh.transform.lossyScale;go.transform.SetParent(root.transform,true);
-            go.AddComponent<MeshFilter>().sharedMesh=mesh.sharedMesh;go.AddComponent<MeshRenderer>().sharedMaterials=renderer.sharedMaterials;
-        }
-        var rs=root.GetComponentsInChildren<Renderer>();if(rs.Length==0){Destroy(root);return null;}
-        offset=root.transform.InverseTransformPoint(rs.FirstBounds().center);return root;
-    }
     IEnumerator PickUpItems()
     {
         var actor = opening.female;
-        yield return RitualHostMotion.TurnTowards(actor, (foodAtTable + cupAtTable) * .5f - actor.position);
-        foodInLeftHand = Vector3.Dot(foodAtTable - cupAtTable, actor.right) < 0f;
+        yield return RitualHostMotion.TurnTowards(actor, tray.position - actor.position);
         itemLift = reachWeight = 0f;
         yield return RitualTableTransfer.Blend(.35f, weight => tableLean = weight);
         leftStart = RitualPropGrip.Center(opening.femaleVisible, true);
@@ -124,6 +99,7 @@ public sealed class RitualDeparturePreview : MonoBehaviour
         const float gripTolerance = .075f;
         yield return RitualTableTransfer.WaitForGrip(() => pickupError, gripTolerance);
         reachingForItems = false;
+        if (Failure != null) yield break;
         if (pickupError > gripTolerance)
         {
             Release();
@@ -132,10 +108,7 @@ public sealed class RitualDeparturePreview : MonoBehaviour
             yield break;
         }
 
-        tableFood.SetActive(false);
-        tableCup.SetActive(false);
-        food.SetActive(true);
-        cup.SetActive(true);
+        tray.SetParent(opening.Space.transform,true);
         carrying = ItemsCarried = true;
         yield return RitualTableTransfer.Blend(.9f, weight =>
         {
@@ -150,21 +123,15 @@ public sealed class RitualDeparturePreview : MonoBehaviour
         var lean = new RitualTableTransfer.Lean(opening, tableLean);
         if (!reachingForItems && !carrying) return;
         var actor = opening.female;
-        var rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.Euler(0, actor.eulerAngles.y, 0), itemLift);
-        var baseCenter = actor.position + Vector3.up * 1.07f + actor.forward * .29f;
-        var lateral = actor.right * (foodInLeftHand ? -.16f : .16f);
-        var foodCenter = RitualTableTransfer.ClearTable(foodAtTable, baseCenter + lateral, itemLift);
-        var cupCenter = RitualTableTransfer.ClearTable(cupAtTable, baseCenter - lateral, itemLift);
+        var dock = opening.Space.Props.TrayDock;
         if (carrying)
         {
-            food.transform.SetPositionAndRotation(foodCenter - rotation * foodOffset, rotation);
-            cup.transform.SetPositionAndRotation(cupCenter - rotation * cupOffset, rotation);
+            var target = actor.position + Vector3.up * .94f + actor.forward * .33f;
+            tray.SetPositionAndRotation(RitualTableTransfer.ClearTable(dock.position,target,itemLift),
+                Quaternion.Slerp(dock.rotation,actor.rotation,itemLift));
         }
-        var foodGrip = foodCenter - Vector3.up * .025f
-            - actor.forward * Mathf.Lerp(.05f, 0f, itemLift);
-        var cupGrip = cupCenter - actor.forward * .04f;
-        var left = foodInLeftHand ? foodGrip : cupGrip;
-        var right = foodInLeftHand ? cupGrip : foodGrip;
+        var left = tray.Find("GripLeft").position;
+        var right = tray.Find("GripRight").position;
         RitualTableTransfer.SetPalm(opening.femaleVisible, ik, leftGrip, true,
             reachingForItems ? Vector3.Lerp(leftStart, left, reachWeight) : left, lean);
         RitualTableTransfer.SetPalm(opening.femaleVisible, ik, rightGrip, false,
@@ -177,7 +144,7 @@ public sealed class RitualDeparturePreview : MonoBehaviour
     }
     IEnumerator ApproachTable()
     {
-        var midpoint = (foodAtTable + cupAtTable) * .5f;
+        var midpoint = tray.position;
         if (!RitualTableTransfer.TryPositionNear(opening, midpoint, null, out var stand))
         {
             Block("No reachable fountain approach for departure");
@@ -238,5 +205,13 @@ public sealed class RitualDeparturePreview : MonoBehaviour
     static void Bool(Transform host,string name,bool value){foreach(var a in host.GetComponentsInChildren<Animator>(true))foreach(var p in a.parameters)if(p.name==name&&p.type==AnimatorControllerParameterType.Bool){a.SetBool(name,value);break;}}
     Transform Target(string name){var t=new GameObject(name).transform;t.SetParent(transform,false);return t;}
     void Release(){if(ik){ik.SetHandTarget(true,null,false,0);ik.SetHandTarget(false,null,false,0);}}
-    void OnDisable(){carrying=false;Release();if(food)food.SetActive(false);if(cup)cup.SetActive(false);}
+    void RestoreTray()
+    {
+        if (carrying && tray && opening && opening.Space && opening.Space.Props)
+            RitualPropSet.Dock(tray,opening.Space.Props.TrayDock);
+        if (carrying || reachingForItems || tableLean > 0) Release();
+        reachingForItems = carrying = false;
+        tableLean = 0;
+    }
+    void OnDisable() => RestoreTray();
 }

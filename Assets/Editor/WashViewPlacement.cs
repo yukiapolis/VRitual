@@ -1,8 +1,33 @@
-using System.Linq;using System.IO;using UnityEngine;using UnityEngine.SceneManagement;using UnityEditor;using UnityEditor.SceneManagement;
-public static class WashViewPlacement{
-[MenuItem("Tools/VRitual/Wash/Inspect Table Props")]
-static void Inspect(){var s=SceneManager.GetSceneByPath("Assets/Scenes/Diagnostics/OpeningRitualPreview.unity");var all=s.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<Transform>(true)).ToArray();var feed=all.Select(t=>t.GetComponent<State_4>()).First(x=>x);var drink=all.Select(t=>t.GetComponent<State_5>()).First(x=>x);var table=all.First(t=>t.name=="Table 2"&&!t.parent);string text="TABLE "+table.position+"\n";foreach(var r in table.GetComponentsInChildren<Renderer>(true))text+=r.name+" "+r.bounds+"\n";foreach(var go in new[]{feed.Table_Wan,feed.FanHe_Grab?feed.FanHe_Grab.gameObject:null,drink.Table_ShuiBei}){if(!go)continue;text+="PROP "+go.name+" parent="+go.transform.parent.name+" active="+go.activeSelf+" pos="+go.transform.position+"\n";foreach(var r in go.GetComponentsInChildren<Renderer>(true))text+=r.name+" "+r.bounds+"\n";}File.WriteAllText("/private/tmp/table-props-inspect.txt",text);}
-[MenuItem("Tools/VRitual/Wash/Place Food On Preview Table")]
-static void Place(){if(Application.isPlaying)throw new System.Exception("Stop first");var scene=SceneManager.GetSceneByPath("Assets/Scenes/Diagnostics/OpeningRitualPreview.unity");var all=scene.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<Transform>(true)).ToArray();var table=all.First(t=>t.name=="Table 2"&&!t.parent);var bounds=table.GetComponentsInChildren<Renderer>(true).FirstBounds();var feed=all.Select(t=>t.GetComponent<State_4>()).First(b=>b);var drink=all.Select(t=>t.GetComponent<State_5>()).First(b=>b);PlaceProp(feed.Table_Wan,new Vector3(bounds.center.x-.32f,bounds.max.y+.003f,bounds.center.z+.23f));PlaceProp(drink.Table_ShuiBei,new Vector3(bounds.center.x-.32f,bounds.max.y+.003f,bounds.center.z-.23f));feed.Table_Wan.SetActive(true);drink.Table_ShuiBei.SetActive(true);EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);File.WriteAllText("/private/tmp/table-food-placement.txt","Preview table top="+bounds.max.y+" food="+feed.Table_Wan.GetComponentsInChildren<Renderer>(true).FirstBounds()+" cup="+drink.Table_ShuiBei.GetComponentsInChildren<Renderer>(true).FirstBounds());}
-static void PlaceProp(GameObject go,Vector3 target){var b=go.GetComponentsInChildren<Renderer>(true).FirstBounds();go.transform.position+=new Vector3(target.x-b.center.x,target.y-b.min.y,target.z-b.center.z);EditorUtility.SetDirty(go.transform);}
+using UnityEditor;
+using UnityEngine;
+
+public static class WashViewPlacement
+{
+    [MenuItem("Tools/VRitual/Wash/Inspect Table Props")]
+    static void Inspect() => WashInspect.Report("/private/tmp/table-props-inspect.txt",
+        "RitualTray","RitualLunchBox","RitualNutBowl","RitualCup");
+
+    [MenuItem("Tools/VRitual/Wash/Align Tray To Fountain")]
+    static void Place()
+    {
+        if (Application.isPlaying) throw new System.InvalidOperationException("Stop first");
+        var area = Object.FindFirstObjectByType<RitualSpaceBindings>();
+        if (!area || area.Problem()!=null) throw new System.InvalidOperationException("Validate Ritual Area first");
+        var props = area.GetComponent<RitualPropSet>();
+        var tray = props.Resolve(props.tray,"RitualTray");
+        Undo.IncrementCurrentGroup();
+        int group = Undo.GetCurrentGroup();
+        Align(tray,area.Altar("TrayDock"));
+        Align(props.Resolve(props.lunchBox,"RitualLunchBox"),tray.Find("SlotLunchBox"));
+        Align(props.Resolve(props.bowl,"RitualNutBowl"),tray.Find("SlotBowl"));
+        Align(props.Resolve(props.cup,"RitualCup"),tray.Find("SlotCup"));
+        Undo.CollapseUndoOperations(group);
+    }
+
+    static void Align(Transform item, Transform slot)
+    {
+        Undo.RecordObject(item,"Align tray to fountain");
+        item.SetPositionAndRotation(slot.position,slot.rotation);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(item);
+    }
 }

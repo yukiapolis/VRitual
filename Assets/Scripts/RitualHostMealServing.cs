@@ -4,140 +4,175 @@ using UnityEngine.XR;
 
 public partial class RitualHostMealPreview
 {
-    IEnumerator HostessEats()
+    bool demonstrating, selfFeeding, picked;
+    float toPick, toMouth;
+    Vector3 MouthContact => selfFeeding ? opening.Space.femaleRig.Mouth.position :
+        opening.Space.maleRig.Mouth.position + opening.male.forward*.018f;
+
+    Vector3 DemonstrationGrip(Vector3 resting)
     {
-        participantTarget = false;
-        if (RitualHostMotion.BeginStanding(opening.female))
-            yield return new WaitForSeconds(1.2f);
-        SetStage("HostessReturnToSeat");yield return Move(opening.femaleSeat.position);if(Failure!=null)yield break;
-        yield return Face(RitualArrivalPlacement.SeatPosition(player));Bool("SitDown",true);yield return new WaitForSeconds(1.2f);
-        selfFeeding = offering = true;
-        SetStage("HostessEating");
-        for (float elapsed = 0f; elapsed < 2f; elapsed += Time.deltaTime)
+        var from = Vector3.Lerp(resting,FoodCenter,toPick);
+        var target = Vector3.Lerp(from,MouthContact,toMouth) + Vector3.up*(.06f*Mathf.Sin(toMouth*Mathf.PI));
+        if (picked)
         {
-            progress = Mathf.SmoothStep(0f, 1f, elapsed / 2f);
-            yield return null;
+            // Use the solved hand, with only a small fingertip allowance towards the bite.
+            var palm = RitualPropGrip.Center(hostess,false);
+            nut.Place(palm + Vector3.ClampMagnitude(target-palm,.027f));
         }
-        progress = 1f;
-        yield return new WaitForSeconds(.45f);
-
-        SetStage("HostessRetracting");
-        for (float elapsed = 0f; elapsed < 1.4f; elapsed += Time.deltaTime)
-        {
-            progress = 1f - Mathf.SmoothStep(0f, 1f, elapsed / 1.4f);
-            yield return null;
-        }
-        progress = 0f;
-        selfFeeding = offering = false;
-        yield return new WaitForSeconds(.3f);
-
-        SetStage("HostessResponse");
-        FemaleResponsePlayCount++;
-        FemaleVoice.Play();
-        yield return null;
-        while (FemaleVoice.isPlaying) yield return null;
-        yield return new WaitForSeconds(.3f);
+        return target;
     }
+
+    IEnumerator Demonstrate(bool hostessEating)
+    {
+        selfFeeding = hostessEating;
+        demonstrating = true;
+        SetStage(selfFeeding ? "HostessEating" : "OfferingFood");
+        nut.Present();
+        yield return RitualTableTransfer.Blend(.55f,w => toPick=w);
+        yield return RitualTableTransfer.WaitForGrip(
+            () => Vector3.Distance(RitualPropGrip.Center(hostess,false),FoodCenter),.09f);
+        if (Vector3.Distance(RitualPropGrip.Center(hostess,false),FoodCenter) > .09f)
+        { Block("Hostess could not pick up a walnut"); yield break; }
+        picked = true;
+        nut.Detach(props.transform);
+        yield return RitualTableTransfer.Blend(1.6f,w => {
+            toMouth=w;
+            if (!selfFeeding) lean=.55f*w;
+        });
+        float deadline=Time.time+4f, held=0;
+        while (held<.18f)
+        {
+            yield return null;
+            float error = Vector3.Distance(nut.Bite,MouthContact);
+            held = error < .075f ? held+Mathf.Min(.06f,Time.deltaTime) : 0f;
+            if (Time.time>deadline) { Block($"Walnut missed {Stage} mouth by {error:F3}m"); yield break; }
+        }
+        picked = false;
+        SetStage(selfFeeding ? "HostessChewing" : "HostEating");
+        yield return Consume(selfFeeding ? RitualEatingAudio.Eater.Hostess : RitualEatingAudio.Eater.Host);
+        if (Failure != null) yield break;
+
+        var voice = selfFeeding ? FemaleVoice : Voice;
+        if (ResponsesEnabled && voice.clip)
+        {
+            SetStage(selfFeeding ? "HostessResponse" : "HostResponse");
+            if (selfFeeding)
+            {
+                FemaleResponsePlayCount++;
+                voice.Play();
+            }
+            else if (!TryPlayResponse()) { Block("Repeated host response"); yield break; }
+            yield return null;
+            while (voice.isPlaying) yield return null;
+            if (!selfFeeding) ResponseEndedDsp = AudioSettings.dspTime;
+        }
+        if (!selfFeeding) RetractionStartedDsp = AudioSettings.dspTime;
+        SetStage(selfFeeding ? "HostessRetracting" : "RetractingHand");
+        yield return RitualTableTransfer.Blend(1.3f,w => {
+            toMouth = 1-w;
+            toPick = 1-w;
+            if (!selfFeeding) lean=.55f*(1-w);
+        });
+        demonstrating = false;
+    }
+
+    public bool TryPlayResponse()
+    {
+        if (Stage!="HostResponse" || ResponsePlayCount!=0 || !ResponsesEnabled || eating.Busy || !Voice || !Voice.clip)
+            return false;
+        ResponseStartedDsp = AudioSettings.dspTime;
+        ResponsePlayCount++;
+        Voice.Play();
+        return true;
+    }
+
+    IEnumerator Consume(RitualEatingAudio.Eater eater)
+    {
+        nut.Consume();
+        NutCount = nut.Consumed;
+        yield return eating.Chew(eater,response);
+        if (eating.Failure != null || NutCount != eating.CrunchCount)
+            Block(eating.Failure ?? "Walnut/audio event mismatch");
+    }
+
+#if UNITY_EDITOR
+    [System.NonSerialized] public bool editorReceiveInput;
+    public void EvaluateFoodReceive(bool tracked, Vector3 left, Vector3 right)
+    {
+        if (!editorReceiveInput || !tracked || Stage!="AwaitFoodReceive" || nut==null) return;
+        if (!nut.TryPinch(true,left,props.transform)) nut.TryPinch(false,right,props.transform);
+    }
+#endif
 
     IEnumerator OfferPiece()
     {
-        Bool("SitDown", true);
-        yield return new WaitForSeconds(1.45f);
-        var piece = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        piece.name = "RicePuff";
-        Destroy(piece.GetComponent<Collider>());
-        piece.transform.localScale = new Vector3(.045f, .033f, .039f);
-        var surface = piece.GetComponent<Renderer>();
-        surface.sharedMaterial = tray.GetComponentInChildren<Renderer>().sharedMaterial;
-        var tint = new MaterialPropertyBlock();
-        var pickupHighlight = new Color(.22f, 1f, .85f);
-        tint.SetColor("_BaseColor", pickupHighlight);
-        tint.SetColor("_Color", pickupHighlight);
-        surface.SetPropertyBlock(tint);
         var hands = player.playerAnimator.GetComponent<FemaleHandTrackingPreview>();
-        if (!hands)
-        {
-            Destroy(piece);
-            Block("Missing player hand tracking for the meal");
-            yield break;
-        }
-
-        bool reoffering = false;
+        if (!hands) { Block("Missing player hand tracking"); yield break; }
+        bool low = RitualSession.SelectedGender == Gender.Woman;
+        if (low) { Bool("SitDown",true); yield return new WaitForSeconds(1.45f); }
+        var shoulder = hostess.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+        var seat = RitualArrivalPlacement.SeatPosition(player);
+        offerPosition = actor.position + actor.forward*.37f;
+        offerPosition.y = Mathf.Clamp(ParticipantMouthTarget.y-.23f,shoulder.position.y-.28f,shoulder.position.y-.10f);
+        offerPosition.y = Mathf.Max(seat.y+.22f,offerPosition.y);
+        yield return RitualTableTransfer.Blend(.7f,w => presentation=w);
+        bool retry = false;
         while (true)
         {
-            piece.transform.SetParent(tray.transform, true);
-            piece.transform.position = FoodCenter + Vector3.up * .05f;
-            foodReceiveReady = false;
+            nut.Present();
             SetStage("AwaitFoodReceive");
-            response.ShowInstruction(reoffering
-                ? "Should I take the piece from the tray again?"
-                : "Should I take a piece from the bowl?");
-            while (!foodReceiveReady)
+            response.ShowInstruction(retry ? "Should I take another walnut from the bowl?" :
+                "Should I squeeze the trigger or press the primary button to take a walnut?");
+            while (!nut.Held)
             {
-                if (!RitualWatchAgain.SuppressInput && hands.LeftTarget && hands.RightTarget)
-                {
-                    bool left = RitualXRInput.IsTracked(XRNode.LeftHand) && hands.TracksLeftWrist;
-                    bool right = RitualXRInput.IsTracked(XRNode.RightHand) && hands.TracksRightWrist;
-                    SelectHand(left, hands.LeftTarget.position, right, hands.RightTarget.position);
-                }
+                if (!RitualWatchAgain.SuppressInput && !nut.TryTake(hands,true,props.transform))
+                    nut.TryTake(hands,false,props.transform);
                 yield return null;
             }
 
-            var hand = choseLeft ? hands.LeftTarget : hands.RightTarget;
-            piece.transform.SetParent(hand, true);
-            piece.transform.position = hand.position;
+            UsedLeftHand = nut.Left;
+            var node = nut.Left ? XRNode.LeftHand : XRNode.RightHand;
+            var target = nut.Left ? hands.LeftTarget : hands.RightTarget;
             SetStage("AwaitPieceAtMouth");
-            response.ShowInstruction("Should I bring it to my mouth?");
-            float held = 0f, lost = 0f, headLost = 0f;
-            string lastTrackingHint = "";
+            response.ShowInstruction("Should I bring the walnut to my mouth?");
+            float held=0, lost=0, headLost=0;
+            string previousHint = "";
             while (held < .2f && lost < 2f)
             {
-                if (!RitualWatchAgain.SuppressInput)
+                if (RitualWatchAgain.SuppressInput) { held=0; yield return null; continue; }
+                bool tracked = target && RitualXRInput.IsTracked(node) &&
+                    (nut.Left ? hands.TracksLeftWrist : hands.TracksRightWrist);
+                bool head = RitualXRInput.IsTracked(XRNode.Head);
+#if UNITY_EDITOR
+                if (editorReceiveInput) { tracked = target; head = true; }
+#endif
+                lost = tracked ? 0f : lost+Time.unscaledDeltaTime;
+                headLost = head ? 0f : headLost+Time.unscaledDeltaTime;
+                if (tracked) nut.Follow(player.playerAnimator,target);
+                held = tracked && head && Vector3.Distance(nut.Bite,ParticipantMouthTarget) < .115f
+                    ? held+Mathf.Min(.06f,Time.unscaledDeltaTime) : 0f;
+                string hint = lost >= .35f ? "Can I bring my hand back into view?" :
+                    headLost >= .35f ? "Can I wait for headset tracking to return?" : "";
+                if (previousHint != hint)
                 {
-                    bool tracked = RitualXRInput.IsTracked(choseLeft ? XRNode.LeftHand : XRNode.RightHand)
-                        && (choseLeft ? hands.TracksLeftWrist : hands.TracksRightWrist);
-                    if (tracked)
-                    {
-                        if (lost > 0f)
-                        {
-                            piece.transform.SetParent(hand, true);
-                            piece.transform.position = hand.position;
-                        }
-                        lost = 0f;
-                        bool headTracked = RitualXRInput.IsTracked(XRNode.Head);
-                        headLost = headTracked ? 0f : headLost + Time.unscaledDeltaTime;
-                        held = headTracked && Vector3.Distance(piece.transform.position, ParticipantMouthTarget) < .14f
-                            ? held + Time.deltaTime : 0f;
-                    }
-                    else
-                    {
-                        if (lost == 0f) piece.transform.SetParent(transform, true);
-                        lost += Time.unscaledDeltaTime;
-                        headLost = 0f;
-                        held = 0f;
-                    }
-
-                    string trackingHint = lost >= .35f ? "Should I bring the hand holding the food back into view?"
-                        : headLost >= .35f ? "Can I wait for my headset tracking to return?" : "";
-                    if (trackingHint != lastTrackingHint)
-                    {
-                        lastTrackingHint = trackingHint;
-                        response.ShowInstruction(trackingHint.Length > 0 ? trackingHint : "Should I bring it to my mouth?",
-                            immediate: trackingHint.Length > 0);
-                    }
+                    response.ShowInstruction(hint.Length>0 ? hint : "Should I bring the walnut to my mouth?",immediate:hint.Length>0);
+                    previousHint=hint;
                 }
                 yield return null;
             }
-            if (held >= .2f) break;
-            reoffering = true;
+            if (held>=.2f) break;
+            retry=true;
         }
-        Destroy(piece);
+        response.ClearFeedback();
+        SetStage("PlayerChewing");
+        yield return Consume(RitualEatingAudio.Eater.Participant);
+        if (Failure != null) yield break;
         SetStage("AwaitPlayerResponse");
-        yield return response.Begin(acceptNod: true, useMealGuidance: true);
+        yield return response.Begin(acceptNod:low,useMealGuidance:true);
         while (!response.Accepted) yield return null;
         PlayerResponses++;
         SetStage("PlayerAcknowledged");
-        yield return new WaitForSeconds(.7f);
+        yield return RitualTableTransfer.Blend(.7f,w => presentation=1-w);
+        if (low) { Bool("SitDown",false); yield return new WaitForSeconds(1.2f); }
     }
-
 }

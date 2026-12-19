@@ -96,7 +96,7 @@ public sealed class RitualWatchAgain : MonoBehaviour
         int index=(int)((Time.unscaledTime-began)*Fps);
         if(index>=clip.frames.Count){Close();ShowButton();return;}
         picture.texture=clip.frames[index];
-        if(!playedVoice && clip.voiceFrame>=0 && index>=clip.voiceFrame && meal && meal.responseClip)
+        if(!playedVoice && clip.voiceFrame>=0 && index>=clip.voiceFrame && meal && meal.ResponsesEnabled)
         {
             playedVoice = true;
             var voice = cue == Shot.SelfFeed && meal.FemaleVoice ? meal.FemaleVoice.clip : meal.responseClip;
@@ -122,7 +122,7 @@ public sealed class RitualWatchAgain : MonoBehaviour
         else if(wash && wash.Stage=="PlayerDrying")
         {key="Dry";shot=Shot.Dry;hint="Should I keep my hands here while she dries them?";}
         else if(meal && (meal.Stage=="AwaitFoodReceive"||meal.Stage=="AwaitPieceAtMouth"||meal.Stage=="AwaitPlayerResponse"))
-        {key=meal.Stage;shot=male?Shot.Food:Shot.SelfFeed;hint=key=="AwaitFoodReceive"?"Should I take a piece from the bowl?":key=="AwaitPieceAtMouth"?"Should I bring it to my mouth?":"Should I respond with a quiet “mmm”?";}
+        {key=meal.Stage;shot=male?Shot.Food:Shot.SelfFeed;hint=key=="AwaitFoodReceive"?"Should I squeeze the trigger to take a walnut?":key=="AwaitPieceAtMouth"?"Should I bring it to my mouth?":"Should I respond with a quiet “mmm”?";}
         else if(male && drink && drink.Stage=="PlayerOffering")
         {key="OfferedDrink";shot=Shot.Offer;hint="Should I stay seated while she brings the cup to my lips?";}
         else if (!male && drink && drink.Stage == "AwaitCupReturnPose")
@@ -150,9 +150,9 @@ public sealed class RitualWatchAgain : MonoBehaviour
         {shot=cue;at=host.GetBoneTransform(HumanBodyBones.Head).position-Vector3.up*.24f;}
         else if(wash && (wash.Stage=="HostWashing"||wash.Stage=="HostDrying"))
         {shot=wash.Stage=="HostDrying"?Shot.Dry:Shot.Basin;at=opening.maleVisible.GetBoneTransform(HumanBodyBones.RightHand).position;distance=1.55f;}
-        else if(meal && (meal.Stage=="OfferingFood"||meal.Stage=="HostEating"||meal.Stage=="HostResponse"||meal.Stage=="RetractingSpoon"))
+        else if(meal && (meal.Stage=="OfferingFood"||meal.Stage=="HostEating"||meal.Stage=="HostResponse"||meal.Stage=="RetractingHand"))
         {shot=Shot.Food;at=opening.maleVisible.GetBoneTransform(HumanBodyBones.Head).position-Vector3.up*.18f;}
-        else if(!male && meal && (meal.Stage=="HostessEating"||meal.Stage=="HostessResponse"||meal.Stage=="HostessRetracting"))
+        else if(!male && meal && (meal.Stage=="HostessEating"||meal.Stage=="HostessChewing"||meal.Stage=="HostessResponse"||meal.Stage=="HostessRetracting"))
         {shot=Shot.SelfFeed;at=Vector3.Lerp(meal.FoodCenter,opening.femaleVisible.GetBoneTransform(HumanBodyBones.Head).position,.65f);}
         else if (!male && drink && (drink.Stage == "PresentPlayerCup" || drink.Stage == "AwaitCupReceive"))
         {

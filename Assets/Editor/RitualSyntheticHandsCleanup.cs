@@ -51,7 +51,7 @@ public static class RitualSyntheticHandsCleanup
         var wash=UnityEngine.Object.FindFirstObjectByType<RitualWashPreview>();
         if(wash&&(wash.Stage=="PlayerWashing"||wash.Stage=="PlayerDrying")) owner="Wash";
         var meal=UnityEngine.Object.FindFirstObjectByType<RitualHostMealPreview>();
-        if(meal&&RitualSession.SelectedGender!=Gender.Male&&(meal.Stage=="AwaitFoodReceive"||meal.Stage=="AwaitPieceAtMouth"||meal.Stage=="PlayerOffering"||meal.Stage=="AwaitPlayerResponse"||meal.Stage=="PlayerAcknowledged")) owner="Food";
+        if(meal&&(meal.Stage=="AwaitFoodReceive"||meal.Stage=="AwaitPieceAtMouth")) owner="Food";
         var drink=UnityEngine.Object.FindFirstObjectByType<RitualDrinkPreview>();
         if(drink&&(drink.Stage=="AwaitCupReceive"||drink.Stage=="PlayerHoldingCup"||drink.Stage=="AwaitCupAtMouth"||drink.Stage=="AwaitCupLowered"||drink.Stage=="PlayerFinished")) owner="Cup";
         string state=owner??"Resting";

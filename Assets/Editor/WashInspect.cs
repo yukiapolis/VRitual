@@ -1,2 +1,28 @@
-using UnityEngine;using UnityEditor;using UnityEngine.SceneManagement;using System.Linq;using System.IO;
-public static class WashInspect{[MenuItem("Tools/VRitual/Wash/Inspect Props")]static void Run(){var s=SceneManager.GetSceneByPath("Assets/Scenes/Diagnostics/OpeningRitualPreview.unity");var o=s.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<RitualOpeningPreview>(true)).First();var text="";foreach(var root in new[]{o.carriedBasin,o.tableBasin}){text+="ROOT "+root.name+"\n";foreach(var t in root.GetComponentsInChildren<Transform>(true)){var r=t.GetComponent<Renderer>();text+=t.name+" parent="+t.parent?.name+" p="+t.position.ToString("F3")+(r?" bounds="+r.bounds.ToString("F3"):"")+"\n";}}foreach(var r in s.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<Renderer>(true)).Where(r=>r.name.ToLower().Contains("towel")||r.name.ToLower().Contains("cloth")))text+="TOWEL "+r.name+" parent="+r.transform.parent?.name+" bounds="+r.bounds.ToString("F3")+"\n";File.WriteAllText("/private/tmp/wash-props.txt",text);}}
+using System.IO;
+using System.Text;
+using UnityEditor;
+using UnityEngine;
+
+public static class WashInspect
+{
+    [MenuItem("Tools/VRitual/Wash/Inspect Props")]
+    static void Run() => Report("/private/tmp/wash-props.txt", "RitualBasin", "RitualTowel");
+
+    internal static void Report(string path, params string[] keys)
+    {
+        var area = Object.FindFirstObjectByType<RitualSpaceBindings>();
+        if (!area) { Debug.LogError("Load the ritual area first"); return; }
+        var report = new StringBuilder();
+        foreach (var key in keys)
+        {
+            var root = area.transform.Find("Props/" + key);
+            if (!root && area.Props)
+                foreach (var child in area.GetComponentsInChildren<Transform>(true))
+                    if (child.name == key) { root = child; break; }
+            if (!root) { report.AppendLine("Missing " + key); continue; }
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                report.AppendLine($"{t.name} parent={t.parent.name} active={t.gameObject.activeInHierarchy} position={t.position:F3}");
+        }
+        File.WriteAllText(path,report.ToString());
+    }
+}

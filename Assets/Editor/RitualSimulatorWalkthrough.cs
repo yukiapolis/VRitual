@@ -21,6 +21,8 @@ using System;using System.IO;using System.Linq;using UnityEditor;using UnityEdit
  static bool observedSip,observedWait,observedResponse,observedDrinkNod,observedTrackingGap,observedDrinkSkip;
  static float maxSipRimError;
  [MenuItem("Tools/VRitual/Simulator/Check Girl Cup Input")]static void GirlCup()=>Run(1,true);
+ [MenuItem("Tools/VRitual/Simulator/Check Boy Meal Left")]static void BoyMealLeft()=>Run(0,false,true,true);
+ [MenuItem("Tools/VRitual/Simulator/Check Boy Meal Right")]static void BoyMealRight()=>Run(0,false,true,false);
  [MenuItem("Tools/VRitual/Simulator/Check Girl Meal Left")]static void MealLeft()=>Run(1,false,true,true);
  [MenuItem("Tools/VRitual/Simulator/Check Girl Meal Right")]static void MealRight()=>Run(1,false,true,false);
  static Vector3 initialChair;
@@ -86,8 +88,18 @@ using System;using System.IO;using System.Linq;using UnityEditor;using UnityEdit
  else if(farewell.Stage!="Complete"){stage="Farewell/"+farewell.Stage;active=farewell;}
  else stage="Departure/"+dep.Stage;
  }
+ bool useLeft=SessionState.GetBool("SimulatorAudit.LeftMeal",false);
+ if(o.Space && o.Space.Eating && o.Space.Eating.Busy && (meal.response.Waiting || meal.response.PreparingMicrophone))
+ { Finish("FAIL microphone open during crunch"); return; }
+ if(meal.Stage=="Complete")
+ {
+     int expected=role==Gender.Woman?3:2;
+     if(meal.NutCount!=expected || meal.CrunchCount!=expected || meal.PlayerResponses!=1 ||
+        meal.UsedLeftHand!=useLeft || !o.Space.Props.BowlDocked || meal.FoodHeld)
+     { Finish($"FAIL {role} nuts={meal.NutCount} crunch={meal.CrunchCount} left={meal.UsedLeftHand} responses={meal.PlayerResponses} docked={o.Space.Props.BowlDocked}"); return; }
+ }
  if(mealOnly){stage="Meal/"+meal.Stage;active=null;
- if(meal.Stage=="Complete"){Finish("PASS female meal; responses="+meal.PlayerResponses+" method="+meal.response.Method+" hostess="+meal.FemaleResponsePlayCount+" hand="+(SessionState.GetBool("SimulatorAudit.LeftMeal",false)?"left":"right"));return;}}
+ if(meal.Stage=="Complete"){Finish($"PASS {role} meal; nuts={meal.NutCount} crunch={meal.CrunchCount} method={meal.response.Method} left={meal.UsedLeftHand}");return;}}
  bool chairOnly=SessionState.GetBool("SimulatorAudit.ChairOnly",false);
  if(chairOnly && greet.Stage=="AwaitStanding" && previous!="Greeting/AwaitStanding"){
  initialChair=o.playerChair.transform.position;observedInvitation=true;
@@ -126,6 +138,9 @@ using System;using System.IO;using System.Linq;using UnityEditor;using UnityEdit
  if(stage=="Drink/PlayerDrinkSkipped")observedDrinkSkip=true;
  }
  if(stage!=previous){Note(stage);previous=stage;changed=now;if(stage=="Drink/PlayerHoldingCup")cupReceive=drink.CupCenter;
+ if(stage=="Drink/AwaitCupLowered")Note("Sip hold="+drink.SipHold.ToString("F2")+"s");
+ if(stage=="Drink/RecoveringCupTracking" && role==Gender.Woman){
+     Finish($"FAIL unexpected recovery sip={drink.SipHold:F2} lower={drink.LowerHold:F2} lip error={Vector3.Distance(drink.CupCenter,drink.PlayerSipCenter):F3}m");return;}
  if(stage=="Drink/AwaitCupAtMouth"||stage=="Drink/AwaitCupReceive")Note("Host face distance="+Vector3.Distance(o.femaleVisible.GetBoneTransform(HumanBodyBones.Head).position,p.controlledCamera.position).ToString("F2")+"m");
  if(stage=="Drink/TakingCupBack")Note("Lower hold="+drink.LowerHold.ToString("F2")+"s");}
  if(now-changed>40){Finish("FAIL no stage progress: "+stage+" tracking="+RitualXRInput.IsTracked(XRNode.Head)+"/"+RitualXRInput.IsTracked(XRNode.LeftHand)+"/"+RitualXRInput.IsTracked(XRNode.RightHand));return;}
@@ -150,16 +165,15 @@ using System;using System.IO;using System.Linq;using UnityEditor;using UnityEdit
  var restLeft=lap-side*.18f;var restRight=lap+side*.18f;
  Vector3 l=restLeft,r=restRight;bool tracked=true;
  if(active&&active.Stage=="AwaitShoulders"&&active.Reach){l=active.Reach.leftGoal.position;r=active.Reach.rightGoal.position;if(now-changed<1.2)r+=Vector3.down*.5f;else if(now-changed<1.7)tracked=false;}
- if(wash.Stage=="PlayerWashing"||wash.Stage=="PlayerDrying"){l=wash.LeftGoal.position;r=wash.RightGoal.position;}
- if(RitualSession.SelectedGender==Gender.Woman){
- bool useLeft=SessionState.GetBool("SimulatorAudit.LeftMeal",false);
+ if(wash.Stage=="PlayerWashing"||wash.Stage=="PlayerDrying"){l=wash.LeftGoal.position-RitualPropGrip.TrackedPalmOffset(p.playerAnimator,true,hands.LeftTarget);
+ r=wash.RightGoal.position-RitualPropGrip.TrackedPalmOffset(p.playerAnimator,false,hands.RightTarget);}
+ bool pinch=meal.Stage=="AwaitFoodReceive" && now-changed>=1.5;
  if(meal.Stage=="AwaitFoodReceive"||meal.Stage=="AwaitPieceAtMouth"){
- var target=meal.Stage=="AwaitFoodReceive"?meal.FoodCenter+Vector3.up*.05f:meal.ParticipantMouthTarget;
+ var target=meal.Stage=="AwaitFoodReceive"?meal.FoodCenter:meal.ParticipantMouthTarget;
  if(now-changed>=1.5){if(useLeft)l=target;else r=target;}
  }
- if(meal.Stage=="AwaitPlayerResponse"&&now-changed>1&&now-changed<2)look=Quaternion.LookRotation(gaze==Vector3.zero?fwd:gaze-head)*Quaternion.Euler(22,0,0);
+ if(role==Gender.Woman && meal.Stage=="AwaitPlayerResponse"&&now-changed>1&&now-changed<2)look=Quaternion.LookRotation(gaze==Vector3.zero?fwd:gaze-head)*Quaternion.Euler(22,0,0);
  else if(meal.Stage=="AwaitPlayerResponse")look=Quaternion.LookRotation(fwd);
- }
  if(meal.Stage=="AwaitPlayerResponse")button=now-changed>1&&((int)((now-changed)*2)%2==0);
  if (role == Gender.Woman)
  {
@@ -171,10 +185,10 @@ using System;using System.IO;using System.Linq;using UnityEditor;using UnityEdit
              break;
          case "AwaitCupAtMouth":
              r = RightWristForCup(p, hands, drink, now - changed < 1
-                 ? cupReceive : drink.PlayerMouth - Vector3.up * drink.CupHalfHeight);
+                 ? cupReceive : drink.PlayerSipCenter);
              break;
          case "AwaitCupLowered":
-             var sip = drink.PlayerMouth - Vector3.up * drink.CupHalfHeight;
+             var sip = drink.PlayerSipCenter;
              var lowered = sip - Vector3.up * .26f + fwd * .17f;
              var blend = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((float)(now - changed - 1)));
              r = RightWristForCup(p, hands, drink, Vector3.Lerp(sip, lowered, blend));
@@ -209,7 +223,8 @@ using System;using System.IO;using System.Linq;using UnityEditor;using UnityEdit
  Finish((ok?"PASS":"FAIL")+" male cup case="+cupCase+" offers="+offers+" withdrawals="+withdrawals+" drinks="+drink.DrinkingCount+" complete="+drink.CompletionCount+" hostNod="+observedDrinkNod+" trackingGap="+observedTrackingGap+" skipped="+drink.PlayerSkippedDrink+" maxSipRimError="+maxSipRimError);return;}
  }
  FeedHead(hmd,p.controlledCamera.parent.InverseTransformPoint(head),Quaternion.Inverse(p.controlledCamera.parent.rotation)*look,headTracked);
- Feed(left,hands.leftController,l,hands.leftPositionOffset,tracked,button);Feed(right,hands.rightController,r,hands.rightPositionOffset,tracked,button);
+ Feed(left,hands.leftController,l,hands.leftPositionOffset,tracked,button || (pinch && useLeft));
+ Feed(right,hands.rightController,r,hands.rightPositionOffset,tracked,button || (pinch && !useLeft));
  if(cupOnly&&drink.Stage=="Complete"){Note("Cup check: drinks="+drink.DrinkingCount+" count="+drink.CompletionCount+" handError="+drink.HostHandError+" rimError="+drink.RimError);Finish("PASS actual Simulator cup input");return;}
  if (dep.Stage == "ExperienceComplete")
  {
@@ -218,6 +233,7 @@ using System;using System.IO;using System.Linq;using UnityEditor;using UnityEdit
          && (role == Gender.Male ? wash.PlayerWashed : wash.PlayerSkipped)
          && meal.PlayerResponses == 1
          && drink.DrinkingCount == 1 && drink.CompletionCount == 1
+         && o.Space.Props.Packed && !o.Space.Props.tray.gameObject.activeInHierarchy
          && dep.MaleExited && dep.FemaleExited && dep.MaleExitTime < dep.FemaleExitTime && dep.CompletionCount == 1;
      Note("Ending checks: bows=" + first.BowCount + "/" + second.BowCount + "/" + third.BowCount
          + " wash=" + wash.PlayerWashed + " skip=" + wash.PlayerSkipped + " meal=" + meal.PlayerResponses
@@ -279,8 +295,8 @@ using System;using System.IO;using System.Linq;using UnityEditor;using UnityEdit
  static Vector3 RightWristForCup(PlayerController player, FemaleHandTrackingPreview hands, RitualDrinkPreview drink, Vector3 desiredCenter)
  {
      var wrist = hands.RightTarget;
-     var palm = RitualPropGrip.Center(player.playerAnimator, false);
-     return drink.CupPalmTarget(desiredCenter, false) + (wrist.position - palm);
+     return drink.CupPalmTarget(desiredCenter,false)
+         - RitualPropGrip.TrackedPalmOffset(player.playerAnimator,false,wrist);
  }
 
  static System.Collections.IEnumerator StartFloorCup(PlayerController p,RitualArrivalPlacement arrival,RitualDrinkPreview drink){

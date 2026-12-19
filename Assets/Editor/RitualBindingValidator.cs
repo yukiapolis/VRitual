@@ -5,6 +5,14 @@ using UnityEngine.AI;
 
 public static class RitualBindingValidator
 {
+    internal static void PositionReviewCamera(Camera camera, string marker)
+    {
+        var area = Object.FindFirstObjectByType<RitualSpaceBindings>();
+        var pose = area ? area.transform.Find("ReviewCameras/" + marker) : null;
+        if (!pose) throw new System.InvalidOperationException("Missing RitualArea review marker " + marker);
+        camera.transform.SetPositionAndRotation(pose.position, pose.rotation);
+    }
+
     [MenuItem("Tools/VRitual/Validate Ritual Area (Read Only)")]
     static void CheckLoadedArea()
     {
@@ -29,9 +37,23 @@ public static class RitualBindingValidator
         if (!space.isActiveAndEnabled || !space.assist.isActiveAndEnabled) errors.Add("Area and assist must be enabled");
         var opening = space.opening;
         if (!opening.GetComponent<RitualArrivalPlacement>()) errors.Add("Missing arrival placement on opening flow");
-        if (!opening.carriedBasin || !opening.tableBasin || !opening.carriedBasin.GetComponent<Renderer>() ||
-            !opening.tableBasin.GetComponent<Renderer>() || !opening.carriedBasin.transform.Find("毛巾"))
-            errors.Add("Keep the existing wash proxies and towel until Batch 4");
+        var meal = opening.GetComponent<RitualHostMealPreview>();
+        if (!meal.response || !meal.firstRitual || meal.opening != opening)
+            errors.Add("Check meal predecessor, response gate and opening");
+        var props = space.GetComponent<RitualPropSet>();
+        if (!UnityEditor.EditorUtility.IsPersistent(props.nutPrefab))
+            errors.Add("Use the RitualNut project prefab for single servings");
+        var tray = props.Resolve(props.tray,"RitualTray");
+        var dock = space.Altar("TrayDock");
+        foreach (var vessel in new[]{"Bowl","Cup"})
+        {
+            var slot = tray.Find("Slot" + vessel);
+            var expected = dock.position + dock.rotation * Vector3.Scale(tray.lossyScale,slot.localPosition);
+            if (Vector3.Distance(expected,space.Altar(vessel+"Dock").position) > .015f)
+                errors.Add(vessel+" dock differs from projected tray slot by more than 15mm");
+        }
+        foreach (var marker in new[]{"Cam_Overview","Cam_BowSide","Cam_FountainTop","Cam_PlayerFP"})
+            if (!space.transform.Find("ReviewCameras/"+marker)) errors.Add("Missing review marker "+marker);
         var bows = opening.GetComponentsInChildren<RitualFirstBowPreview>(true);
         if (bows.Length != 3 || !opening.GetComponentInChildren<RitualSecondBowPreview>(true) || !opening.GetComponentInChildren<RitualThirdBowPreview>(true))
             errors.Add("Expected First, Second and Third bow under opening flow");

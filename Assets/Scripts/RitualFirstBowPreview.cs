@@ -161,7 +161,9 @@ public class RitualFirstBowPreview : MonoBehaviour
             Block($"Contact validation: crown={CrownContacts}/3 palms={groundedBows}/3 headMin={MinimumHeadHeight:F3} maxGap={MaxHoverGap:F3}");
             yield break;
         }
-        if (LongestHover > holdSeconds + 1f)
+        // SEQ 4: a visually verified deep bow released for 2.50s with a 1.2s hold.
+        // Scale the entry/exit allowance with tempo, while still flagging excessive separation.
+        if (LongestHover > holdSeconds + .25f*(descendSeconds+recoverSeconds) || MaxHoverGap > .10f)
             Debug.LogWarning($"[{Label}] Long crown release ({LongestHover:F2}s). Review seat and bow spacing.",this);
         SetStage("Returning");
         if (FemaleHostReturnsToSeat)

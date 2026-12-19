@@ -74,7 +74,7 @@ public sealed class RitualAmbience : MonoBehaviour
     {
         float dt = Time.unscaledDeltaTime;
         fade = Mathf.MoveTowards(fade, enabledScene ? 1f : 0f, dt / FadeInSeconds);
-        bool mealCue = meal && (meal.Stage == "HostEating" || meal.Stage == "HostessEating"
+        bool mealCue = meal && (meal.Stage == "HostEating" || meal.Stage == "HostessChewing" || meal.Stage == "PlayerChewing"
             || (meal.Voice && meal.Voice.isPlaying) || (meal.FemaleVoice && meal.FemaleVoice.isPlaying));
         float targetGain = 1f;
         if (response && (response.Waiting || response.PreparingMicrophone)) targetGain = ListeningGain;

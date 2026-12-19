@@ -66,6 +66,22 @@ public static class RitualXRInput
         var legacy=InputDevices.GetDeviceAtXRNode(node);
         return legacy.isValid&&legacy.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton,out bool pressed)&&pressed;
     }
+    public static bool PinchPressed(XRNode node)
+    {
+#if ENABLE_INPUT_SYSTEM
+        var device = FindDevice(node);
+        if (device != null)
+        {
+            if (!device.isTracked.isPressed) return false;
+            var trigger = device.TryGetChildControl<AxisControl>("trigger");
+            return (trigger != null && trigger.ReadValue() >= .55f) || PrimaryPressed(node);
+        }
+#endif
+        var legacy = InputDevices.GetDeviceAtXRNode(node);
+        return (legacy.isValid && legacy.TryGetFeatureValue(UnityEngine.XR.CommonUsages.triggerButton,out bool pressed)
+            && pressed) || PrimaryPressed(node);
+    }
+
     public static bool AnyPrimaryPressed()=>PrimaryPressed(XRNode.LeftHand)||PrimaryPressed(XRNode.RightHand);
 
     public static bool UsesViveControllers

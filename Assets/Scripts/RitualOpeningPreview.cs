@@ -25,10 +25,7 @@ public class RitualOpeningPreview : MonoBehaviour
     private bool isMale, carry, reachingForBasin;
     private float basinCarryWeight = 1f, basinLean, basinReach, basinGripError;
     private Vector3 basinLeftStart, basinRightStart;
-    private Transform basinTowel, tableTowel;
-    private Vector3 carriedTowelPosition;
-    private Quaternion carriedTowelRotation, basinCarryRotation;
-    private Vector3 BasinTableCenter => tableBasin.GetComponent<Renderer>().bounds.center;
+    private Vector3 BasinTableCenter => Space.Props.BasinDock.position;
     public Vector3 BasinTablePosition => RitualTableTransfer.PositionNear(this, BasinTableCenter);
     public bool BasinPickupSucceeded { get; private set; }
     private RitualConversationAttention attention;
@@ -91,20 +88,7 @@ public class RitualOpeningPreview : MonoBehaviour
         lookTarget=new GameObject("OpeningHostLookTarget").transform;lookTarget.SetParent(transform,false);
         carryLeft=new GameObject("CarryLeftGrip").transform;carryLeft.SetParent(transform,false);
         carryRight=new GameObject("CarryRightGrip").transform;carryRight.SetParent(transform,false);
-        if(tableBasin)tableBasin.SetActive(false);
-        if (carriedBasin && tableBasin)
-        {
-            carriedBasin.transform.SetParent(female, true);
-            basinCarryRotation = carriedBasin.transform.localRotation;
-            basinTowel = carriedBasin.transform.Find("毛巾");
-            tableTowel = tableBasin.transform.Find("毛巾");
-            if (basinTowel)
-            {
-                carriedTowelPosition = basinTowel.localPosition;
-                carriedTowelRotation = basinTowel.localRotation;
-            }
-            SetBasinCarried(true);
-        }
+        SetBasinCarried(true);
         foreach (var renderer in hiddenHostRenderers)
             if (renderer) renderer.forceRenderingOff = false;
         hiddenHostRenderers.Clear();
@@ -163,8 +147,7 @@ public class RitualOpeningPreview : MonoBehaviour
     {
         carry=held;
         if (!held) reachingForBasin = false;
-        if(carriedBasin)carriedBasin.SetActive(held);
-        if(tableBasin)tableBasin.SetActive(!held);
+        Space.Props.CarryBasin(held);
         if(!held&&femaleIK){femaleIK.SetHandTarget(true,null,false,0);femaleIK.SetHandTarget(false,null,false,0);}
     }
     public IEnumerator TransferBasin(bool pickUp)
@@ -196,11 +179,6 @@ public class RitualOpeningPreview : MonoBehaviour
                 basinCarryWeight = weight;
                 basinLean = 1f - weight;
             });
-            if (basinTowel)
-            {
-                basinTowel.localPosition = carriedTowelPosition;
-                basinTowel.localRotation = carriedTowelRotation;
-            }
         }
         else
         {
@@ -220,35 +198,19 @@ public class RitualOpeningPreview : MonoBehaviour
         var lean = new RitualTableTransfer.Lean(this, basinLean);
         if (!carry && !reachingForBasin) return;
 
-        var visual = carriedBasin.transform;
-        var carryCenter = female.position + Vector3.up * .95f + female.forward * .38f;
-        // Keep the existing carried origin and towel pose used by the washing sequence.
-        visual.localRotation = basinCarryRotation;
-        if (basinTowel && !BasinRightHandFree && (basinCarryWeight < 1f || basinLean > 0f))
-        {
-            basinTowel.localPosition = carriedTowelPosition;
-            basinTowel.localRotation = carriedTowelRotation;
-        }
-        var body = carriedBasin.GetComponent<Renderer>();
-        var carryPosition = visual.position + carryCenter - body.bounds.center;
-        visual.SetPositionAndRotation(
-            RitualTableTransfer.ClearTable(tableBasin.transform.position, carryPosition, basinCarryWeight),
-            Quaternion.Slerp(tableBasin.transform.rotation, visual.rotation, basinCarryWeight));
-        if (basinTowel && tableTowel && !BasinRightHandFree && basinCarryWeight < 1f)
-        {
-            basinTowel.localPosition = Vector3.Lerp(visual.InverseTransformPoint(tableTowel.position),
-                carriedTowelPosition, basinCarryWeight);
-            basinTowel.localRotation = Quaternion.Slerp(
-                Quaternion.Inverse(visual.rotation) * tableTowel.rotation, carriedTowelRotation, basinCarryWeight);
-        }
-
-        var rim = tableBasin.GetComponent<Renderer>().bounds;
-        float halfWidth = Mathf.Min(rim.extents.x, rim.extents.z) * .85f;
-        var tableGrip = rim.center + Vector3.up * .025f - female.forward * .065f;
-        var left = RitualTableTransfer.ClearTable(tableGrip - female.right * halfWidth,
-            carryCenter - female.right * .20f, basinCarryWeight);
-        var right = RitualTableTransfer.ClearTable(tableGrip + female.right * halfWidth,
-            carryCenter + female.right * .20f, basinCarryWeight);
+        var props = Space.Props;
+        var dock = props.BasinDock;
+        var visual = props.basin;
+        var center = female.position + Vector3.up * .885f + female.forward * .38f;
+        var facing = Quaternion.LookRotation(Vector3.ProjectOnPlane(female.forward,Vector3.up));
+        // Align both handles to the approaching actor, even when the ledge dock faces across the path.
+        var leftGrip = visual.Find("GripLeft");
+        var rightGrip = visual.Find("GripRight");
+        if (carry)
+            visual.SetPositionAndRotation(RitualTableTransfer.ClearTable(dock.position,center,basinCarryWeight),
+                Quaternion.Slerp(props.BasinRotation,facing,basinCarryWeight));
+        var left = leftGrip.position;
+        var right = rightGrip.position;
         RitualTableTransfer.SetPalm(femaleVisible, femaleIK, carryLeft, true,
             reachingForBasin ? Vector3.Lerp(basinLeftStart, left, basinReach) : left, lean);
         if (!BasinRightHandFree)

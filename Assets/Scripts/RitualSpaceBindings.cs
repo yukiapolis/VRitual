@@ -9,6 +9,8 @@ public sealed class RitualSpaceBindings : MonoBehaviour
     public PlayerController player;
     public RitualHostRigBindings maleRig, femaleRig;
     public RitualSeatedAssist assist;
+    public RitualPropSet Props { get; private set; }
+    public RitualEatingAudio Eating { get; private set; }
 
     public Transform Anchor(string key) => transform.Find("Anchors/" + key);
     public Transform Altar(string key) => transform.Find("Furniture/FountainAltar/" + key);
@@ -50,7 +52,11 @@ public sealed class RitualSpaceBindings : MonoBehaviour
             if (stool.Find("ContactVolumes").GetComponentsInChildren<BoxCollider>(true).Length < 2)
                 return stool.name + " needs both contact boxes";
         }
-        return maleRig.Problem() ?? femaleRig.Problem();
+        if (!TryGetComponent<RitualPropSet>(out var props) || !TryGetComponent<RitualEatingAudio>(out var eating))
+            return "Add RitualPropSet and RitualEatingAudio on RitualArea";
+        if (!opening.GetComponent<RitualHostMealPreview>() || !opening.GetComponent<RitualDrinkPreview>() ||
+            !opening.GetComponent<RitualDeparturePreview>()) return "Missing meal, drink or departure stage";
+        return maleRig.Problem() ?? femaleRig.Problem() ?? props.Problem() ?? eating.Problem();
     }
 
     void Awake()
@@ -78,16 +84,12 @@ public sealed class RitualSpaceBindings : MonoBehaviour
         PlaceStool(HostStool, opening.maleSeat);
         PlaceStool(PlayerStool, player.playerMaleSeatPoint);
 
-        // Transitional visual proxies until the semantic prop lifecycle replaces these consumers.
-        Dock(opening.tableBasin, Altar("BasinDock"));
-        if (opening.TryGetComponent<RitualHostMealPreview>(out var meal))
-            Dock(meal.tableFood, Altar("BowlDock"));
-        if (opening.TryGetComponent<RitualDrinkPreview>(out var drink)) Dock(drink.tableCup, Altar("CupDock"));
-        if (opening.TryGetComponent<RitualDeparturePreview>(out var departure))
-        {
-            if (meal) departure.tableFood = meal.tableFood;
-            if (drink) departure.tableCup = drink.tableCup;
-        }
+        Props = GetComponent<RitualPropSet>();
+        Eating = GetComponent<RitualEatingAudio>();
+        Props.Initialize(this);
+        Eating.Initialize(this);
+        RitualHostGazeController.Bind(this, maleRig);
+        RitualHostGazeController.Bind(this, femaleRig);
     }
 
     static void PlaceStool(Transform stool, Transform seat)
@@ -97,19 +99,4 @@ public sealed class RitualSpaceBindings : MonoBehaviour
         if (!stool.GetComponent<RitualFurnitureContact>()) stool.gameObject.AddComponent<RitualFurnitureContact>();
     }
 
-    static void Dock(GameObject prop, Transform dock)
-    {
-        if (!prop) return;
-        var contact = prop.transform.Find("BaseContact");
-        if (contact)
-        {
-            prop.transform.rotation = dock.rotation;
-            prop.transform.position += dock.position - contact.position;
-            return;
-        }
-        var visuals = prop.GetComponentsInChildren<Renderer>(true);
-        if (visuals.Length == 0) return;
-        var bounds = visuals.FirstBounds();
-        prop.transform.position += dock.position - new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
-    }
 }
