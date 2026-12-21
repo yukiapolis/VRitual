@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Low-priority resting pose for the male host. Existing interaction targets always win.
-[DefaultExecutionOrder(-30)]
+[DefaultExecutionOrder(235)]
 public sealed class RitualSeatedHostHands : MonoBehaviour
 {
     Animator animator;UniversalIKController ik;
@@ -53,7 +53,7 @@ public sealed class RitualSeatedHostHands : MonoBehaviour
             if(!ik.enableIK){Release(i);continue;}
             var direction=Vector3.ProjectOnPlane(animator.transform.forward,Vector3.up).normalized;
             var rotation=Quaternion.LookRotation(direction,Vector3.up)*anatomy[i];
-            var palm=Thigh(i)+Vector3.up*.225f;
+            var palm=Thigh(i)+Vector3.up*.233f;
             targets[i].SetPositionAndRotation(palm-rotation*palmLocal[i],rotation);
             if(!owned[i]){oldRotationWeight[i]=left?ik.leftHandRotationWeight:ik.rightHandRotationWeight;restingRotation[i]=animator.GetBoneTransform(left?HumanBodyBones.LeftHand:HumanBodyBones.RightHand).rotation;}
             ik.SetHandTarget(left,targets[i],true,0);owned[i]=true;
@@ -66,6 +66,21 @@ public sealed class RitualSeatedHostHands : MonoBehaviour
         {
             restingRotation[i]=Quaternion.Slerp(restingRotation[i],targets[i].rotation,1-Mathf.Exp(-Time.deltaTime/.08f));
             animator.GetBoneTransform(i==0?HumanBodyBones.LeftHand:HumanBodyBones.RightHand).rotation=restingRotation[i];
+            // The seated animation curls the distal joints through the tunic.
+            // Level only downward segments, only while this hand is at rest.
+            int first=(int)(i==0 ? HumanBodyBones.LeftThumbProximal : HumanBodyBones.RightThumbProximal);
+            for (int finger=0;finger<5;finger++)
+            for (int joint=0;joint<2;joint++)
+            {
+                int id=first+3*finger+joint;
+                var a=animator.GetBoneTransform((HumanBodyBones)id);
+                var b=animator.GetBoneTransform((HumanBodyBones)(id+1));
+                if (!a || !b) continue;
+                var d=b.position-a.position;
+                var flat=Vector3.ProjectOnPlane(d,Vector3.up);
+                if (d.y<0 && flat.sqrMagnitude>.000001f)
+                    a.rotation=Quaternion.FromToRotation(d,flat)*a.rotation;
+            }
         }
     }
     void Release(int i)

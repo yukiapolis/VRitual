@@ -138,7 +138,7 @@ public sealed class RitualDrinkPreview : MonoBehaviour
         SetStage("CarryingCup");
         var forward=Vector3.ProjectOnPlane(opening.male.forward,Vector3.up).normalized;
         var hostPoint=opening.male.position+forward*.38f;
-        yield return Move(opening.Space.Anchor("ServeHost").position);if(Failure!=null)yield break;
+        yield return Move(opening.Space.HostServicePoint);if(Failure!=null)yield break;
         yield return Face(hostPoint);SetStage("HostOffering");
         yield return Present(false);if(Failure!=null)yield break;
         SetStage("HostDrinking");

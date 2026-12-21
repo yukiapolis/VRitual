@@ -296,3 +296,19 @@ Verification: isolated Unity Roslyn runtime + Editor builds passed (141 + 49 sou
   - Gaze POV (`gaze_girl_pov.png`): Native `LeftEye`/`RightEye` tracking locked cleanly onto player, zero duplicate eyes, zero player first-person body/eye clipping.
   - Departure (`final_departure_tray.png`): Male exits first; Female packs and lifts loaded `RitualTray` from the stone altar cleanly.
 - **Final State:** Play Mode stopped (`is_playing = false`), `OpeningRitualPreview.unity` and `RitualBasin.prefab` saved cleanly, Git milestone committed on `main`, **`TURN: DONE`**.
+
+### 2026-12-19 · Codex — Yuki-authorized male demo complete
+- Neon stopped per Yuki. Temporary Unity lock for one simulator replay only. SEQ 12 acceptance remains DONE.
+- Walk Boy Through Ceremony at 2x passed from Courtyard to ExperienceComplete. Bows 3/3/3, wash=True, skip=False, meal=1, cup=1, exits=True/True. No changes to scenes or scripts. A separate non-automated courtyard session is paused at 11.55 s. Leave intact pending Yuki's decision.
+- Yuki flagged clipping and blink/gaze/downward cues for follow-up. Inspect seated fingers vs tunic, kneeling elbow vs knee and ServeHost sightlines from front, side and above. Both refined FBX assets have native eyes but no imported blink shapes on their facial meshes. Review existing Play Mode side reference final_bow_side_live.png. The prior simulator PASS verifies progression, not these visual issues.
+
+### 2026-12-19 · Codex — visual follow-up in progress
+- Yuki stopped Play Mode. Editing NPC clipping and gaze/blink only. Unity lock remains Neon for verification.
+
+### 2026-12-21 · Codex — visual follow-up resumed
+- Yuki confirmed Neon stopped and assigned temporary Unity lock for simulator and screenshot verification. No scene or prefab edits planned.
+
+### 2026-12-21 · Codex — visual follow-up, Unity lock returned to Neon
+- Assets/Scripts only plus generated RitualHostBlink.cs.meta. NPC-only procedural lids and gaze cues, seated finger clearance, tucked bow elbows, narrower near knee during support, sleeve skin frames, side service approach and crouched bowl presentation. No player, scene, prefab or FBX edits.
+- Both final Walk Girl and Walk Boy simulator runs at 2x passed Courtyard through Departure with 3/3/3 bows, 1 meal response, 1 drink and both exits. Temporary screenshot tool removed. Play Mode stopped, Console 0 errors, isolated builds 0 errors (18 runtime and 1 editor warnings). Worktree uncommitted.
+- Neon follow-up for clothing weights and seams. Female shoulder and waist still show small areas of skin at deep bow and crouch. Inspect /tmp/ritcs.It58/qa3/deep-side.png and cue-side.png. Review qa4/upright.png, drink.png, cue-face.png and cue-nod.png for POV. Lids are runtime approximations, not authored blink shapes. Simulator only, no physical HMD verification. SEQ 12 remains the completed original run.

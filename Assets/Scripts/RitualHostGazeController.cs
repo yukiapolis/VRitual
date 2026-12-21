@@ -1,8 +1,8 @@
 using UnityEngine;
 using UnityEngine.XR;
 
-// Animator IK and bow code finish first. Rotate only the two NPC eye bones, in the
-// calibrated head frame, so the two Mixamo +90 degree eye rests are never assumed.
+// After Animator IK and bow pose. The head frame keeps eye rest axes independent
+// of the FBX export convention. Never write the kneeling woman's crown pose.
 [DefaultExecutionOrder(280), DisallowMultipleComponent]
 public sealed class RitualHostGazeController : MonoBehaviour
 {
@@ -20,6 +20,13 @@ public sealed class RitualHostGazeController : MonoBehaviour
     RitualHostMealPreview meal;
     RitualDrinkPreview drink;
     bool male, bound;
+    RitualHostBlink blink;
+    public float BlinkAmount => blink?.Closure ?? 0;
+    Quaternion previousHead;
+    bool headAdjusted;
+    float cueElapsed, nod, turn;
+    Transform cue;
+    [Range(0,22)] public float guidePitch = 15f;
 
     public static void Bind(RitualSpaceBindings space,RitualHostRigBindings rig)
     {
@@ -46,6 +53,7 @@ public sealed class RitualHostGazeController : MonoBehaviour
         wash=space.opening.GetComponent<RitualWashPreview>();
         meal=space.opening.GetComponent<RitualHostMealPreview>();
         drink=space.opening.GetComponent<RitualDrinkPreview>();
+        blink=new RitualHostBlink(rig,headBasis,male);
         bound=true;
     }
 
@@ -76,11 +84,64 @@ public sealed class RitualHostGazeController : MonoBehaviour
         return area.player.controlledCamera;
     }
 
+    Transform OfferedObject()
+    {
+        if (male) return null;
+        if (wash && wash.Stage=="PlayerWashing") return area.Props.WashCenter;
+        if (wash && wash.Stage=="PlayerDrying") return area.Props.towel;
+        if (meal && meal.Stage=="AwaitFoodReceive") return meal.Focus;
+        if (drink && (drink.Stage=="AwaitCupReceive" || drink.Stage=="PlayerOffering"))
+            return area.Props.cup;
+        return null;
+    }
+
+    void Update()
+    {
+        if (headAdjusted && head) head.localRotation=previousHead;
+        headAdjusted=false;
+    }
+
     void LateUpdate()
     {
         if (!bound || !area || !left || !right || !head || !origin) return;
+        float dt=Time.unscaledDeltaTime;
+        blink.Tick(dt);
         var target = SelectTarget();
-        bool tracked = target && !RitualWatchAgain.SuppressInput && RitualXRInput.IsTracked(XRNode.Head);
+        bool tracked = !RitualWatchAgain.SuppressInput && RitualXRInput.IsTracked(XRNode.Head);
+        var item=tracked ? OfferedObject() : null;
+        if (item!=cue) { cue=item; cueElapsed=0; }
+        float pitch=0, yaw=0;
+        bool assisting=male && area.assist.Active;
+        if (assisting)
+        {
+            // The right hand and seated root stay independent of this neck turn.
+            var toward=Quaternion.Inverse(head.rotation*headBasis)*(area.femaleRig.AssistCrown.position-origin.position);
+            yaw=Mathf.Clamp(Mathf.Atan2(toward.x,toward.z)*Mathf.Rad2Deg,-32f,32f);
+            pitch=Mathf.Clamp(Mathf.Atan2(-toward.y,Mathf.Sqrt(toward.x*toward.x+toward.z*toward.z))*Mathf.Rad2Deg,-5,24);
+        }
+        if (cue)
+        {
+            // Make eye contact, glance down first, then follow with a small nod.
+            // Leave a long pause before repeating if the player is still waiting.
+            cueElapsed+=dt;
+            float t=cueElapsed%5.8f;
+            target=t>.48f && t<1.88f ? cue : area.player.controlledCamera;
+            if (t>.64f && t<2.02f)
+            {
+                var local=Quaternion.Inverse(head.rotation*headBasis)*(cue.position-origin.position);
+                float below=Mathf.Atan2(-local.y,Mathf.Sqrt(local.x*local.x+local.z*local.z))*Mathf.Rad2Deg;
+                pitch=Mathf.Clamp(below-8,0,guidePitch);
+            }
+        }
+        nod=Mathf.Lerp(nod,pitch,1-Mathf.Exp(-dt*8f));
+        turn=Mathf.Lerp(turn,yaw,1-Mathf.Exp(-dt*5f));
+        if ((Mathf.Abs(nod)>.05f || Mathf.Abs(turn)>.05f) && (male || cue || (meal && meal.participantTarget) || (drink && drink.CupHeld)))
+        {
+            previousHead=head.localRotation;
+            headAdjusted=true;
+            head.rotation=head.rotation*headBasis*Quaternion.Euler(nod,turn,0)*Quaternion.Inverse(headBasis);
+        }
+        tracked=tracked && target;
         var basis = head.rotation*headBasis;
         var to = tracked ? target.position-origin.position : Vector3.zero;
         // Limit convergence on very close objects. Avoid staring sideways at targets behind the head.
@@ -105,9 +166,16 @@ public sealed class RitualHostGazeController : MonoBehaviour
         eye.localRotation=localFrame*Quaternion.Euler(angles.y,angles.x,0)*Quaternion.Inverse(localFrame)*rest;
     }
 
+    void OnDestroy() => blink?.Dispose();
+
     void OnDisable()
     {
         if (!bound) return;
+        if (headAdjusted && head) head.localRotation=previousHead;
+        headAdjusted=false;
+        cue=null;
+        cueElapsed=nod=turn=0f;
+        blink?.Hide();
         if (left) left.localRotation=restLeft;
         if (right) right.localRotation=restRight;
         leftAngles=rightAngles=Vector2.zero;

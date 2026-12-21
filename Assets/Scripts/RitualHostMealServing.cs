@@ -109,7 +109,7 @@ public partial class RitualHostMealPreview
         var hands = player.playerAnimator.GetComponent<FemaleHandTrackingPreview>();
         if (!hands) { Block("Missing player hand tracking"); yield break; }
         bool low = RitualSession.SelectedGender == Gender.Woman;
-        if (low) { Bool("SitDown",true); yield return new WaitForSeconds(1.45f); }
+        if (low) { Bool("DunXia",true); yield return new WaitForSeconds(1.45f); }
         var shoulder = hostess.GetBoneTransform(HumanBodyBones.LeftUpperArm);
         var seat = RitualArrivalPlacement.SeatPosition(player);
         offerPosition = actor.position + actor.forward*.37f;
@@ -173,6 +173,6 @@ public partial class RitualHostMealPreview
         PlayerResponses++;
         SetStage("PlayerAcknowledged");
         yield return RitualTableTransfer.Blend(.7f,w => presentation=1-w);
-        if (low) { Bool("SitDown",false); yield return new WaitForSeconds(1.2f); }
+        if (low) { Bool("DunXia",false); yield return new WaitForSeconds(1.2f); }
     }
 }

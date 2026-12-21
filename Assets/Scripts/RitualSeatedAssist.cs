@@ -17,11 +17,11 @@ public sealed class RitualSeatedAssist : MonoBehaviour
     public Vector3 Target { get; private set; }
 
     Animator body;
-    Transform spine, upper, elbow, hand, head, crown, root;
+    Transform spine, upper, elbow, hand, head, crown, root, nearThigh;
     RitualSeatedHostHands resting;
     NavMeshAgent agent;
     bool updatePosition, updateRotation, stopped, poseWritten;
-    Quaternion spineBase, upperBase, elbowBase, handBase, gripToBone;
+    Quaternion thighBase, spineBase, upperBase, elbowBase, handBase, gripToBone;
     Vector3 seatPosition, gripLocal;
     float lean;
     Vector3 previousBend;
@@ -34,6 +34,7 @@ public sealed class RitualSeatedAssist : MonoBehaviour
         agent = root.GetComponent<NavMeshAgent>();
         head = space.femaleRig.Head;
         crown = space.femaleRig.AssistCrown;
+        nearThigh = body.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
         spine = body.GetBoneTransform(HumanBodyBones.Spine);
         upper = body.GetBoneTransform(HumanBodyBones.LeftUpperArm);
         elbow = body.GetBoneTransform(HumanBodyBones.LeftLowerArm);
@@ -64,6 +65,7 @@ public sealed class RitualSeatedAssist : MonoBehaviour
     {
         if (!poseWritten) return;
         poseWritten = false;
+        if (nearThigh) nearThigh.localRotation = thighBase;
         if (spine) spine.localRotation = spineBase;
         if (upper) upper.localRotation = upperBase;
         if (elbow) elbow.localRotation = elbowBase;
@@ -112,6 +114,13 @@ public sealed class RitualSeatedAssist : MonoBehaviour
     {
         if (!Active || !body || !body.enabled || !body.GetBool("Sit") || !crown ||
             !root || (root.position - seatPosition).sqrMagnitude > .0001f) return false;
+        // Narrow the seated stance on the side where the woman kneels.
+        // Rotate around vertical to move knee and foot together without lifting the sole.
+        if (nearThigh)
+        {
+            thighBase = nearThigh.localRotation;
+            nearThigh.rotation = Quaternion.AngleAxis(14f*weight,Vector3.up)*nearThigh.rotation;
+        }
         spineBase = spine.localRotation;
         upperBase = upper.localRotation;
         elbowBase = elbow.localRotation;

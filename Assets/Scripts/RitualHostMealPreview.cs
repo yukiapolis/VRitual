@@ -92,7 +92,7 @@ public partial class RitualHostMealPreview : MonoBehaviour
         yield return PickUpMeal();
         if (Failure != null) yield break;
 
-        yield return Move(opening.Space.Anchor("ServeHost").position);
+        yield return Move(opening.Space.HostServicePoint);
         if (Failure != null) yield break;
         yield return Face(opening.male.position);
         yield return Demonstrate(false);

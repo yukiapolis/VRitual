@@ -17,6 +17,23 @@ public sealed class RitualSpaceBindings : MonoBehaviour
     public Transform HostStool => transform.Find("Furniture/RitualStool_HostMale");
     public Transform PlayerStool => transform.Find("Furniture/RitualStool_PlayerMale");
     public Transform ServePlayer => Anchor(RitualSession.SelectedGender == Gender.Male ? "ServePlayerMale" : "ServePlayerFemale");
+    // Approach the seated host from his right so his knees and the player's
+    // view of his face stay clear. Keep the authored stand as the fallback.
+    public Vector3 HostServicePoint
+    {
+        get
+        {
+            var stand = Anchor("ServeHost").position;
+            var seat = Anchor("HostMaleSeat");
+            var point = stand + seat.right*.205f - seat.forward*.095f;
+            var agent = opening.female.GetComponent<NavMeshAgent>();
+            var filter = new NavMeshQueryFilter {agentTypeID=agent.agentTypeID,areaMask=agent.areaMask};
+            var path = new NavMeshPath();
+            return agent.isOnNavMesh && NavMesh.SamplePosition(point,out var hit,.09f,filter)
+                && NavMesh.CalculatePath(agent.nextPosition,hit.position,filter,path)
+                && path.status==NavMeshPathStatus.PathComplete ? hit.position : stand;
+        }
+    }
     public Transform Bow => Anchor("HostFemaleBow");
     public BoxCollider NavigationCollider => Altar("NavigationCollider").GetComponent<BoxCollider>();
 
@@ -88,6 +105,8 @@ public sealed class RitualSpaceBindings : MonoBehaviour
         Eating = GetComponent<RitualEatingAudio>();
         Props.Initialize(this);
         Eating.Initialize(this);
+        maleRig.FitSleeves();
+        femaleRig.FitSleeves();
         RitualHostGazeController.Bind(this, maleRig);
         RitualHostGazeController.Bind(this, femaleRig);
     }

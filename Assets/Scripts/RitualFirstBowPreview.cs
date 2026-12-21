@@ -314,8 +314,9 @@ public class RitualFirstBowPreview : MonoBehaviour
                     {
                         float side=left?-1:1;
                         var thighBone=Bone(left?HumanBodyBones.LeftUpperLeg:HumanBodyBones.RightUpperLeg);
-                        Arm(left,thighBone.position+root.forward*.18f+root.right*side*.04f,
-                            root.position+root.right*side*.46f+Vector3.up*.48f);
+                        // Tuck the upper arm beside the ribs, keeping the elbow behind the wrist.
+                        Arm(left,thighBone.position+root.forward*.205f+root.right*side*.05f,
+                            root.position+root.right*side*.24f-root.forward*.14f+Vector3.up*.44f);
                     }
                     for(int i=0;i<ArmBones.Length;i++)restingArms[i]=Bone(ArmBones[i]).localRotation;
                 }
@@ -387,7 +388,7 @@ public class RitualFirstBowPreview : MonoBehaviour
             float lateralReach = Mathf.Sqrt(Mathf.Max(0f, reach * reach - vertical.sqrMagnitude));
             target = upper.position + vertical + Vector3.ClampMagnitude(Vector3.ProjectOnPlane(delta, Vector3.up), lateralReach);
             var rotation = Quaternion.Slerp(hand.rotation, flatRotation, weight);
-            var elbowPole = root.position + root.right * (side * .46f) + Vector3.up * .39f;
+            var elbowPole = root.position + root.right * (side * .30f) + Vector3.up * .39f;
             Arm(left, target, elbowPole);
             hand.rotation = rotation;
             float fingerWeight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.6f, 1f, weight));
