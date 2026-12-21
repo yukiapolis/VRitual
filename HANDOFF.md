@@ -326,3 +326,14 @@ Verification: isolated Unity Roslyn runtime + Editor builds passed (141 + 49 sou
   - `Walk Boy Through Ceremony` (2x): `PASS courtyard to departure via Simulator input` (`bows=3/3/3 wash=True skip=False meal=1 cup=1 exits=True/True`, `First/Second/ThirdRitual crown=3/3`, 0 Console errors).
   - Visual QA screenshots verified: crouch left/right/back-3/4 (`cloth_fix_v2_deep_bow_left.png`, `cloth_fix_v2_deep_bow_right.png`, `cloth_fix_v2_deep_bow_back34.png`, `cloth_fix_v2_crouch_side.png`), deep bow side & close-up (`cloth_fix_v2_actual_bow1_side.png`, `cloth_fix_v2_actual_bow1_close.png`), and Male seated front-left (`cloth_fix_v2_man_frontleft.png`), followed by a final glute tuck pass (`clearance=22.4 mm`) to eliminate the remaining 3 pinhead glute pixels at max bow flexion.
 - **Final State:** Play Mode stopped (`isPlaying=False`), 0 Console errors, `HANDOFF_STATE` remains `TURN: DONE`, `UNITY_LOCK: NEON`.
+
+### 2026-12-21 · Neon — Female Floor-Seated Resting Hand & Elbow Clearance (`TURN: DONE`)
+- **Issue Flagged by Yuki:** Female host's raw `SitDown` floor-sitting animation drove both forearms/wrists straight through her raised thighs/knees (`RitualSeatedHostHands` was previously only configured on Male `Sit`).
+- **Fix Applied:**
+  - Extended `Assets/Scripts/RitualSeatedHostHands.cs` with `Configure(visible, isFloorSeated: true)` supporting Female's `SitDown` resting state alongside Male's unchanged `Sit` state: places palms softly atop the outer-front knee crest (`+7.2 cm up`, `+6.0 cm forward`, `+2.5 cm outward`) with gentle knee-draping palm pitch and outward elbow hints (`SetHandElbowHint`) so upper arms and forearms clear the raised thighs cleanly; yields hand targets AND clears elbow hints immediately whenever any ritual interaction takes ownership or `UniversalIKController` is disabled.
+  - Enabled `femaleVisible` floor-seated resting hands in `Assets/Scripts/RitualOpeningPreview.cs`.
+- **Verification:**
+  - Visual QA screenshots verified (`female_sit_hands_v2_left.png`, `female_sit_hands_v2_front34.png`): elbows relaxed at sides, forearms 100% outside/above thighs, palms and fingers resting naturally on the knees with zero clipping.
+  - Clean `Walk Girl Through Ceremony` (2x): `PASS courtyard to departure via Simulator input` (`bows=3/3/3 wash=False skip=True meal=1 cup=1 exits=True/True`, 0 Console errors).
+  - Clean `Walk Boy Through Ceremony` (2x): `PASS courtyard to departure via Simulator input` (`bows=3/3/3 wash=True skip=False meal=1 cup=1 exits=True/True`, 0 Console errors).
+- **Final State:** Play Mode stopped (`isPlaying=False`), 0 Console errors, `TURN: DONE`.

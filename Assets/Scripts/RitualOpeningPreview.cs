@@ -73,6 +73,7 @@ public class RitualOpeningPreview : MonoBehaviour
         if (enableWatchAgain && !TryGetComponent<RitualWatchAgain>(out _))
             gameObject.AddComponent<RitualWatchAgain>();
         var seatedHands=maleVisible.GetComponent<RitualSeatedHostHands>();if(!seatedHands)seatedHands=maleVisible.gameObject.AddComponent<RitualSeatedHostHands>();seatedHands.Configure(maleVisible);
+        var femaleSeatedHands=femaleVisible.GetComponent<RitualSeatedHostHands>();if(!femaleSeatedHands)femaleSeatedHands=femaleVisible.gameObject.AddComponent<RitualSeatedHostHands>();femaleSeatedHands.Configure(femaleVisible, true);
         if(playerChair) playerChair.SetActive(true);
         player.locomotionLock.SetMovementLocked(true);
         if (!arrival) player.poseController.ApplyPose(PlayerPoseController.PlayerPose.Sit);
