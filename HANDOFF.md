@@ -1,10 +1,10 @@
 <!-- HANDOFF_STATE
-TURN: CODEX
-SEQ: 16
-BATCH: Phase 3 Lighting Pass B complete in Lighting/. Ready for Codex material pass.
+TURN: DONE
+SEQ: 17
+BATCH: Merged v3 hosts (Standard PBR + fixed normals), Option 2 twilight lighting, jade pond, ethereal willows, and fountain fireflies into original project.
 UNITY_LOCK: NEON
 UPDATED_BY: NEON
-UPDATED_AT: 2026-12-22 19:35
+UPDATED_AT: 2026-12-22 20:45
 -->
 
 # VRitual Multi-Agent Handoff Log
@@ -385,3 +385,10 @@ Yuki chose image-first art direction to control costs. Pause SEQ 13. Neon and Co
     - Preserved night galaxy sky & 5 fire braziers; refined `Trilight` ambient (`sky (0.18, 0.16, 0.28)`, `equator (0.32, 0.21, 0.17)`, `ground (0.10, 0.08, 0.07)`); added `Phase3_LightingPassB_Court/NightStarlightRim` Directional `(0.64, 0.70, 0.96)` int `0.34`, Soft shadows `0.72` to separate stone temple & stairs cleanly against the night sky.
   - **Bake Cost & Limitations:** Realtime directional + shadowless local bounce + `OnAwake` reflection probe took **1.54s** scene setup (zero offline lightmap bake wait, zero lightmap memory overhead; note `LightProbeGroup` static indirect baking was deferred so no lightmap bake lockup occurred, and `VR10` pond water remains matte pale-jade as expected because Phase 2 shaders are untouched).
   - **Verification & Status:** Visually inspected all 4 `B/` captures (`VR06`, `VR10`, `VR11`, `Court04`) vs `A/`: doorway sunset shafts (`VR11`), willow/column separation off shaded rock wall (`VR06`), carved pond stone warmth (`VR10`), and night courtyard rim (`Court04`) all verified with **0 Unity compile/runtime errors**. Play Mode stopped. `UNITY_LOCK` remains `NEON`; passing `TURN: CODEX` for Phase 3 material/water shader candidates in `staging/`.
+
+### 2026-12-22 20:45 · Neon — SEQ 17 · Approved Full Merge into Original Unity Project → `TURN: DONE`
+- **Authorized by Yuki:** Merged finalized Phase 3 environment + refined Blender v3 hosts directly into the original Unity project (`VRitual-Animation-new-`), verified live renders with both hosts in the Eastern Fountain ritual circle, and pushed to `origin/vritual-refined`.
+- **Merged Assets & Fixes:**
+  - **Environment (`Assets/EnvironmentStudy/`, `OpeningRitualPreview.unity`, `OpeningCourtyardPreview.unity`):** Pure Option 2 periwinkle blue-hour twilight (`Sky_Sunset.mat`), translucent deep jade-teal lotus pond (`Pond.shader` + `Env_Pond.mat`, `Mat_FountainWater.mat` isolated), ethereal otherworldly weeping willows (`Env_Willow_Branch_Purple/Blue/Green/Pink.mat` in pearl-wisteria, moon-cyan, and starlight champagne-gold), and sparse loose pale golden-yellow fireflies (`RitualFireflies`, `RitualFireflyGlow.png`, `RitualFireflyMat.mat`) + warm candlelight focal lights (`RitualCenterWarmth`, `FountainWaterWarmth`) centered at the Eastern Fountain ritual area.
+  - **Refined v3 Hosts (`Assets/albatross/Refined/`):** Fixed `clothePadme` single-sided outward normals (`1,620` Woman / `378` Man faces), copied baked `*_v3_albedo.png` textures into `Assets/albatross/Refined/Textures/`, created clean Built-in `Standard` materials in `Assets/albatross/Refined/Materials_v3/`, and remapped both `AlbatrossWoman_Refined.fbx` (7 mats, 121.6k tris, 67 bones) and `AlbatrossMan_Refined.fbx` (8 mats, 73.4k tris, 67 bones).
+- **Live Verification (`OpeningRitualPreview.unity`):** Visually inspected `merged_fountain_hosts_pov.png`, `merged_fountain_hosts_closeup.png`, and `merged_pond_vr10.png` — **0 broken shaders**, **0 compile errors**, both hosts solid with clean baked skin/eyes/hair/drapes/robes in the warm firefly-lit fountain circle.
