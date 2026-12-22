@@ -8,7 +8,7 @@ public sealed class RitualSeatedAssist : MonoBehaviour
     public const float MeasuredArmLength = .5114f;
     [Range(5f,15f)] public float maximumLean = 15f;
     [Range(.8f,.92f)] public float reachFraction = .92f;
-    [Range(0f,.025f)] public float palmThickness = .012f;
+    [Range(0f,.025f)] public float palmThickness = .019f;
     [Range(.005f,.035f)] public float contactTolerance = .018f;
     public float ReachRatio { get; private set; }
     public float Gap { get; private set; }
@@ -182,7 +182,7 @@ public sealed class RitualSeatedAssist : MonoBehaviour
         if (pole.sqrMagnitude < .001f) pole = Vector3.ProjectOnPlane(root.forward,dir);
         float radius = Mathf.Sqrt(Mathf.Max(0,a*a-along*along));
         var scalpCenter = crown.position - normal * .09f;
-        previousBend = ClearScalp(shoulder,dir,d,along,radius,pole.normalized,scalpCenter,.122f);
+        previousBend = ClearScalp(shoulder,dir,d,along,radius,pole.normalized,scalpCenter,.134f);
         var bend = dir*along + previousBend*radius;
         upper.rotation = Quaternion.FromToRotation(elbow.position-shoulder,bend) * upper.rotation;
         elbow.rotation = Quaternion.FromToRotation(hand.position-elbow.position,shoulder+dir*d-elbow.position) * elbow.rotation;

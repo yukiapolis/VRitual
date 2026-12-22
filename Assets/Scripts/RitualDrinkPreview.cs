@@ -827,7 +827,8 @@ public sealed class RitualDrinkPreview : MonoBehaviour
         // Small alignment corrections keep the cup against the palm without dragging it through the torso.
         if (carrying) cup.transform.position += Vector3.ClampMagnitude(hostPalm - contact, .035f) * hostCarryGripBlend;
     }
-    IEnumerator Move(Vector3 target){var a=opening.female.GetComponent<NavMeshAgent>();NavMeshHit hit;var path=new NavMeshPath();if(!NavMesh.SamplePosition(target,out hit,.35f,NavMesh.AllAreas)||!NavMesh.CalculatePath(opening.female.position,hit.position,NavMesh.AllAreas,path)||path.status!=NavMeshPathStatus.PathComplete){Block("No drinking route");yield break;}a.isStopped=false;a.SetPath(path);Bool("Walk",true);float deadline=Time.time+25;while(a.pathPending||a.remainingDistance>.08f){if(Time.time>deadline){Block("Drinking route timed out");yield break;}yield return null;}a.isStopped=true;a.ResetPath();Bool("Walk",false);}
+    IEnumerator Move(Vector3 target) =>
+        RitualNavigationClearance.MoveSafe(opening, opening.female, target, Block, () => Failure != null);
     IEnumerator Face(Vector3 target) => RitualHostMotion.TurnTowards(opening.female, target - opening.female.position);
     void Bool(string name,bool value){foreach(var a in opening.female.GetComponentsInChildren<Animator>(true))foreach(var p in a.parameters)if(p.name==name&&p.type==AnimatorControllerParameterType.Bool){a.SetBool(name,value);break;}}
     void OnDisable(){if(response)response.Cancel();ResetCup();}

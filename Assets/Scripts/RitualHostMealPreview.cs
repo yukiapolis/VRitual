@@ -255,30 +255,6 @@ public partial class RitualHostMealPreview : MonoBehaviour
     Transform Target(string n){var t=new GameObject(n).transform;t.SetParent(transform,false);return t;}
     IEnumerator Face(Vector3 p) => RitualHostMotion.TurnTowards(opening.female, p - opening.female.position);
     void Bool(string name,bool v){foreach(var a in opening.female.GetComponentsInChildren<Animator>(true))foreach(var p in a.parameters)if(p.name==name&&p.type==AnimatorControllerParameterType.Bool){a.SetBool(name,v);break;}}
-    IEnumerator Move(Vector3 target)
-    {
-        var agent = actor.GetComponent<NavMeshAgent>();
-        var filter = new NavMeshQueryFilter {agentTypeID=agent.agentTypeID,areaMask=agent.areaMask};
-        var path = new NavMeshPath();
-        if (!agent.isOnNavMesh || !NavMesh.SamplePosition(target,out var hit,.3f,filter) ||
-            !NavMesh.CalculatePath(actor.position,hit.position,filter,path) ||
-            path.status!=NavMeshPathStatus.PathComplete || !agent.SetPath(path))
-        { Block("No meal route to " + target); yield break; }
-        agent.isStopped=false;
-        Bool("Walk",true);
-        try
-        {
-            float deadline=Time.time+25f;
-            while (agent.pathPending || agent.remainingDistance>.08f)
-            {
-                if (Time.time>deadline) { Block("Meal movement timed out"); yield break; }
-                yield return null;
-            }
-        }
-        finally
-        {
-            if (agent && agent.isOnNavMesh) { agent.isStopped=true; agent.ResetPath(); }
-            Bool("Walk",false);
-        }
-    }
+    IEnumerator Move(Vector3 target) =>
+        RitualNavigationClearance.MoveSafe(opening, actor, target, Block, () => Failure != null, sampleRadius: 0.30f);
 }

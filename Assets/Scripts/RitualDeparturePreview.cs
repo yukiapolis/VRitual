@@ -67,7 +67,18 @@ public sealed class RitualDeparturePreview : MonoBehaviour
         bool femaleRising = RitualHostMotion.BeginStanding(opening.female);
         if (maleRising || femaleRising) yield return new WaitForSeconds(1.2f);
         else yield return null;
-        SetStage("CollectItems");StartCoroutine(MaleDeparture());
+        SetStage("CollectItems");
+        StartCoroutine(MaleDeparture());
+        // Let the male host clear the central seating/fountain corridor before the female host walks to the tray.
+        float clearWait = Time.time + 2.2f;
+        while (Failure == null && !MaleExited && Time.time < clearWait)
+        {
+            if (Vector3.Distance(opening.male.position, opening.female.position) > 1.65f &&
+                Vector3.Distance(opening.male.position, tray.position) > 1.35f)
+                break;
+            yield return null;
+        }
+        if (Failure != null) yield break;
         yield return ApproachTable();
         if (Failure != null) yield break;
         yield return PickUpItems();
@@ -169,39 +180,8 @@ public sealed class RitualDeparturePreview : MonoBehaviour
         return true;
     }
 
-    IEnumerator Move(Transform actor, Vector3 target, Action<string> onFailure = null)
-    {
-        onFailure ??= Block;
-        var agent = actor.GetComponent<NavMeshAgent>();
-        if (!agent || !agent.isOnNavMesh) { onFailure(actor.name + " departure navigation is not ready"); yield break; }
-        var path = new NavMeshPath();
-        if (!TryPath(agent, actor.position, target, path, out var destination) || !agent.SetPath(path))
-        {
-            onFailure(actor.name + " has no departure route");
-            yield break;
-        }
-        agent.isStopped = false;
-        Bool(actor, "Walk", true);
-        float deadline = Time.time + 30f;
-        string movementFailure = null;
-        while (agent.pathPending || agent.remainingDistance > .08f)
-        {
-            if (Failure != null) break;
-            if (Time.time > deadline)
-            {
-                movementFailure = actor.name + " departure timed out";
-                break;
-            }
-            yield return null;
-        }
-        agent.isStopped = true;
-        agent.ResetPath();
-        Bool(actor, "Walk", false);
-        if (Failure != null) yield break;
-        if (movementFailure == null && Vector3.Distance(agent.nextPosition, destination) > .12f)
-            movementFailure = actor.name + " stopped short of its departure waypoint";
-        if (movementFailure != null) onFailure(movementFailure);
-    }
+    IEnumerator Move(Transform actor, Vector3 target, Action<string> onFailure = null) =>
+        RitualNavigationClearance.MoveSafe(opening, actor, target, onFailure ?? Block, () => Failure != null, timeoutSeconds: 30f);
     static void Bool(Transform host,string name,bool value){foreach(var a in host.GetComponentsInChildren<Animator>(true))foreach(var p in a.parameters)if(p.name==name&&p.type==AnimatorControllerParameterType.Bool){a.SetBool(name,value);break;}}
     Transform Target(string name){var t=new GameObject(name).transform;t.SetParent(transform,false);return t;}
     void Release(){if(ik){ik.SetHandTarget(true,null,false,0);ik.SetHandTarget(false,null,false,0);}}

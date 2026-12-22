@@ -111,7 +111,7 @@ public class RitualGreetingPreview : MonoBehaviour
         yield return new WaitForSeconds(1.2f);
         if(arrival){arrival.RestoreBodyAnchor();if(!maleMode)yield return arrival.AlignSeatedView();}
     }
-    IEnumerator MaleGreeting(){yield return Move(actor,center+forward*.43f);if(Failure!=null)yield break;yield return Face(actor,center);var hands=player.playerAnimator.GetComponent<FemaleHandTrackingPreview>();if(!hands){Block("No player tracked hands");yield break;}npcHandL=Target("HostHandToPlayerRightShoulder");npcHandR=Target("HostHandToPlayerLeftShoulder");shoulders=true;Reach=gameObject.AddComponent<ShoulderReachPreview>();Reach.hands=hands;Reach.playerAnimator=player.playerAnimator;
+    IEnumerator MaleGreeting(){yield return Move(actor,center+forward*.54f);if(Failure!=null)yield break;yield return Face(actor,center);var hands=player.playerAnimator.GetComponent<FemaleHandTrackingPreview>();if(!hands){Block("No player tracked hands");yield break;}npcHandL=Target("HostHandToPlayerRightShoulder");npcHandR=Target("HostHandToPlayerLeftShoulder");shoulders=true;Reach=gameObject.AddComponent<ShoulderReachPreview>();Reach.hands=hands;Reach.playerAnimator=player.playerAnimator;
         Reach.leftGoal=Goal("PlayerLeftToHostRight",visible.GetBoneTransform(HumanBodyBones.RightUpperArm));Reach.rightGoal=Goal("PlayerRightToHostLeft",visible.GetBoneTransform(HumanBodyBones.LeftUpperArm));Reach.radius=.14f;Reach.requiredHold=1;Reach.leftMarker=Marker(Reach.leftGoal);Reach.rightMarker=Marker(Reach.rightGoal);Reach.waitingMaterial=Material(new Color(1,.65f,.1f));Reach.readyMaterial=Material(Color.cyan);Reach.completeMaterial=Material(Color.green);SetStage("AwaitShoulders");Show("Should I put both hands on the marked spots on his shoulders?");
         while(!Reach.Completed)yield return null;SetStage("MaleContact");Reach.leftMarker.gameObject.SetActive(false);Reach.rightMarker.gameObject.SetActive(false);headTarget=player.playerAnimator.GetBoneTransform(HumanBodyBones.Head);lean=true;float contactStart=Time.time;contactBegan=contactStart;yield return new WaitForSeconds(MaleContactHold);ContactDuration=Time.time-contactStart;lean=false;shoulders=false;ReleaseHands(ik);ik.SetHeadTarget(null,false);
     }
@@ -235,16 +235,28 @@ public class RitualGreetingPreview : MonoBehaviour
     IEnumerator Return(Transform host, Transform seat, bool chairSeat, bool sit = true)
     {
         ClearSeat(host);
-        yield return Move(host, seat.position);
+        if (chairSeat && host == opening.male)
+        {
+            Vector3 frontOfStool = seat.position + Vector3.ProjectOnPlane(seat.forward, Vector3.up).normalized * 0.44f;
+            yield return Move(host, frontOfStool);
+            if (Failure != null) yield break;
+            yield return Move(host, seat.position, allowOwnStool: true);
+        }
+        else
+        {
+            yield return Move(host, seat.position);
+        }
         if (Failure != null) yield break;
         yield return Face(host, host.position + seat.forward);
         if (sit)
         {
             SetBool(host, chairSeat ? "Sit" : "SitDown", true);
+            RitualNavigationClearance.SetSeatedPriority(host, true);
             yield return new WaitForSeconds(1.5f);
         }
     }
-    IEnumerator Move(Transform host,Vector3 p){var agent=host.GetComponent<NavMeshAgent>();NavMeshHit h;var path=new NavMeshPath();if(!NavMesh.SamplePosition(p,out h,.35f,NavMesh.AllAreas)||!NavMesh.CalculatePath(host.position,h.position,NavMesh.AllAreas,path)||path.status!=NavMeshPathStatus.PathComplete){Block(host.name+" has no greeting route");yield break;}agent.enabled=true;agent.updateRotation=true;agent.isStopped=false;agent.SetPath(path);SetBool(host,"Walk",true);float deadline=Time.time+25;while(agent.pathPending||agent.remainingDistance>.08f){if(Time.time>deadline){Block(host.name+" greeting movement timeout");yield break;}yield return null;}agent.isStopped=true;agent.ResetPath();SetBool(host,"Walk",false);}
+    IEnumerator Move(Transform host, Vector3 p, bool allowOwnStool = false) =>
+        RitualNavigationClearance.MoveSafe(opening, host, p, Block, () => Failure != null, allowOwnStool: allowOwnStool);
     IEnumerator Face(Transform host, Vector3 to) => RitualHostMotion.TurnTowards(host, to - host.position);
     static void ClearSeat(Transform host){SetBool(host,"Sit",false);SetBool(host,"SitDown",false);SetBool(host,"DunXia",false);}
     static void SetBool(Transform host,string name,bool v){foreach(var a in host.GetComponentsInChildren<Animator>(true))foreach(var p in a.parameters)if(p.name==name&&p.type==AnimatorControllerParameterType.Bool){a.SetBool(name,v);break;}}
@@ -306,9 +318,9 @@ public class RitualGreetingPreview : MonoBehaviour
 
     protected void LateUpdate(){if(!player)return;UpdateSeatGesture();if(ui){ui.position=player.controlledCamera.position+player.controlledCamera.forward*.65f-player.controlledCamera.up*.03f;ui.rotation=player.controlledCamera.rotation;}
         if(gesture){float height=1.00f+Mathf.SmoothStep(0,1,.5f+.5f*Mathf.Sin(Time.time*2.4f))*.28f;inviteL.position=actor.position+actor.forward*.35f-actor.right*.22f+Vector3.up*height;inviteR.position=actor.position+actor.forward*.35f+actor.right*.22f+Vector3.up*height;ApplyHands(ik,inviteL,inviteR);}
-        if(shoulders){npcHandL.position=player.playerAnimator.GetBoneTransform(HumanBodyBones.RightUpperArm).position; npcHandR.position=player.playerAnimator.GetBoneTransform(HumanBodyBones.LeftUpperArm).position;ApplyHands(ik,npcHandL,npcHandR);}
+        if(shoulders){Vector3 shoulderSurface=forward*.055f+Vector3.up*.03f;npcHandL.position=player.playerAnimator.GetBoneTransform(HumanBodyBones.RightUpperArm).position+shoulderSurface; npcHandR.position=player.playerAnimator.GetBoneTransform(HumanBodyBones.LeftUpperArm).position+shoulderSurface;ApplyHands(ik,npcHandL,npcHandR);}
         if (feet) ApplyFootReach();
-        if(lean&&visible){var spine=visible.GetBoneTransform(HumanBodyBones.Spine);if(spine&&maleMode)spine.rotation=Quaternion.AngleAxis(8,actor.right)*spine.rotation;if(headTarget)ik.SetHeadTarget(headTarget,true);else if(feet)ik.SetHeadTarget(footR,true);}
+        if(lean&&visible){var spine=visible.GetBoneTransform(HumanBodyBones.Spine);if(spine&&maleMode)spine.rotation=Quaternion.AngleAxis(4.5f,actor.right)*spine.rotation;if(headTarget)ik.SetHeadTarget(headTarget,true);else if(feet)ik.SetHeadTarget(footR,true);}
         if(carryChair){var delta=opening.male.position-chairLastMale;chair.position+=delta;chairLastMale=opening.male.position;PlayChairSlideAfterMovement(delta);var l=chair.Find("GripLeft");var r=chair.Find("GripRight");ApplyHands(opening.maleVisible.GetComponent<UniversalIKController>(),l,r);}}
     void ApplyFootReach()
     {

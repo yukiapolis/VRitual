@@ -217,52 +217,8 @@ public class RitualFirstBowPreview : MonoBehaviour
         }
     }
 
-    IEnumerator Move(Transform host, Vector3 destination)
-    {
-        var agent = host.GetComponent<NavMeshAgent>();
-        var path = new NavMeshPath();
-        var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
-        if (!NavMesh.SamplePosition(destination, out var hit, .35f, filter)
-            || !NavMesh.CalculatePath(host.position, hit.position, filter, path)
-            || path.status != NavMeshPathStatus.PathComplete)
-        {
-            Block(host.name + " has no ritual route");
-            yield break;
-        }
-
-        agent.isStopped = false;
-        Bool(host, "Walk", true);
-        try
-        {
-            if (!agent.SetPath(path))
-            {
-                Block(host.name + " could not start the ritual route");
-                yield break;
-            }
-
-            float deadline = Time.time + 25f;
-            while (agent.pathPending || agent.remainingDistance > .08f)
-            {
-                if (Time.time > deadline)
-                {
-                    Block(host.name + " ritual route timeout");
-                    yield break;
-                }
-
-                yield return null;
-            }
-
-        }
-        finally
-        {
-            if (agent && agent.isOnNavMesh)
-            {
-                agent.isStopped = true;
-                agent.ResetPath();
-            }
-            Bool(host, "Walk", false);
-        }
-    }
+    IEnumerator Move(Transform host, Vector3 destination) =>
+        RitualNavigationClearance.MoveSafe(opening, host, destination, Block, () => Failure != null);
 
     IEnumerator Face(Transform host, Vector3 direction) => RitualHostMotion.TurnTowards(host, direction);
     static void Bool(Transform host,string name,bool v){foreach(var a in host.GetComponentsInChildren<Animator>(true))foreach(var p in a.parameters)if(p.name==name&&p.type==AnimatorControllerParameterType.Bool){a.SetBool(name,v);break;}}
