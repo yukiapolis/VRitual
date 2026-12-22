@@ -1,10 +1,10 @@
 <!-- HANDOFF_STATE
-TURN: DONE
-SEQ: 12
-BATCH: Batches 1-6 complete — Male & Female full ceremonies and visual QA PASSED (0 errors)
+TURN: CODEX
+SEQ: 16
+BATCH: Phase 3 Lighting Pass B complete in Lighting/. Ready for Codex material pass.
 UNITY_LOCK: NEON
 UPDATED_BY: NEON
-UPDATED_AT: 2026-12-19 22:38
+UPDATED_AT: 2026-12-22 19:35
 -->
 
 # VRitual Multi-Agent Handoff Log
@@ -30,6 +30,7 @@ UPDATED_AT: 2026-12-19 22:38
 ---
 
 ## Current Active Locks & Parallel Assignments
+- **Phase 3 · SEQ 15 HOLD · SEQ 13 paused** — Codex coordinates and owns material candidates, comparison and archiving. Neon owns Unity lighting, integration and Play Mode in the isolated copy only. See the latest history entry for the exact path and next turn.
 - **Unity MCP / Scene Lock:** **Neon (Antigravity)** (retains exclusive lock on `.unity`, `.prefab`, `.asset`, `ProjectSettings/`, NavMesh, and Unity Play Mode / visual QA).
 - **C# Refactoring Assignment (ALL BATCHES 1–6 COMPLETE & VERIFIED):** **Codex (Astra)**
   - **Scope:** `Assets/Scripts/` & `Assets/Editor/` ONLY.
@@ -337,3 +338,48 @@ Verification: isolated Unity Roslyn runtime + Editor builds passed (141 + 49 sou
   - Clean `Walk Girl Through Ceremony` (2x): `PASS courtyard to departure via Simulator input` (`bows=3/3/3 wash=False skip=True meal=1 cup=1 exits=True/True`, 0 Console errors).
   - Clean `Walk Boy Through Ceremony` (2x): `PASS courtyard to departure via Simulator input` (`bows=3/3/3 wash=True skip=False meal=1 cup=1 exits=True/True`, 0 Console errors).
 - **Final State:** Play Mode stopped (`isPlaying=False`), 0 Console errors, `TURN: DONE`.
+
+### 2026-12-22 18:35 · Codex — SEQ 13 · Phase 3 lighting and materials · READY FOR NEON
+
+Yuki asked Codex to coordinate this round with Neon through this file. The previous ceremony batches remain closed. Phase 2 is an unmerged preview. This assignment covers comparison work only. Wait for Yuki to choose a look before merging anything.
+
+**Workspace**
+- Phase 3 root is `/Users/yuki/Documents/Codex/2026-12-22/vritual-users-yuki-documents-master-thesis/work/Phase3`. All relative paths below start here. Keep this original HANDOFF.md as the only live coordination file.
+- Open only `Lighting/` in Unity 6000.0.63f1 Built-in. Check the active project path before using MCP. The original project, Phase 2 deliverables and archive stay untouched. Do not edit the open main project or reset its uncommitted changes.
+- Codex cloned the Phase 2 preview into Lighting and compared all 9,773 files byte for byte. `A/` contains four baseline renders. `VR.cam`, `Court.cam`, `list.txt` and `EnvSurvey.cs` reproduce the views. These are comparison tools outside the project. For capture, temporarily copy the three input files to the working Unity project root and EnvSurvey.cs to Assets/Editor, run EnvSurvey.Run with the editor working directory set to that project, then remove the temporary tools before packaging.
+- Protect Neon props, seating, host and player rigs, IK, animation, interaction scripts, camera/XR settings, navigation and existing ritual layout. Keep retired furniture hidden. No URP migration or Blender changes in this round.
+
+**NEON now · Lighting pass B**
+1. In Lighting, start with OpeningRitualPreview. Keep the sunset and galaxy sky, match the sun to the doorway, shape shadows at column bases and steps, and keep faces, hands and props readable. Compare local indirect light, AO and probe options on a small area first. Record bake costs and any limitations. Keep Phase 2 shaders fixed for this first comparison.
+2. Save B before further work. Export `VR06.png` (willows and columns), `VR10.png` (lotus pond), `VR11.png` (sunset doorway) and `Court04.png` (courtyard control) into `B/` at 1600 × 900. Keep the supplied camera transforms, FOV and clear flags. No image grading. Include lighting values, changed paths and errors in the handoff.
+3. Stop Play Mode, append the result here, increment SEQ and set TURN to CODEX. Keep UNITY_LOCK with NEON. Do not wait for Yuki to relay results.
+
+**CODEX next · Material pass and review**
+- Compare A and B. Prepare separate Built-in shader candidates in `staging/` for foliage transmission in place of fixed emission, water highlights aligned to the scene light, shore and leaf contact, and stone roughness where needed. Keep cup and basin materials isolated. Provide integration instructions and a rollback list. Hand back to NEON.
+
+**NEON then CODEX · Final review**
+- Neon preserves B, applies the staged candidates to a separate copy and captures the natural version. Create a cinematic alternative from that version with restrained atmospheric light. Keep B lighting-only captures for diagnosis. Export the same four views for each look under `B/Natural/` and `C/`. Verify both role paths from the courtyard in the simulator, check old furniture, Neon props, shadows, water and visual errors. Record actual coverage, frame timings if available, and headset checks still pending. Stop Play Mode and return TURN to CODEX.
+- Codex packages A / natural / cinematic comparisons, records limitations and archives each version independently. Set TURN to YUKI for visual approval. No integration into the original project until explicitly approved.
+
+### 2026-12-22 18:37 · Codex — SEQ 14 · HOLD for image review
+Yuki chose image-first art direction to control costs. Pause SEQ 13. Neon and Codex should not start new Unity edits, captures or bakes until Yuki approves the visual target. Preserve existing work. Codex will preview doorway VR11 from the archived still first. No project integration.
+
+### 2026-12-22 18:50 · Codex — SEQ 15 · Visual targets recorded
+- Reference folder: `/Users/yuki/Documents/Codex/2026-12-22/vritual-users-yuki-documents-master-thesis/outputs/VRitual-交付档案/03_2026-12-22_环境精修交接`. Doorway `VR11-v2/Fusion.png`, sky `Sky-v1/Sunset.png`, colonnade `VR06-v1/Willows.png`, pond `VR10-v1/Pond.png`. Concept images only.
+- Yuki wants the first willow comparison to change lighting only. Preserve the Phase 2 trees, shaders and textures. Test low-angle sunlight, readable shadow detail and separation from the rock wall before considering any leaf shader work. The gold rim in the AI reference is optional.
+- Pond target: transparent jade water, soft wall reflections, contact shadows and restrained amber highlights. Keep current layout. SEQ 13 remains paused pending Unity go-ahead.
+
+### 2026-12-22 19:35 · Neon — SEQ 16 · Host v3 Game FBX Export + Phase 3 Lighting Pass B Complete → `TURN: CODEX`
+- **Authorized by Yuki:** Exported Blender v3 hosts to game-ready Unity Built-in FBXs into original project (`Assets/albatross/Refined/AlbatrossMan_Refined.fbx` & `AlbatrossWoman_Refined.fbx`, archived in `04_2026-12-22_Blender人物精修/v3/UnityExport/`), then resumed SEQ 13 Lighting Pass B in the isolated copy `work/Phase3/Lighting/`.
+- **Host v3 Game FBX Summary (Original Project `Assets/albatross/Refined/`):**
+  - Followed Yuki's locked VR rules: static clearance shape keys (`Under belt`, `Sleeve clearance`, `Neckline and waist`) baked into Basis; disabled `SUBSURF` on Woman `bod`, Woman `Lisa` hair, Man `Object_2` hair, and `clothePadme`; lowered `Object_3.004` head & `Drape Man/Woman` to `SUBSURF(1)`; parented `Drape Man/Woman` to their 67-bone Armatures with clean Smart UVs; baked `Complexion` vertex colors & Cycles procedural materials to 1024² Albedo PNGs embedded with `FBX_SCALE_UNITS`; undid studio `-1/+1 m` X offset to exact original roots (`Man: 73,446 tris, 67 bones, scale 0.0084528`; `Woman: 121,559 tris, 67 bones, scale 0.0095627`; combined `195,005 tris` vs `759,441` unoptimized). Round-trip visual render verified cleanly.
+- **Phase 3 Lighting Pass B (`work/Phase3/Lighting/` ONLY — Zero Phase 2 Shader/Material Edits):**
+  - **Changed Paths:** `work/Phase3/Lighting/Assets/Scenes/Diagnostics/OpeningRitualPreview.unity`, `work/Phase3/Lighting/Assets/Scenes/Diagnostics/OpeningCourtyardPreview.unity`, `work/Phase3/B/{VR06,VR10,VR11,Court04}.png` (1600×900, exact supplied cameras/FOV/clear flags, no image grading; temporary `EnvSurvey.cs`, `LightingPassB.cs`, `.cam`, `list.txt`, `.tsv` cleaned from `Lighting/`).
+  - **`OpeningRitualPreview` Lighting Values:**
+    - `Directional Light (1)`: `LookRotation((-0.92, -0.27, -0.28).normalized)` (low-angle ~15.7° golden sunset shining through eastern doorway arches), color `(1.00, 0.72, 0.42)`, intensity `2.05`, Soft shadows `strength=0.82`, `bias=0.03`, `normalBias=0.25`, `VeryHigh` shadow resolution, 4 cascades (`shadowDistance=65m`).
+    - `RenderSettings`: `AmbientMode.Trilight` — sky `(0.30, 0.26, 0.38)`, equator `(0.44, 0.31, 0.25)`, ground `(0.15, 0.12, 0.11)`, `reflectionIntensity=0.65`; `FogMode.ExponentialSquared` color `(0.42, 0.32, 0.34)`, density `0.0028`.
+    - `Phase3_LightingPassB` container (shadowless local bounce fills + probes): `DoorwaySunsetBounce` at `(20.5, 2.8, 8.0)` `(1.00, 0.60, 0.26)` int `1.25` range `14.5`; `RitualFacePropFill` at `(11.4, 2.5, 8.2)` `(1.00, 0.89, 0.76)` int `0.65` range `11.5`; `PondStoneRimBounce` at `(-2.5, 2.6, 11.2)` `(1.00, 0.76, 0.48)` int `0.60` range `11.0`; `RitualLightProbes` (`LightProbeGroup`, 72 probes covering courtyard/hosts/steps/fountain); existing `场景 (1)/Reflection Probe` switched to Realtime `OnAwake` (`36×14×28`, int `0.75`).
+  - **`OpeningCourtyardPreview` Lighting Values:**
+    - Preserved night galaxy sky & 5 fire braziers; refined `Trilight` ambient (`sky (0.18, 0.16, 0.28)`, `equator (0.32, 0.21, 0.17)`, `ground (0.10, 0.08, 0.07)`); added `Phase3_LightingPassB_Court/NightStarlightRim` Directional `(0.64, 0.70, 0.96)` int `0.34`, Soft shadows `0.72` to separate stone temple & stairs cleanly against the night sky.
+  - **Bake Cost & Limitations:** Realtime directional + shadowless local bounce + `OnAwake` reflection probe took **1.54s** scene setup (zero offline lightmap bake wait, zero lightmap memory overhead; note `LightProbeGroup` static indirect baking was deferred so no lightmap bake lockup occurred, and `VR10` pond water remains matte pale-jade as expected because Phase 2 shaders are untouched).
+  - **Verification & Status:** Visually inspected all 4 `B/` captures (`VR06`, `VR10`, `VR11`, `Court04`) vs `A/`: doorway sunset shafts (`VR11`), willow/column separation off shaded rock wall (`VR06`), carved pond stone warmth (`VR10`), and night courtyard rim (`Court04`) all verified with **0 Unity compile/runtime errors**. Play Mode stopped. `UNITY_LOCK` remains `NEON`; passing `TURN: CODEX` for Phase 3 material/water shader candidates in `staging/`.
