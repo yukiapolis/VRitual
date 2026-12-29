@@ -238,7 +238,7 @@ using System;using System.IO;using System.Linq;using UnityEditor;using UnityEdit
      Note("Ending checks: bows=" + first.BowCount + "/" + second.BowCount + "/" + third.BowCount
          + " wash=" + wash.PlayerWashed + " skip=" + wash.PlayerSkipped + " meal=" + meal.PlayerResponses
          + " cup=" + drink.DrinkingCount + " exits=" + dep.MaleExited + "/" + dep.FemaleExited);
-     Finish(passed ? "PASS courtyard to departure via Simulator input" : "FAIL ending reached with missing interaction");
+     Finish(passed ? "PASS staged guide to departure (travel and UI ray excluded)" : "FAIL ending reached with missing interaction");
  }
  }catch(Exception e){Finish("FAIL input runner exception: "+e);}}
  internal static bool DriveCourtyard(Gender role, ref double lastAdvance)
@@ -248,23 +248,59 @@ using System;using System.IO;using System.Linq;using UnityEditor;using UnityEdit
      var hmd = InputSystem.devices.OfType<XRSimulatedHMD>().FirstOrDefault();
      if (!lobby || !panel || hmd == null) return false;
      var camera = lobby.viewer.transform;
-     FeedHead(hmd, camera.parent.InverseTransformPoint(lobby.rig.position + Vector3.up * 1.7f), Quaternion.identity);
+     if (!lobby.guide || !lobby.rig || !camera.parent) return false;
      double now = EditorApplication.timeSinceStartup;
-     if (now - lastAdvance < 1.2) return false;
      if (!lobby.IsComplete)
      {
-         lobby.Advance();
+         FeedHead(hmd, camera.parent.InverseTransformPoint(lobby.rig.position + Vector3.up * 1.7f),
+                  Quaternion.Inverse(camera.parent.rotation) * lobby.rig.rotation);
+         if (!lobby.Started || now - lastAdvance < 1.2) return false;
+         if (lobby.CanChoose)
+         {
+             var buttons = panel.GetComponentInChildren<SelectPanel>(true);
+             if (!buttons) return false;
+             var button = role == Gender.Male ? buttons.MaleBtn : buttons.WomanBtn;
+             if (!button || !button.interactable || !button.gameObject.activeInHierarchy) return false;
+             button.onClick.Invoke();
+         }
+         else lobby.Advance();
          lastAdvance = now;
          return false;
      }
-     if (!RitualBodyCalibration.Calibrated || !panel.IsVisible) return false;
-     var buttons = UnityEngine.Object.FindFirstObjectByType<SelectPanel>();
-     if (!buttons) return false;
-     var button = role == Gender.Male ? buttons.MaleBtn : buttons.WomanBtn;
-     if (!button || !button.interactable || !button.gameObject.activeInHierarchy) return false;
-     button.onClick.Invoke();
-     lastAdvance = now;
-     return RitualSession.HasSelection && RitualSession.SelectedGender == role;
+     if (!RitualBodyCalibration.Calibrated || panel.IsVisible ||
+         !RitualSession.HasSelection || RitualSession.SelectedGender != role) return false;
+
+     // Segment smoke test only. Travel, collision, real hand reach and UI rays remain separate checks.
+     var mirror = UnityEngine.Object.FindFirstObjectByType<LobbyPlanarMirror>();
+     if (!mirror || !mirror.mirrorSurface || !lobby.rightPalm) return false;
+     var stand = mirror.Center + mirror.Front * .45f;
+     stand.y = lobby.guide.position.y;
+     if (Vector3.Distance(lobby.rig.position, stand) > 2f)
+     {
+         lobby.rig.position = stand;
+         Note("Staged mirror test after spawn selection and calibration. Travel and UI rays not tested.");
+     }
+     var eye = stand + Vector3.up * 1.7f;
+     var flow = lobby.Flow;
+     bool invite = flow.Stage == LobbyMirrorFlow.Step.Observe && flow.Age > 2.5f;
+     var focus = invite ? lobby.guide.position + Vector3.up * 1.55f : mirror.Center + Vector3.up * .32f;
+     FeedHead(hmd, camera.parent.InverseTransformPoint(eye),
+              Quaternion.Inverse(camera.parent.rotation) * Quaternion.LookRotation(focus - eye));
+     var right = InputSystem.devices.OfType<XRSimulatedController>()
+         .FirstOrDefault(c => c.usages.Contains(UnityEngine.InputSystem.CommonUsages.RightHand));
+     if (right == null) return false;
+     bool touch = flow.Stage == LobbyMirrorFlow.Step.AwaitTouch && flow.Age >= .5f;
+     // Palm anchors are children of animated hand bones. Feed the tracked controller in rig space.
+     var social = UnityEngine.Object.FindFirstObjectByType<LobbySocialCoordinator>();
+     if (!social || !social.rightController) return false;
+     var controller = social.rightController;
+     var target = mirror.Center + mirror.Side * .18f + Vector3.up * .31f + mirror.Front * (touch ? .025f : .28f);
+     var correction = Vector3.ClampMagnitude(target - lobby.rightPalm.position, .045f);
+     if (Vector3.Distance(controller.position, eye) > 1.1f)
+         correction = Vector3.ClampMagnitude(target - controller.position, .15f);
+     Feed(right, controller, controller.position + correction, Vector3.zero, true, false);
+     if (flow.CanConfirm) lobby.Advance();
+     return flow.Stage == LobbyMirrorFlow.Step.Loading;
  }
 
  internal static void DriveArrival(PlayerController player, RitualArrivalPlacement arrival, Gender role)

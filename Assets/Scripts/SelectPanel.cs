@@ -8,6 +8,7 @@ public class SelectPanel : MonoBehaviour
     [SerializeField] private string ritualScenePath="Assets/Scenes/Main.unity";
     public string DestinationScenePath=>ritualScenePath;
     private bool isLoading;
+    private LobbyOrientation orientation;
     private RectTransform loadProblemPanel;
 
     private void Awake()
@@ -17,15 +18,19 @@ public class SelectPanel : MonoBehaviour
             Debug.LogError("[RoleSelection] Both role buttons must be assigned.", this);
             return;
         }
-        SetLabel(WomanBtn, "I am a girl");
-        SetLabel(MaleBtn, "I am a boy");
+        orientation = FindFirstObjectByType<LobbyOrientation>();
+        SetLabel(WomanBtn, "Female role");
+        SetLabel(MaleBtn, "Male role");
         MaleBtn.onClick.AddListener(ChooseBoy);
         WomanBtn.onClick.AddListener(ChooseGirl);
     }
 
     private void Update()
     {
-        if(!isLoading){if(MaleBtn)MaleBtn.interactable=RitualBodyCalibration.Calibrated;if(WomanBtn)WomanBtn.interactable=RitualBodyCalibration.Calibrated;}
+        if (isLoading) return;
+        bool ready = orientation ? orientation.CanChoose : RitualBodyCalibration.Calibrated;
+        if (MaleBtn) MaleBtn.interactable = ready;
+        if (WomanBtn) WomanBtn.interactable = ready;
     }
 
     private void ChooseBoy() => ChooseRole(Gender.Male);
@@ -33,7 +38,13 @@ public class SelectPanel : MonoBehaviour
 
     private void ChooseRole(Gender gender)
     {
-        if (isLoading || !RitualBodyCalibration.Calibrated) return;
+        if (isLoading) return;
+        if (orientation)
+        {
+            orientation.ChooseRole(gender);
+            return;
+        }
+        if (!RitualBodyCalibration.Calibrated) return;
         if (!Application.CanStreamedLevelBeLoaded(ritualScenePath))
         {
             Debug.LogWarning("[RoleSelection] Destination scene is missing from Build Settings: " + ritualScenePath, this);
