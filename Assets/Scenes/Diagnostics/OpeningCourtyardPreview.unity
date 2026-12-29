@@ -119,6 +119,40 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &19063622
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 19063623}
+  m_Layer: 0
+  m_Name: Phase5_CourtyardNPCFillLights
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &19063623
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 19063622}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 587084727}
+  - {fileID: 1983717086}
+  - {fileID: 1397237764}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &40766401
 GameObject:
   m_ObjectHideFlags: 0
@@ -1927,74 +1961,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 564796391}
   m_CullTransparentMesh: 1
---- !u!21 &570792087
-Material:
-  serializedVersion: 8
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Particles/Standard Unlit
-  m_Shader: {fileID: 211, guid: 0000000000000000f000000000000000, type: 0}
-  m_Parent: {fileID: 0}
-  m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
-  m_InvalidKeywords: []
-  m_LightmapFlags: 0
-  m_EnableInstancingVariants: 0
-  m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses:
-  - GRABPASS
-  m_LockedProperties: 
-  m_SavedProperties:
-    serializedVersion: 3
-    m_TexEnvs:
-    - _BumpMap:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    - _EmissionMap:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    - _MainTex:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    m_Ints: []
-    m_Floats:
-    - _BlendOp: 0
-    - _BumpScale: 1
-    - _CameraFadingEnabled: 0
-    - _CameraFarFadeDistance: 2
-    - _CameraNearFadeDistance: 1
-    - _ColorMode: 0
-    - _Cull: 2
-    - _Cutoff: 0.5
-    - _DistortionBlend: 0.5
-    - _DistortionEnabled: 0
-    - _DistortionStrength: 1
-    - _DistortionStrengthScaled: 0
-    - _DstBlend: 0
-    - _EmissionEnabled: 0
-    - _FlipbookMode: 0
-    - _LightingEnabled: 0
-    - _Mode: 0
-    - _SoftParticlesEnabled: 0
-    - _SoftParticlesFarFadeDistance: 1
-    - _SoftParticlesNearFadeDistance: 0
-    - _SrcBlend: 1
-    - _ZWrite: 1
-    m_Colors:
-    - _CameraFadeParams: {r: 0, g: Infinity, b: 0, a: 0}
-    - _Color: {r: 1, g: 0.93, b: 0.65, a: 0.9}
-    - _ColorAddSubDiff: {r: 0, g: 0, b: 0, a: 0}
-    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _SoftParticleFadeParams: {r: 0, g: 0, b: 0, a: 0}
-  m_BuildTextureStacks: []
-  m_AllowLocking: 1
 --- !u!1 &571397872
 GameObject:
   m_ObjectHideFlags: 0
@@ -2089,6 +2055,103 @@ MonoBehaviour:
   playerRadius: 0.28
   playerHeight: 1.65
   stepClearance: 0.34
+--- !u!1 &587084726
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 587084727}
+  - component: {fileID: 587084728}
+  m_Layer: 0
+  m_Name: Fill_ChattingVillagers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &587084727
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 587084726}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4.6, y: 1.85, z: 3.1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 19063623}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!108 &587084728
+Light:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 587084726}
+  m_Enabled: 1
+  serializedVersion: 11
+  m_Type: 2
+  m_Color: {r: 1, g: 0.78, b: 0.56, a: 1}
+  m_Intensity: 1.35
+  m_Range: 5.5
+  m_SpotAngle: 30
+  m_InnerSpotAngle: 21.80208
+  m_CookieSize: 10
+  m_Shadows:
+    m_Type: 0
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 1
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.2
+    m_CullingMatrixOverride:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    m_UseCullingMatrixOverride: 0
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 6570
+  m_UseColorTemperature: 0
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ForceVisible: 0
+  m_ShadowRadius: 0
+  m_ShadowAngle: 0
+  m_LightUnit: 1
+  m_LuxAtDistance: 1
+  m_EnableSpotReflector: 1
 --- !u!1 &679077038
 GameObject:
   m_ObjectHideFlags: 0
@@ -2347,7 +2410,7 @@ PrefabInstance:
     - target: {fileID: 483573394737406257, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 90e21d93d8cbf49d7a67749e2f4f4dc7, type: 2}
+      objectReference: {fileID: 2100000, guid: 28724a3d2dcfe429fb21d529e07f7451, type: 2}
     - target: {fileID: 642550055908911141, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
       propertyPath: m_Range
       value: 10.4
@@ -2381,8 +2444,56 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2100000, guid: 60348967c9d3047f481bf879663de984, type: 2}
     - target: {fileID: 1032318662647279553, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1032318662647279553, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
       propertyPath: LightsModule.enabled
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1032318662647279553, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.atime1
+      value: 14418
+      objectReference: {fileID: 0}
+    - target: {fileID: 1032318662647279553, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.atime2
+      value: 51117
+      objectReference: {fileID: 0}
+    - target: {fileID: 1032318662647279553, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.atime3
+      value: 65535
+      objectReference: {fileID: 0}
+    - target: {fileID: 1032318662647279553, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key0.a
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1032318662647279553, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key0.b
+      value: 0.58
+      objectReference: {fileID: 0}
+    - target: {fileID: 1032318662647279553, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key0.g
+      value: 0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 1032318662647279553, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key1.a
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 1032318662647279553, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key1.b
+      value: 0.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 1032318662647279553, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key1.g
+      value: 0.82
+      objectReference: {fileID: 0}
+    - target: {fileID: 1032318662647279553, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key2.a
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 1032318662647279553, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.m_NumAlphaKeys
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 1183690582987299707, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
       propertyPath: m_IsActive
@@ -2391,7 +2502,7 @@ PrefabInstance:
     - target: {fileID: 1308487756268290748, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 90e21d93d8cbf49d7a67749e2f4f4dc7, type: 2}
+      objectReference: {fileID: 2100000, guid: 28724a3d2dcfe429fb21d529e07f7451, type: 2}
     - target: {fileID: 1532408478557782676, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
       propertyPath: m_Range
       value: 10.4
@@ -2413,8 +2524,56 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2100000, guid: 60348967c9d3047f481bf879663de984, type: 2}
     - target: {fileID: 1931720455164398668, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1931720455164398668, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
       propertyPath: LightsModule.enabled
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1931720455164398668, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.atime1
+      value: 14418
+      objectReference: {fileID: 0}
+    - target: {fileID: 1931720455164398668, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.atime2
+      value: 51117
+      objectReference: {fileID: 0}
+    - target: {fileID: 1931720455164398668, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.atime3
+      value: 65535
+      objectReference: {fileID: 0}
+    - target: {fileID: 1931720455164398668, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key0.a
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1931720455164398668, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key0.b
+      value: 0.58
+      objectReference: {fileID: 0}
+    - target: {fileID: 1931720455164398668, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key0.g
+      value: 0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 1931720455164398668, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key1.a
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 1931720455164398668, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key1.b
+      value: 0.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 1931720455164398668, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key1.g
+      value: 0.82
+      objectReference: {fileID: 0}
+    - target: {fileID: 1931720455164398668, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key2.a
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 1931720455164398668, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.m_NumAlphaKeys
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 1965484603098049294, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -2727,7 +2886,7 @@ PrefabInstance:
     - target: {fileID: 7982155133142592436, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 90e21d93d8cbf49d7a67749e2f4f4dc7, type: 2}
+      objectReference: {fileID: 2100000, guid: 28724a3d2dcfe429fb21d529e07f7451, type: 2}
     - target: {fileID: 8000432240561047622, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -2749,8 +2908,56 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8267880185702860489, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8267880185702860489, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
       propertyPath: LightsModule.enabled
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8267880185702860489, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.atime1
+      value: 14418
+      objectReference: {fileID: 0}
+    - target: {fileID: 8267880185702860489, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.atime2
+      value: 51117
+      objectReference: {fileID: 0}
+    - target: {fileID: 8267880185702860489, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.atime3
+      value: 65535
+      objectReference: {fileID: 0}
+    - target: {fileID: 8267880185702860489, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key0.a
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8267880185702860489, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key0.b
+      value: 0.58
+      objectReference: {fileID: 0}
+    - target: {fileID: 8267880185702860489, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key0.g
+      value: 0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 8267880185702860489, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key1.a
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8267880185702860489, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key1.b
+      value: 0.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 8267880185702860489, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key1.g
+      value: 0.82
+      objectReference: {fileID: 0}
+    - target: {fileID: 8267880185702860489, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.key2.a
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 8267880185702860489, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.m_NumAlphaKeys
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 8271096695233483735, guid: 69110d699e20a184d9c00b0c30a21cb1, type: 3}
       propertyPath: m_IsActive
@@ -3410,6 +3617,18 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
       objectReference: {fileID: 2100000, guid: fa6b5d6bcf0c74c9696d6e21b44c91d8, type: 2}
+    - target: {fileID: -3354556105882310106, guid: fad205400d02c42e0a41596025fa0558, type: 3}
+      propertyPath: 'm_BlendShapeWeights.Array.data[0]'
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3354556105882310106, guid: fad205400d02c42e0a41596025fa0558, type: 3}
+      propertyPath: 'm_BlendShapeWeights.Array.data[1]'
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3354556105882310106, guid: fad205400d02c42e0a41596025fa0558, type: 3}
+      propertyPath: 'm_BlendShapeWeights.Array.data[2]'
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: -3089972914463280954, guid: fad205400d02c42e0a41596025fa0558, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -4026,6 +4245,103 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &1397237763
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1397237764}
+  - component: {fileID: 1397237765}
+  m_Layer: 0
+  m_Name: Fill_Stargazer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1397237764
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1397237763}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.85, y: 1.95, z: 3.85}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 19063623}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!108 &1397237765
+Light:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1397237763}
+  m_Enabled: 1
+  serializedVersion: 11
+  m_Type: 2
+  m_Color: {r: 0.86, g: 0.84, b: 0.96, a: 1}
+  m_Intensity: 0.95
+  m_Range: 5
+  m_SpotAngle: 30
+  m_InnerSpotAngle: 21.80208
+  m_CookieSize: 10
+  m_Shadows:
+    m_Type: 0
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 1
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.2
+    m_CullingMatrixOverride:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    m_UseCullingMatrixOverride: 0
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 6570
+  m_UseColorTemperature: 0
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ForceVisible: 0
+  m_ShadowRadius: 0
+  m_ShadowAngle: 0
+  m_LightUnit: 1
+  m_LuxAtDistance: 1
+  m_EnableSpotReflector: 1
 --- !u!1001 &1456146683
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4159,7 +4475,7 @@ PrefabInstance:
     - target: {fileID: 5866666021909216657, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
       propertyPath: m_Controller
       value: 
-      objectReference: {fileID: 9100000, guid: 8330cf81db8234991a3f05c9c693e5a2, type: 2}
+      objectReference: {fileID: 9100000, guid: d9f7571c42d5144839710e03dcc861bd, type: 2}
     - target: {fileID: 5866666021909216657, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 0
@@ -6281,7 +6597,7 @@ PrefabInstance:
     - target: {fileID: 5866666021909216657, guid: 8762d0f9472714f769985656efcdb065, type: 3}
       propertyPath: m_Controller
       value: 
-      objectReference: {fileID: 9100000, guid: ff455302aa17c4368bb7f19519fb71bd, type: 2}
+      objectReference: {fileID: 9100000, guid: f4ac3f8a0a2a147ff9a664a8725a4fab, type: 2}
     - target: {fileID: 5866666021909216657, guid: 8762d0f9472714f769985656efcdb065, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 0
@@ -6533,7 +6849,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 570792087}
+  - {fileID: 2100000, guid: d5a15fb4225ac4e75bf97c3dd4e644f9, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -6774,9 +7090,9 @@ ParticleSystem:
         m_RotationOrder: 4
     startColor:
       serializedVersion: 2
-      minMaxState: 0
-      minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 1, g: 0.92, b: 0.64, a: 0.85}
+      minMaxState: 2
+      minColor: {r: 1, g: 0.93, b: 0.72, a: 0.55}
+      maxColor: {r: 0.78, g: 0.94, b: 0.9, a: 0.45}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -6839,9 +7155,9 @@ ParticleSystem:
         m_NumAlphaKeys: 2
     startSize:
       serializedVersion: 2
-      minMaxState: 0
-      scalar: 0.038
-      minScalar: 1
+      minMaxState: 3
+      scalar: 0.036
+      minScalar: 0.018
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -7853,7 +8169,7 @@ ParticleSystem:
         m_RotationOrder: 4
     separateAxes: 0
   ColorModule:
-    enabled: 0
+    enabled: 1
     gradient:
       serializedVersion: 2
       minMaxState: 1
@@ -7861,9 +8177,9 @@ ParticleSystem:
       maxColor: {r: 1, g: 1, b: 1, a: 1}
       maxGradient:
         serializedVersion: 2
-        key0: {r: 1, g: 1, b: 1, a: 1}
-        key1: {r: 1, g: 1, b: 1, a: 1}
-        key2: {r: 0, g: 0, b: 0, a: 0}
+        key0: {r: 1, g: 1, b: 1, a: 0}
+        key1: {r: 1, g: 1, b: 1, a: 0.85}
+        key2: {r: 0, g: 0, b: 0, a: 0.85}
         key3: {r: 0, g: 0, b: 0, a: 0}
         key4: {r: 0, g: 0, b: 0, a: 0}
         key5: {r: 0, g: 0, b: 0, a: 0}
@@ -7878,9 +8194,9 @@ ParticleSystem:
         ctime6: 0
         ctime7: 0
         atime0: 0
-        atime1: 65535
-        atime2: 0
-        atime3: 0
+        atime1: 16384
+        atime2: 49151
+        atime3: 65535
         atime4: 0
         atime5: 0
         atime6: 0
@@ -7888,7 +8204,7 @@ ParticleSystem:
         m_Mode: 0
         m_ColorSpace: -1
         m_NumColorKeys: 2
-        m_NumAlphaKeys: 2
+        m_NumAlphaKeys: 4
       minGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -11372,7 +11688,7 @@ PrefabInstance:
     - target: {fileID: 5866666021909216657, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
       propertyPath: m_Controller
       value: 
-      objectReference: {fileID: 9100000, guid: 335013cb27cd8449fb6c9ee6e9e37e43, type: 2}
+      objectReference: {fileID: 9100000, guid: 28af3e5b03d394f479f0addbead3862c, type: 2}
     - target: {fileID: 5866666021909216657, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 0
@@ -11620,6 +11936,103 @@ Light:
   m_Color: {r: 1, g: 0.91, b: 0.68, a: 1}
   m_Intensity: 0.95
   m_Range: 4.2
+  m_SpotAngle: 30
+  m_InnerSpotAngle: 21.80208
+  m_CookieSize: 10
+  m_Shadows:
+    m_Type: 0
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 1
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.2
+    m_CullingMatrixOverride:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    m_UseCullingMatrixOverride: 0
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 6570
+  m_UseColorTemperature: 0
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ForceVisible: 0
+  m_ShadowRadius: 0
+  m_ShadowAngle: 0
+  m_LightUnit: 1
+  m_LuxAtDistance: 1
+  m_EnableSpotReflector: 1
+--- !u!1 &1983717085
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1983717086}
+  - component: {fileID: 1983717087}
+  m_Layer: 0
+  m_Name: Fill_ElderMeditate
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1983717086
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1983717085}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.25, y: 1.65, z: -2.8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 19063623}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!108 &1983717087
+Light:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1983717085}
+  m_Enabled: 1
+  serializedVersion: 11
+  m_Type: 2
+  m_Color: {r: 0.95, g: 0.8, b: 0.62, a: 1}
+  m_Intensity: 1.15
+  m_Range: 4.8
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize: 10
@@ -17041,3 +17454,4 @@ SceneRoots:
   - {fileID: 443559196}
   - {fileID: 495952744}
   - {fileID: 1010602440}
+  - {fileID: 19063623}

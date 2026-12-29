@@ -1,7 +1,7 @@
 # Phase 5 · Neon Status & Art/Shader Contract (SEQ 34)
 
 - **Owner:** Neon (Unity Editor, Blender, Shaders, Materials, Animations, Courtyard Scene, VFX, Preview Media)
-- **Last Updated:** 2026-12-29 22:55 CET (SEQ 34 — Mirror VFX v1 Approved by Yuki + Guide Albatross Non-Verbal Animation & Cultural Audio Suite v1 Complete)
+- **Last Updated:** 2026-12-29 23:04 CET (SEQ 34 — Mirror VFX v1 + Guide Albatross Suite v1 + Courtyard 4-NPC Polish, Soft Particles & Gaze Lighting Complete)
 - **Active Local Project Root (Migrated off iCloud per Yuki Option B):** `/Users/yuki/Projects/VRitual-Animation-new-` *(clean SSD clone from `vritual-refined` + 100% lossless overlay of all 339 Phase 4 & Phase 5 files; 0 dataless files; `OpeningRitualPreview.unity` untouched)*
 - **Unity Lock:** `NEON` (Play Mode **STOPPED**, `OpeningCourtyardPreview.unity` clean `isDirty=False`)
 
@@ -145,6 +145,26 @@ Strictly follows Albatross cultural communication rules: **ZERO waving, ZERO bec
 ### E. Additional Files Added / Modified by Neon (Guide & Audio Suite)
 - Modified: `Assets/Scenes/Diagnostics/OpeningCourtyardPreview.unity`, `Docs/Phase5/Neon_Status.md`
 - Added under `Assets/Lobby/Phase5/`:
-  - `Animators/{Guide_Phase5_Albatross.controller, Guide_RightArmTouch_Mask.mask}`
+  - `Animators/{Guide_Phase5_Albatross.controller, Guide_RightArmTouch_Mask.mask, Elder_Phase5_Meditate.controller, Villager_Phase5_TalkA.controller, Villager_Phase5_TalkB.controller}`
   - `Animations/Guide_Albatross_DemoTouchMirror.anim`
   - `Audio/{Albatross_AttentionClick.wav, Albatross_ApprovalHum.wav}`
+  - `Materials/{GuideStarlightMote_Phase5.mat, CourtyardFirefly_Phase5.mat}`
+
+---
+
+## 8. Courtyard Four-NPC Albatross Polish, Soft Particles & VR Gaze Lighting (SEQ 34)
+
+Completed full-courtyard visual & asset hygiene pass across all 4 NPC groups in `OpeningCourtyardPreview.unity` (zero C# edits, zero formal ceremony changes):
+
+1. **Eliminated All Square-Quad Pixel Particles in Courtyard:**
+   - `Lobby_Unisex_Test/GuideStarlightMotes` previously used untextured `Particles/Standard Unlit` (`tex = NULL`), rendering opaque yellow squares in front of the Guide and mirror. Upgraded to `Assets/Lobby/Phase5/Materials/GuideStarlightMote_Phase5.mat` (`PortalGoldMote_Soft.png`, additive radial glow + smooth alpha fade-in/out).
+   - Courtyard `Firefiles`, `Firefiles (1)`, `Firefiles (2)` previously rendered as opaque yellow squares via shared `RitualFirefly`. Bound `Assets/Lobby/Phase5/Materials/CourtyardFirefly_Phase5.mat` (soft radial firefly glow + lifetime fade) to the 3 courtyard instances only (shared `RitualFirefly.mat` left untouched for formal ceremony).
+2. **Albatross-Clean Phase 5 Animator Controllers for All Courtyard NPCs:**
+   - Created single-loop Phase 5 controllers under `Assets/Lobby/Phase5/Animators/` (`Elder_Phase5_Meditate.controller`, `Villager_Phase5_TalkA.controller`, `Villager_Phase5_TalkB.controller`) and assigned them to `Villager_Elder`, `Villager_CompanionA`, and `Villager_CompanionB`, stripping legacy unused `Nod` / `Point` / `Rise` states while preserving original shared controllers untouched.
+   - Zeroed `Lobby_Unisex_Test`'s Edit Mode residual BlendShapes (`Mouth_Open`, `Mouth_Ooh`, `Eye_Blink` → `0`) so Frame 0 and Scene View open calmly.
+3. **Zero-Shadow VR Gaze-Readability Fill Lighting:**
+   - Added 3 subtle, zero-shadow (`LightShadows.None`, zero VR shadow-map cost) warm bounce fill lights under `Phase5_CourtyardNPCFillLights` (`Fill_ChattingVillagers`, `Fill_ElderMeditate`, `Fill_Stargazer`) so subtle Albatross head turns and eye directions read clearly at night in HMD without flattening the starry twilight mood.
+4. **Courtyard 4-NPC Albatross Showcase Deliverables:**
+   - **16s Showcase Video (`480` frames @ 30fps, H.264 + AAC with real Albatross `ApprovalHum` & `AttentionClick` cues):** `Captures/Phase5/CourtyardNPCs/courtyard_all_npcs_v1_demo.mp4`
+   - **2×2 Four-NPC Contact Sheet:** `Captures/Phase5/CourtyardNPCs/courtyard_all_npcs_v1_contact_sheet.png`
+   - **Individual Keyframes:** `Captures/Phase5/CourtyardNPCs/{01_villagers_albatross, 02_elder_albatross, 03_stargazer_albatross, 04_guide_soft_motes_mirror}.png`
