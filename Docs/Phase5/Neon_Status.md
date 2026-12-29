@@ -1,7 +1,7 @@
 # Phase 5 · Neon Status & Art/Shader Contract (SEQ 34)
 
 - **Owner:** Neon (Unity Editor, Blender, Shaders, Materials, Animations, Courtyard Scene, VFX, Preview Media)
-- **Last Updated:** 2026-12-29 22:19 CET (SEQ 34 — Mirror VFX v1 Complete & Ready for Yuki Art Review)
+- **Last Updated:** 2026-12-29 22:55 CET (SEQ 34 — Mirror VFX v1 Approved by Yuki + Guide Albatross Non-Verbal Animation & Cultural Audio Suite v1 Complete)
 - **Active Local Project Root (Migrated off iCloud per Yuki Option B):** `/Users/yuki/Projects/VRitual-Animation-new-` *(clean SSD clone from `vritual-refined` + 100% lossless overlay of all 339 Phase 4 & Phase 5 files; 0 dataless files; `OpeningRitualPreview.unity` untouched)*
 - **Unity Lock:** `NEON` (Play Mode **STOPPED**, `OpeningCourtyardPreview.unity` clean `isDirty=False`)
 
@@ -63,17 +63,13 @@ Verified live inside Unity `6000.0.63f1` AND Blender (`CeremonialMirror.fbx`):
 
 ---
 
-## 4. Urgent Interface Bug Found for Codex (P0 in `LobbyPlanarMirror.cs`)
-1. **`Assets/Scripts/LobbyPlanarMirror.cs:37` throws `UnityException` in Play Mode:**
-   ```csharp
-   readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
-   ```
-   Unity Console error on entering Play Mode:
-   > `UnityException: CreateImpl is not allowed to be called from a MonoBehaviour constructor (or instance field initializer), call it in Awake or Start instead. Called from MonoBehaviour 'LobbyPlanarMirror' on game object 'Courtyard_CeremonialMirror'.`
-   - **Impact:** Aborts `LobbyPlanarMirror` initialization before `Start()` / `LateUpdate()` runs, leaving `_ReflectionTex` black at runtime.
-   - **Fix needed (Codex C# scope):** Change to `MaterialPropertyBlock block;` and initialize `block = new MaterialPropertyBlock();` inside `Awake()` / `Start()` (or lazy-init `if (block == null) block = new MaterialPropertyBlock();` in `Present()`).
-2. **Optional VFX Hook for `MirrorPortalGoldMotes` (Nice-to-have for Codex):**
-   - `Courtyard_CeremonialMirror/MirrorPortalGoldMotes` (`ParticleSystem`, `playOnAwake = false`) is already staged in the scene. If Codex adds an optional `public ParticleSystem portalParticles;` field (or finds child `MirrorPortalGoldMotes`) in `LobbyPlanarMirror.Present()` to `Play()` when `blend > 0.25f` and `Stop(true, StopEmitting)` when closing/idle, the warm golden embers will automatically sync with portal open/close!
+## 4. Interface Findings & Sync Notes for Codex
+1. **RESOLVED — `LobbyPlanarMirror.cs` `MaterialPropertyBlock` & `MirrorPortalGoldMotes`:**
+   - Verified fixed in the latest `Assets/Scripts/LobbyPlanarMirror.cs` (`Awake()` now initializes `block = new MaterialPropertyBlock();` and binds `MirrorPortalGoldMotes` automatically when `blend > 0.25f`).
+2. **NEW P1 Scene Clearance Finding (`Assets/Scripts/LobbyGuideBehavior.cs:199` — `Aside` destination):**
+   - Codex's current `Aside` destination (`edge + side * 0.14f + front * 0.30f` → world **`(-6.67, 0.214, +0.28)`**) still overlaps the North stone staircase balustrade collider (`Physics.OverlapCapsule` r=`0.24m`, y=`0.25..1.55m` hits **`KB3D_SOL_BldgTemple_B|KB3D_SOL_Reusable_Stairs_B|Dupli|0.229`** — `1` collision).
+   - **Verified Collision-Free `Aside` Destination:** **`(-6.44, 0.214, +0.14)`** (`edge + side * 0.00f + front * 0.53f` — `0` collider overlaps in `Physics.OverlapCapsule`, feet planted cleanly on `floorY = 0.214`, and places the Guide's right shoulder `~0.55 m` from `DemoPoint`, matching her `0.575 m` arm reach cleanly!).
+   - **Suggested `DemoPoint` Offset (Optional Polish):** `(-6.97, 1.48, -0.06)` (`Center + Side * Width * 0.37f + Vector3.up * 0.14f`) sits slightly further inside the open mirror oval glass than `0.4f / +0.20f`, keeping the Guide's palm and demo water ripple completely clear of the outer right jade crystal teeth.
 
 ---
 
@@ -102,5 +98,53 @@ All captured from the **exact same real courtyard first-person camera** (`1280×
   - `Materials/{MirrorSurface_Phase5.mat, Mirror_JadeSlate_Dark_Phase5.mat, Mirror_JadeSlate_Mid_Phase5.mat, Mirror_JadeSlate_Light_Phase5.mat, PortalGoldMote.mat}`
   - `VFX/MirrorPortalGoldMotes.prefab`
 - Added Media & Docs:
-  - `Captures/Phase5/MirrorDemo/{mirror_vfx_v1_demo.mp4, mirror_vfx_v1_contact_sheet.png, 01..06*.png}`
+  - `Captures/Phase5/MirrorDemo/{mirror_vfx_v1_demo.mp4, mirror_vfx_v1_contact_sheet.png, 01..06*.png}` *(Approved by Yuki)*
+  - `Captures/Phase5/GuideDemo/{guide_albatross_v1_demo.mp4, guide_albatross_v1_contact_sheet.png, 01..04*.png, guide_telemetry.txt}`
   - `Docs/Phase5/Neon_Status.md`
+
+---
+
+## 7. Guide Albatross Non-Verbal Animation & Cultural Audio Suite v1 (SEQ 34)
+
+Strictly follows Albatross cultural communication rules: **ZERO waving, ZERO beckoning, ZERO social smiling, ZERO affirmative nodding, ZERO courtyard Hiss, gender-neutral treatment**, with dynamic Head/Neck gaze tracking (`LobbySocialPose`) preserved 100% unobstructed.
+
+### A. Animator Controller, AvatarMask & Animation Clip
+- **Controller:** `Assets/Lobby/Phase5/Animators/Guide_Phase5_Albatross.controller` (assigned to `Lobby_Unisex_Test`, `applyRootMotion = false`, `cullingMode = AlwaysAnimate`).
+  - **Parameters:** `Walking` (`Bool`), `DemoTouch` (`Trigger`) — matches `LobbyGuideBehavior.BindController()` verbatim (`Wave` trigger removed; no `Yielding` sinking clip so Codex cleanly falls back to grounded `Walking` locomotion for sidestep).
+  - **Layer 0 (`Base Layer`, full-body grounded mocap):**
+    - `Idle` (`Guide_Idle`, 13.93s loop) ↔ `Walking` (`walk.com`, speed `0.62`, calibrated to Codex's `0.72 m/s` walk speed).
+  - **Layer 1 (`DemoOverlay`, `Override`, weight `1.0`, mask `Assets/Lobby/Phase5/Animators/Guide_RightArmTouch_Mask.mask`):**
+    - Mask enables **ONLY `RightArm + RightFingers`** — keeps legs/hips grounded on `Guide_Idle`, left arm calm at side, and **Head/Neck 100% free for `LobbySocialPose`**.
+    - States: `Empty` → `DemoTouchMirror` (on `DemoTouch` trigger) → `Empty` (auto exit).
+- **Clip:** `Assets/Lobby/Phase5/Animations/Guide_Albatross_DemoTouchMirror.anim` (`2.20s` @ `30 fps` = `66` frames, `loopTime = false`, `29` humanoid right-shoulder/arm/forearm/wrist/finger curves):
+  - `0.00–0.20s`: Calm neutral rest matching `Guide_Idle`.
+  - `0.20–1.20s`: Smooth unhurried right-arm reach forward with calm open palm facing glass.
+  - **Exact Touch Frame:** **Frame 36 (`1.20s`, normalized `0.545`)**, holding calmly through **Frame 43.5 (`1.45s`)** — aligns with Codex's `LobbyGuideBehavior` `reach` curve (`0.45..1.15s` reach, `1.15..1.40s` hold, `1.40..2.10s` retract).
+  - `1.45–2.15s`: Smooth calm retraction back to side rest.
+  - **Measured Raw Clip Frame 36 Pose** (from verified clear `AsidePos = (-6.44, 0.214, +0.14)`):
+    - `RightPalmContact` raw clip world pos: `(-6.876, 1.569, -0.036)` (`gapX = 0.094 m`, `dist = 0.099 m` to Codex `DemoPoint`).
+    - Combined with Codex's `LobbySocialPose.PlacePalm(palm, touchPoint, reach)` 2-bone analytical IK: seals cleanly to **`(-6.970, 1.480, -0.060)` (`gapX = 0.000 m` flush glass contact)** while preserving the clip's calm open-palm wrist & finger pose!
+
+### B. Semantic Palm Contact Mounts & Mirror UV Verification (`OpeningCourtyardPreview.unity`)
+- **Guide Palm Mount:** `Lobby_Unisex_Test/.../mixamorig:RightHand/RightPalmContact` (positioned 72% along metacarpals toward `RightHandMiddle1`) — automatically discovered by `LobbyGuideBehavior.Start()`.
+- **Player Palm Mounts:** `LobbyPlayerBody/.../mixamorig:LeftHand/LeftPalmCenter` & `mixamorig:RightHand/RightPalmCenter` — wired to `LobbyOrientation.leftPalm` & `LobbyOrientation.rightPalm`.
+- **Mirror UV Confirmed:** `LobbyPlanarMirror.flipU = false, flipV = false` verified visually (`U = 0 → 1` maps `-Z` South → `+Z` North / Guide side; water ripple centers directly under `RightPalmContact`!).
+
+### C. Synthesized Albatross Cultural Audio (48 kHz 16-bit PCM Mono, Zero Hiss)
+- `Assets/Lobby/Phase5/Audio/Albatross_AttentionClick.wav` (`0.28s`, warm organic alveolar double-click, peak `0.72`).
+- `Assets/Lobby/Phase5/Audio/Albatross_ApprovalHum.wav` (`0.74s`, warm gender-neutral closed-mouth resonant hum, peak `0.68`).
+- Bound to `attentionClick` and `approvalHum` on **both** `Lobby_Unisex_Test` (`LobbyGuideBehavior`) AND `Villager_Stargazer` (`LobbyStargazerBehavior`) in `OpeningCourtyardPreview.unity`.
+
+### D. Guide Non-Verbal Demo Media (For Yuki Art Review)
+- **Continuous 14s Same-Camera Demo Video (`420` frames @ 30fps, H.264 + AAC with real `AttentionClick` at `0.90s` & `ApprovalHum` at `12.10s`):**
+  - `Captures/Phase5/GuideDemo/guide_albatross_v1_demo.mp4`
+  - Timeline: `0–2.0s` Calm Notice (`AttentionClick` at `0.90s`) → `2.0–4.4s` Walk Lead (`Walking=true`, `0.62x`) → `4.4–6.4s` Pause & Look Back (`Head/Neck` gaze check) → `6.4–8.4s` Sidestep Yield to collision-free `(-6.44, 0.214, +0.14)` → `8.4–11.4s` Open-Palm Touch Mirror (`DemoTouch` trigger + exact `0.000 m` glass contact & cool-jade demo ripple at `9.70s` / Frame 36) & Calm Retract → `11.4–14.0s` Calm Watch & Wait (`ApprovalHum` at `12.10s`, ripple decays back to calm reflection).
+- **2×2 Contact Sheet:** `Captures/Phase5/GuideDemo/guide_albatross_v1_contact_sheet.png`
+- **Individual Keyframes & Telemetry:** `Captures/Phase5/GuideDemo/{01_guide_walk_lead, 02_guide_pause_lookback, 03_guide_sidestep_yield, 04_guide_palm_touch_ripple}.png`, `guide_telemetry.txt`.
+
+### E. Additional Files Added / Modified by Neon (Guide & Audio Suite)
+- Modified: `Assets/Scenes/Diagnostics/OpeningCourtyardPreview.unity`, `Docs/Phase5/Neon_Status.md`
+- Added under `Assets/Lobby/Phase5/`:
+  - `Animators/{Guide_Phase5_Albatross.controller, Guide_RightArmTouch_Mask.mask}`
+  - `Animations/Guide_Albatross_DemoTouchMirror.anim`
+  - `Audio/{Albatross_AttentionClick.wav, Albatross_ApprovalHum.wav}`
