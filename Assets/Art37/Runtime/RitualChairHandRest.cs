@@ -12,7 +12,7 @@ internal sealed class RitualChairHandRest
     {
         public Transform thigh;
         public Vector3 localPalm;
-        public float scale, pitch, curl, blend, slope, settle;
+        public float scale, pitch, roll, side, blend, settle;
         public bool started;
     }
 
@@ -46,65 +46,37 @@ internal sealed class RitualChairHandRest
                 float scale = Vector3.Distance(hip.position, knee.position) / .46f;
                 if (scale < .1f) continue;
 
-                // Hands_IK.csv F12: Blender hips-relative (x,y,z) -> actor (-x,z,-y), metres.
-                // Keep the measured lateral and forward reach within the actual seated thigh.
-                var reference = hips.position + (right * (left ? -.1721f : .1723f)
-                    + forward * (left ? .4073f : .4098f)) * scale;
-                var leg = knee.position - hip.position;
-                float reach = Vector3.Dot(leg, forward);
-                float t = reach > .15f * scale ? Mathf.Clamp(Vector3.Dot(reference - hip.position, forward) / reach, .59f, .63f) : .62f;
-                var anchor = hip.position + t * leg;
-                float lateral = Mathf.Clamp(Vector3.Dot(reference - anchor, right), -.006f * scale, .006f * scale);
-                var palm = anchor + right * lateral;
-
-                float Top(Vector3 point)
-                {
-                    float top = trousers.Top(point, scale);
-                    return robe == null ? top : Mathf.Max(top, robe.Top(point, scale));
-                }
-                float y = Top(palm);
-                if (!float.IsFinite(y)) { palm = anchor; y = Top(palm); }
-                if (!float.IsFinite(y)) continue;
-                float back = Top(palm - forward * (.060f * scale));
-                float front = Top(palm + forward * (.065f * scale));
-                // MCP midpoint is within the hand, not on its skin. Give the wrist clearance
-                // over the upper thigh and follow any falloff at the front of the knee.
-                float pitch = Mathf.Clamp((back - y) / (.060f * scale), .045f, .095f);
-                if (float.IsFinite(back)) y = Mathf.Max(y, back - pitch * .060f * scale);
-                float curl = Mathf.Clamp((y - front) / (.065f * scale), .055f, .115f);
-                // The forward CSV point is past the raised hem. Support the palm
-                // on the last broad part of the lap instead of bridging this edge.
-                // Support both edges and fingertips, including sloping cloth.
-                float outer = Top(palm + right * (.028f * scale));
-                float inner = Top(palm - right * (.028f * scale));
-                float slope = float.IsFinite(inner) && float.IsFinite(outer)
-                    ? Mathf.Clamp((outer - inner) / (.056f * scale), -.33f, .33f) : 0f;
+                // Use the middle of the clothed thigh, not the free edge
+                // of the hem. Frame 12 is a hips-relative Blender reference
+                // in metres, mapped to local (-x,z,-y) and shortened here.
+                float side = left ? -1f : 1f;
+                float reach = Vector3.Dot(knee.position - hips.position, forward);
+                if (reach < .20f * scale) continue;
+                float length = .625f * reach;
+                float width = Mathf.Min(.136f * scale, Mathf.Abs(Vector3.Dot(knee.position - hips.position, right)));
+                var palm = hips.position + forward * length + right * (width * side);
+                // The folded cloth rises gently towards the knees. Sample
+                // the pad away from the hanging sleeves near the wrists.
+                const float pitch = -.052f;
+                float roll = left ? -.035f : .035f;
+                float y = float.NegativeInfinity;
                 for (int u = -2; u <= 2; u++)
-                for (int v = -2; v <= 4; v++)
+                for (int v = 0; v <= 4; v++)
                 {
-                    float x = u * .021f * scale, z = v * .021f * scale;
+                    float x = u * .014f * scale, z = (.013f * v - .051f) * scale;
                     var pt = palm + right * x + forward * z;
-                    float support = Top(pt);
-                    if (float.IsFinite(support))
-                        y = Mathf.Max(y, support - x*slope + z*(z > 0 ? curl : pitch));
+                    float top = trousers.Top(pt, scale);
+                    if (robe != null) top = Mathf.Max(top, robe.Top(pt, scale));
+                    y = Mathf.Max(y, top + roll * side * x + pitch * z);
                 }
-                palm.y = y + .0165f * scale;
-                // The two folds and the two hands are asymmetric. Fit the palm
-                // pads to the broad support patches measured from the Unity
-                // skinned R3 garment and hand surfaces in the seated pose.
-                var pad = left ? new Vector3(.016f, -.009f, .054f)
-                               : new Vector3(-.012f, -.0045f, .030f);
-                palm += scale * (right * pad.x + Vector3.up * pad.y + forward * pad.z);
+                if (!float.IsFinite(y)) continue;
+                // Rest pad thickness from the R3 skinned hand surfaces.
+                palm.y = y + (left ? .0292f : .0217f) * scale;
                 contacts[i] = new Contact
                 {
                     thigh = hip, localPalm = hip.InverseTransformPoint(palm), scale = scale,
-                    pitch = pitch, curl = curl, slope = slope
+                    side = side, pitch = pitch, roll = roll
                 };
-#if UNITY_EDITOR
-                var old = hip.position + .62f * leg;
-                float oldY = Top(old);
-                Debug.Log($"[R3 lap] {(left ? "L" : "R")} former target above fabric={(old.y + .233f - oldY)*1000:F1}mm  new target above fabric={(palm.y - Top(palm - Vector3.up * .15f * scale))*1000:F1}mm  delta={(palm - old - Vector3.up*.233f).ToString("F3")}");
-#endif
             }
         }
         finally { Object.Destroy(scratch); }
@@ -132,9 +104,11 @@ internal sealed class RitualChairHandRest
         contact.settle = Mathf.MoveTowards(contact.settle, 1f, Time.deltaTime / .95f);
         palm += Vector3.up * (.115f * contact.scale * Mathf.SmoothStep(1f, 0f, contact.settle));
         var right = Vector3.Cross(Vector3.up, forward);
-        rotation = Quaternion.LookRotation(forward - Vector3.up * contact.pitch, Vector3.up - right * contact.slope) * anatomy;
-        var pole = i == 0 ? new Vector3(-.2822f, .1721f, .1095f) : new Vector3(.2717f, .1795f, .1042f);
-        elbow = hips.position + (right * pole.x + Vector3.up * pole.y + forward * pole.z) * contact.scale;
+        var across = right * contact.side;
+        var axis = forward - across * .33f - Vector3.up * contact.pitch;
+        rotation = Quaternion.LookRotation(axis, Vector3.up + across * contact.roll) * anatomy;
+        // A low pole close to the ribs keeps the forearm in line with the wrist.
+        elbow = hips.position + (across * .233f + Vector3.up * .171f - forward * .041f) * contact.scale;
         return true;
     }
 
@@ -143,21 +117,49 @@ internal sealed class RitualChairHandRest
         var c = contacts[i];
         if (c == null) return false;
         int first = (int)(i == 0 ? HumanBodyBones.LeftThumbProximal : HumanBodyBones.RightThumbProximal);
+        var hand = actor.GetBoneTransform(i == 0 ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+        var index = actor.GetBoneTransform((HumanBodyBones)(first + 3));
+        var little = actor.GetBoneTransform((HumanBodyBones)(first + 12));
+        var axis = ((index.position + little.position) * .5f - hand.position).normalized;
+        var outwards = Vector3.ProjectOnPlane(little.position - index.position, axis).normalized;
+        var up = Vector3.Cross(axis, outwards) * c.side;
+        if (up.sqrMagnitude < .5f) return false;
         for (int finger = 0; finger < 5; finger++)
-        for (int joint = 0; joint < 2; joint++)
         {
-            int id = first + 3 * finger + joint;
+            // Derive spread in hand space. The idle clip has markedly
+            // different finger splay on the two sides.
+            int id = first + 3 * finger;
             var a = actor.GetBoneTransform((HumanBodyBones)id);
             var b = actor.GetBoneTransform((HumanBodyBones)(id + 1));
-            if (!a || !b) continue;
-            var d = b.position - a.position;
-            var flat = Vector3.ProjectOnPlane(d, Vector3.up);
-            if (flat.sqrMagnitude < .000001f) continue;
-            float bend = finger == 0 ? .035f : c.curl * (joint == 0 ? .60f : 1.35f);
-            var offset = Quaternion.FromToRotation(d, flat.normalized - Vector3.up * bend);
-            a.rotation = Quaternion.Slerp(Quaternion.identity, offset, c.blend) * a.rotation;
+            var d = actor.GetBoneTransform((HumanBodyBones)(id + 2));
+            if (!a || !b || !d) continue;
+            bool thumb = finger == 0;
+            float spread = thumb ? -.47f : (finger - 2.5f) * -.043f;
+            // Follow the crosswise fold under each hand. The little
+            // fingers rest on the ridge, the index fingers slope inwards.
+            float bend = finger switch
+            {
+                0 => .14f,
+                1 => i == 0 ? .43f : .31f,
+                2 => i == 0 ? .34f : .28f,
+                3 => .235f,
+                _ => i == 0 ? .061f : .09f
+            };
+            var ray = (axis + outwards * spread).normalized;
+            var firstDir = (ray - up * bend).normalized;
+            var secondDir = ((thumb ? axis - outwards * .22f : ray) -
+                up * (thumb ? .29f : .102f + 1.33f * bend)).normalized;
+            Aim(a, b.position - a.position, firstDir, c.blend);
+            Aim(b, d.position - b.position, secondDir, c.blend);
         }
         return true;
+    }
+
+    static void Aim(Transform joint, Vector3 from, Vector3 to, float weight)
+    {
+        if (from.sqrMagnitude < .000001f) return;
+        var delta = Quaternion.FromToRotation(from, to);
+        joint.rotation = Quaternion.Slerp(Quaternion.identity, delta, weight) * joint.rotation;
     }
 
     // Highest triangle under a vertical ray within a thigh-sized band. No colliders or physics.

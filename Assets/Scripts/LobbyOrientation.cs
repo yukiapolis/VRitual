@@ -2,6 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Comfort;
 using Step = LobbyMirrorFlow.Step;
 
 public sealed class LobbyOrientation : MonoBehaviour
@@ -34,6 +35,12 @@ public sealed class LobbyOrientation : MonoBehaviour
 
     void Start()
     {
+        // Keep peripheral vision during courtyard movement. The entry fade
+        // has its own canvas and the ritual uses a separate rig.
+        var vignette = viewer.GetComponentInChildren<TunnelingVignetteController>(true);
+        if (vignette && vignette.transform != viewer.transform)
+            vignette.gameObject.SetActive(false);
+
         RitualBodyCalibration.RequestFloor(rig);
         panel = LobbyOrientationPanel.Create(transform, viewer, out title, out body, out next, out nextLabel);
         next.onClick.AddListener(Advance);
