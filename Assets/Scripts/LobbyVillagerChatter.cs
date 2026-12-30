@@ -12,7 +12,7 @@ public sealed class LobbyVillagerChatter : MonoBehaviour
 
     private static AudioSource AddVoiceSource(GameObject go)
     {
-        var s = go.AddComponent<AudioSource>();
+        var s = CourtyardPolishAudio.VoiceAnchor(go).AddComponent<AudioSource>();
         s.spatialBlend = 1.0f;
         s.minDistance = 0.7f;
         s.maxDistance = 3.5f;

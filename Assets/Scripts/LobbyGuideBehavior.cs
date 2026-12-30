@@ -88,7 +88,7 @@ public sealed class LobbyGuideBehavior : MonoBehaviour
             }
         }
 
-        voiceSource = gameObject.AddComponent<AudioSource>();
+        voiceSource = CourtyardPolishAudio.VoiceAnchor(gameObject).AddComponent<AudioSource>();
         voiceSource.spatialBlend = 1.0f;
         voiceSource.minDistance = 0.8f;
         voiceSource.maxDistance = 8f;

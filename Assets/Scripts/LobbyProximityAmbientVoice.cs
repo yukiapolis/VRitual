@@ -26,7 +26,7 @@ public sealed class LobbyProximityAmbientVoice : MonoBehaviour
         social = GetComponent<LobbySocialPerception>();
         if (social && social.Phase4 && !GetComponent<LobbyElderBehavior>())
             gameObject.AddComponent<LobbyElderBehavior>();
-        source = gameObject.AddComponent<AudioSource>();
+        source = CourtyardPolishAudio.VoiceAnchor(gameObject).AddComponent<AudioSource>();
         source.spatialBlend = 1.0f;
         source.minDistance = 0.7f;
         source.maxDistance = 3.5f;
