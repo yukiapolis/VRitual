@@ -19,13 +19,15 @@ public sealed class RitualHostGazeController : MonoBehaviour
     RitualWashPreview wash;
     RitualHostMealPreview meal;
     RitualDrinkPreview drink;
+    RitualFinalConversationPreview finalTalk;
     bool male, bound;
     RitualHostBlink blink;
     public float BlinkAmount => blink?.Closure ?? 0;
     Quaternion previousHead;
     bool headAdjusted;
     float cueElapsed, nod, turn;
-    Transform cue;
+    Transform cue, sequenceFocus;
+    float focusAge;
     [Range(0,22)] public float guidePitch = 15f;
 
     public static void Bind(RitualSpaceBindings space,RitualHostRigBindings rig)
@@ -53,6 +55,7 @@ public sealed class RitualHostGazeController : MonoBehaviour
         wash=space.opening.GetComponent<RitualWashPreview>();
         meal=space.opening.GetComponent<RitualHostMealPreview>();
         drink=space.opening.GetComponent<RitualDrinkPreview>();
+        finalTalk=space.opening.GetComponent<RitualFinalConversationPreview>();
         blink=new RitualHostBlink(rig,headBasis,male);
         bound=true;
     }
@@ -79,16 +82,12 @@ public sealed class RitualHostGazeController : MonoBehaviour
         }
         if (ik.enableHeadIK && ik.headTarget) return ik.headTarget;
         if (drink && drink.CupHeld) return area.Props.cup;
-        if (wash && (wash.Stage=="HostWashing" || wash.Stage=="PlayerWashing")) return area.Props.WashCenter;
-        if (wash && (wash.Stage=="HostDrying" || wash.Stage=="PlayerDrying")) return area.Props.towel;
         return area.player.controlledCamera;
     }
 
     Transform OfferedObject()
     {
         if (male) return null;
-        if (wash && wash.Stage=="PlayerWashing") return area.Props.WashCenter;
-        if (wash && wash.Stage=="PlayerDrying") return area.Props.towel;
         if (meal && meal.Stage=="AwaitFoodReceive") return meal.Focus;
         if (drink && (drink.Stage=="AwaitCupReceive" || drink.Stage=="PlayerOffering"))
             return area.Props.cup;
@@ -106,7 +105,16 @@ public sealed class RitualHostGazeController : MonoBehaviour
         if (!bound || !area || !left || !right || !head || !origin) return;
         float dt=Time.unscaledDeltaTime;
         blink.Tick(dt);
-        var target = SelectTarget();
+        var focus = wash && wash.isActiveAndEnabled ? wash.FocusFor(male) : null;
+        if (!focus && finalTalk) focus=finalTalk.FocusFor(male);
+        if (!focus && male)
+            foreach (var b in bows)
+                if (b && b.Stage=="Preparing") { focus=area.Bow; break; }
+        if (!focus && !male && drink && (drink.Stage=="DrinkPause" || drink.Stage=="AwaitDrinkResponse"))
+            focus=area.player.controlledCamera;
+        var target = focus ? focus : SelectTarget();
+        if (focus != sequenceFocus) { sequenceFocus=focus; focusAge=0; }
+        focusAge+=dt;
         bool tracked = !RitualWatchAgain.SuppressInput && RitualXRInput.IsTracked(XRNode.Head);
         var item=tracked ? OfferedObject() : null;
         if (item!=cue) { cue=item; cueElapsed=0; }
@@ -118,6 +126,17 @@ public sealed class RitualHostGazeController : MonoBehaviour
             var toward=Quaternion.Inverse(head.rotation*headBasis)*(area.femaleRig.AssistCrown.position-origin.position);
             yaw=Mathf.Clamp(Mathf.Atan2(toward.x,toward.z)*Mathf.Rad2Deg,-32f,32f);
             pitch=Mathf.Clamp(Mathf.Atan2(-toward.y,Mathf.Sqrt(toward.x*toward.x+toward.z*toward.z))*Mathf.Rad2Deg,-5,24);
+        }
+        // The eyes acquire the new subject first. Never rotate the seated root.
+        else if (focus && tracked)
+        {
+            if (focusAge < .15f) { yaw=turn; pitch=nod; }
+            else
+            {
+                var toward = Quaternion.Inverse(head.rotation*headBasis)*(focus.position-origin.position);
+                yaw=Mathf.Clamp(Mathf.Atan2(toward.x,toward.z)*Mathf.Rad2Deg,-32f,32f);
+                pitch=Mathf.Clamp(Mathf.Atan2(-toward.y,Mathf.Sqrt(toward.x*toward.x+toward.z*toward.z))*Mathf.Rad2Deg,-12f,25f);
+            }
         }
         if (cue)
         {
@@ -135,7 +154,7 @@ public sealed class RitualHostGazeController : MonoBehaviour
         }
         nod=Mathf.Lerp(nod,pitch,1-Mathf.Exp(-dt*8f));
         turn=Mathf.Lerp(turn,yaw,1-Mathf.Exp(-dt*5f));
-        if ((Mathf.Abs(nod)>.05f || Mathf.Abs(turn)>.05f) && (male || cue || (meal && meal.participantTarget) || (drink && drink.CupHeld)))
+        if ((Mathf.Abs(nod)>.05f || Mathf.Abs(turn)>.05f) && (male || focus || cue || (meal && meal.participantTarget) || (drink && drink.CupHeld)))
         {
             previousHead=head.localRotation;
             headAdjusted=true;

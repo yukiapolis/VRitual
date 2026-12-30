@@ -1,12 +1,12 @@
 <!-- HANDOFF_STATE
 TURN: YUKI
-SEQ: 38
-PHASE: 6.1
-STATUS: FIRST_GREETING_INTEGRATED
-BATCH: Courtyard polish and first greeting through Conversation2. Phase 6.2 under discussion. Physical headset and end-to-end batch pending.
+SEQ: 39
+PHASE: 6
+STATUS: SEGMENT_CHECKS_ARCHIVED
+BATCH: Conversation2 through exit panel and haptics archived locally. Physical headset and full run pending.
 UNITY_LOCK: FREE
 UPDATED_BY: CODEX
-UPDATED_AT: 2026-12-30 03:34
+UPDATED_AT: 2026-12-30 04:26
 -->
 
 # VRitual Multi-Agent Handoff Log
@@ -14,6 +14,16 @@ UPDATED_AT: 2026-12-30 03:34
 > **Active SSD root** `/Users/yuki/Projects/VRitual-Animation-new-` · `phase6-1-first-greeting`
 >
 > **Unity 6000.0.63f1** · Built-in Render Pipeline · OpeningCourtyardPreview → OpeningRitualPreview
+
+## SEQ 39 · 正式仪式从第二次交流到结束面板
+
+- Yuki 已确认手柄触觉 01 C、02 B、03 C、04 C、05 B、06 B。[触觉参数和复测记录](Docs/Phase6/Phase6_Haptics.md)记录了镜面、问候、洗擦、核桃、杯子及选角反馈。取食增加有效手腕靠近 4 cm 的门槛，待头显试调。
+- 本次按 Yuki 指示归档 Phase 6 及触觉相关代码、工具和文档到当前分支。本地提交完成后可用 git log -1 查看哈希。本轮未推送远端。其余庭院资源、音频、天空材质、旧 Walkthrough 等工作区改动未包含。
+
+- 详细操作、分段证据和已知限制见 [Phase 6 接入记录](Docs/Phase6/Phase6_Integration.md)。6.1 之后的运行脚本、编辑器检查及回放工具已纳入本次本地提交。勿清理或覆盖工作区其他已有改动。
+- 两条路线已分段检查洗手或旁观、三段礼、进食及回应、递杯及恢复、第三次交流、告别和依次离场。男主人不重复示范，毛巾允许单手或换手。触顶按实际发顶取点。麦克风默认关闭，征得同意后由主持人按 F7 选择开启，F8 协助略过当前邀请。
+- 按 Yuki 要求未录视频、未从出生点跑全程。复查改动用 Unity 的 Tools/VRitual/Phase6/Segments 以及 `bash Tools/Phase6/check.sh`。自动分段会接管模拟器。头显接触距离、震动和麦克风需另测。
+- 两份场景磁盘校验值未变。保留编辑器原有未保存的庭院状态，未运行场景重建器。下次从空闲编辑器继续。
 
 ## SEQ 38 · 庭院优化与首次问候归档
 

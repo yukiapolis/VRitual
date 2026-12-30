@@ -34,6 +34,7 @@ public partial class RitualHostMealPreview : MonoBehaviour
     public AudioSource FemaleVoice { get; private set; }
     public float HandError { get; private set; }
     public int CrunchCount => eating ? eating.CrunchCount : 0;
+    public bool ClickPlayed { get; private set; }
     public int NutCount { get; private set; }
     public bool UsedLeftHand { get; private set; }
     public bool ResponsesEnabled => eating && eating.playHostResponses;
@@ -87,6 +88,17 @@ public partial class RitualHostMealPreview : MonoBehaviour
         FemaleVoice.clip = femaleResponseClip;
         nut = new RitualNutInteraction(props);
         response.Cancel();
+        // The man's attention click precedes the serving order, separately from
+        // the chewing / MMM pair. Never open the participant's gate here.
+        var click = Resources.Load<AudioClip>("FirstGreeting/Albatross_AttentionClick");
+        if (!click || (ResponsesEnabled && (!responseClip ||
+            (RitualSession.SelectedGender == Gender.Woman && !femaleResponseClip))))
+        { Block("Missing meal voice binding"); yield break; }
+        SetStage("MealClick");
+        Voice.PlayOneShot(click,.46f);
+        ClickPlayed = true;
+        yield return new WaitForSeconds(.45f);
+        while (Voice.isPlaying) yield return null;
         SetStage("CollectFood");
         if (RitualHostMotion.BeginStanding(actor)) yield return new WaitForSeconds(1.2f);
         yield return PickUpMeal();
@@ -132,6 +144,9 @@ public partial class RitualHostMealPreview : MonoBehaviour
         yield return new WaitForSeconds(1f);
         CompletionCount++;
         SetStage("Complete");
+        Debug.Log($"[Meal63] role={RitualSession.SelectedGender} click={ClickPlayed} nuts={NutCount} " +
+            $"crunch={CrunchCount} host={ResponsePlayCount} hostess={FemaleResponsePlayCount} " +
+            $"reoffers={ReofferCount} skip={SkipSource ?? "None"} method={response.Method} device={response.MicrophoneStatus}", this);
     }
 
     IEnumerator PickUpMeal()
@@ -199,11 +214,36 @@ public partial class RitualHostMealPreview : MonoBehaviour
         yield return RitualTableTransfer.Blend(.4f,w => lean=1-w);
     }
 
+    // In a low offer the regular hand targets leave the elbows behind the knees.
+    // Override the bend only while showing the bowl, never during feeding.
+    RitualPoseLimb leftSupport, rightSupport;
+    bool supportWritten;
+
+    void SupportBowl(ref RitualPoseLimb arm, bool left, Transform wrist)
+    {
+        var hand = left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand;
+        arm ??= new RitualPoseLimb(hostess,
+            left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm,
+            left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm,hand,actor.forward);
+        arm.Pole = actor.right * (left ? -1f : 1f) + actor.forward*.33f + Vector3.down*.49f;
+        arm.Capture();
+        arm.Reach(wrist.position,hostess.GetBoneTransform(hand).rotation,Mathf.SmoothStep(0f,1f,presentation));
+    }
+
+    void RestoreBowlPose()
+    {
+        if (!supportWritten) return;
+        supportWritten = false;
+        if (!hostess) return;
+        leftSupport.Restore();
+        rightSupport.Restore();
+    }
+
     void LateUpdate()
     {
         if (!ownsHands) return;
-        var attention = participantTarget ? player.controlledCamera :
-            demonstrating && !selfFeeding && toMouth>.25f ? opening.Space.maleRig.Mouth : pick;
+        var attention = participantTarget ? (Stage == "AwaitFoodReceive" ? Focus : player.controlledCamera) :
+            demonstrating && !selfFeeding && toMouth>.25f ? opening.Space.maleRig.Mouth : Focus;
         look.position = Vector3.Lerp(look.position,attention.position,1f-Mathf.Exp(-Time.deltaTime*6f));
         var bend = new RitualTableTransfer.Lean(opening,lean,servingHost: demonstrating && !selfFeeding);
         if (!carrying && !reaching) return;
@@ -224,8 +264,21 @@ public partial class RitualHostMealPreview : MonoBehaviour
             right = Vector3.Lerp(rightStart,right,reach);
         }
         if (demonstrating) right = DemonstrationGrip(right);
+        if (presentation > 0f)
+        {
+            // Support the near underside of the bowl. Neither serving hand
+            // remains over the guest's walnut once the bowl comes to rest.
+            left = Vector3.Lerp(left,bowl.TransformPoint(-.054f,-.016f,-.048f),presentation);
+            right = Vector3.Lerp(right,bowl.TransformPoint(.054f,-.016f,-.048f),presentation);
+        }
         RitualTableTransfer.SetPalm(hostess,ik,leftGoal,true,left,bend);
         RitualTableTransfer.SetPalm(hostess,ik,rightGoal,false,right,bend);
+        if (participantTarget && presentation > 0f && RitualSession.SelectedGender == Gender.Woman)
+        {
+            SupportBowl(ref leftSupport,true,leftGoal);
+            SupportBowl(ref rightSupport,false,rightGoal);
+            supportWritten = true;
+        }
         HandError = Mathf.Max(Vector3.Distance(RitualPropGrip.Center(hostess,true),left),
             Vector3.Distance(RitualPropGrip.Center(hostess,false),right));
     }
@@ -238,18 +291,19 @@ public partial class RitualHostMealPreview : MonoBehaviour
 
     void Cleanup()
     {
+        RestoreBowlPose();
         if (nut != null) { nut.Dispose(); nut=null; }
         if (carrying && props && bowl) RitualPropSet.Dock(bowl,props.BowlSlot);
         carrying = reaching = demonstrating = participantTarget = false;
+        if (Voice) Voice.Stop();
+        if (FemaleVoice) FemaleVoice.Stop();
+        if (eating) eating.StopEating();
+        if (response) response.Cancel();
         if (!ownsHands) return;
         ownsHands = false;
         if (ik) ik.lookAtBodyWeight = previousBodyWeight;
         if (ik && ik.headTarget==look) ik.SetHeadTarget(previousLook,previousHeadIK);
         if (ik) { ReleaseHands(); ik.SetSmoothDuration(oldSmooth); }
-        if (Voice) Voice.Stop();
-        if (FemaleVoice) FemaleVoice.Stop();
-        if (eating) eating.StopEating();
-        if (response) response.Cancel();
     }
     void OnDisable() { StopAllCoroutines(); Cleanup(); }
     Transform Target(string n){var t=new GameObject(n).transform;t.SetParent(transform,false);return t;}

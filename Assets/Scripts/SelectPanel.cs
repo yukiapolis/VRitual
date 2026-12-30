@@ -21,6 +21,11 @@ public class SelectPanel : MonoBehaviour
         orientation = FindFirstObjectByType<LobbyOrientation>();
         SetLabel(WomanBtn, "Female role");
         SetLabel(MaleBtn, "Male role");
+        if (orientation)
+        {
+            MaleBtn.gameObject.AddComponent<HapticRolePointer>();
+            WomanBtn.gameObject.AddComponent<HapticRolePointer>();
+        }
         MaleBtn.onClick.AddListener(ChooseBoy);
         WomanBtn.onClick.AddListener(ChooseGirl);
     }
@@ -41,7 +46,10 @@ public class SelectPanel : MonoBehaviour
         if (isLoading) return;
         if (orientation)
         {
+            if (!orientation.CanChoose) return;
+            var button = gender == Gender.Male ? MaleBtn : WomanBtn;
             orientation.ChooseRole(gender);
+            button.GetComponent<HapticRolePointer>()?.Accepted();
             return;
         }
         if (!RitualBodyCalibration.Calibrated) return;

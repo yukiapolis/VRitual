@@ -1,11 +1,12 @@
 using UnityEngine;
 
-// Additive pose for the first greeting only. Restore in Update, then Tick
+// Additive pose for both greeting contacts. Restore in Update, then Tick
 // in LateUpdate after Animator IK. The player, XR camera and agent never move here.
 public sealed class RitualForeheadContact
 {
     const float LookTime = .35f, LeanTime = .70f, WaitTime = .60f, CloseTime = .70f;
-    const float HoldTime = .65f, ReleaseTime = .85f, Tolerance = .009f;
+    readonly float holdTime;
+    const float ReleaseTime = .85f, Tolerance = .009f;
     const float WaitFraction = .56f;
     const float ApproachEnd = LookTime + LeanTime, WaitEnd = ApproachEnd + WaitTime;
     const float CloseEnd = WaitEnd + CloseTime;
@@ -39,8 +40,9 @@ public sealed class RitualForeheadContact
     Vector3 Brow => gaze.position + head.rotation * headBasis * new Vector3(0, .065f, .015f);
     Vector3 TrackedBrow => eye.position + eye.rotation * new Vector3(0, .065f, .04f);
 
-    public RitualForeheadContact(Animator body, Transform actor, Transform trackedEye)
+    public RitualForeheadContact(Animator body, Transform actor, Transform trackedEye, float duration = .65f)
     {
+        holdTime = Mathf.Max(.1f, duration);
         eye = trackedEye;
         head = body.GetBoneTransform(HumanBodyBones.Head);
         gaze = head.Find("GazeOrigin");
@@ -99,7 +101,7 @@ public sealed class RitualForeheadContact
                 // Yield to added player motion but never follow a retreat.
                 contactAge += dt;
                 if (Vector3.Dot(PlayerPoint - target, forward) < 0f) target = PlayerPoint;
-                if (contactAge >= HoldTime) Release();
+                if (contactAge >= holdTime) Release();
             }
             else
             {
@@ -140,7 +142,7 @@ public sealed class RitualForeheadContact
             Unreachable = true;
             Release();
         }
-        Progress = Mathf.Clamp01((elapsed + contactAge) / (CloseEnd + HoldTime));
+        Progress = Mathf.Clamp01((elapsed + contactAge) / (CloseEnd + holdTime));
     }
 
     void Approach()

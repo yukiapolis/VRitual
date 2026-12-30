@@ -25,10 +25,55 @@ public sealed class RitualHandContact : MonoBehaviour
         var nearest=box.ClosestPoint(point);var difference=point-nearest;float distance=difference.magnitude;
         return distance>0.00001f&&distance<Radius?difference/distance*(Radius-distance+Skin):Vector3.zero;
     }
+    // Only the wash segment supplies a hollow rim. Keep the tangential part of
+    // motion when the palm brushes its wall, so a rising hand can clear the lip.
+    public Transform WashBasin {get;set;}
+    Vector3 ClearLip(Vector3 origin,Vector3 desired)
+    {
+        if (!WashBasin) return desired;
+        var center=WashBasin.position;
+        var from=Vector3.ProjectOnPlane(origin-center,Vector3.up);
+        var dest=Vector3.ProjectOnPlane(desired-center,Vector3.up);
+        // Keep the continuous cast from trapping a wet hand on the inside wall
+        // when the controller moves directly out or down. Do not generate any
+        // input: only the visible hand takes a short path over the rim.
+        if (from.magnitude>=.202f || dest.magnitude<.202f || origin.y<center.y+.031f) return desired;
+        float top=center.y+.148f;
+        if (desired.y>=top) return desired;
+        Vector3 guide=origin.y<top-.002f && from.magnitude<.118f
+            ? center+from : center+dest.normalized*.215f;
+        guide.y=top;
+        return Vector3.MoveTowards(origin,guide,Mathf.Min(.08f,1.35f*Time.deltaTime));
+    }
+
+    Vector3 Sweep(Vector3 origin,Vector3 desired)
+    {
+        desired=ClearLip(origin,desired);
+        for(int pass=0;pass<4;pass++)
+        {
+            var step=desired-origin;
+            float distance=step.magnitude;
+            if(distance<=.001f)return desired;
+            var direction=step/distance;
+            int n=Physics.SphereCastNonAlloc(origin,Radius,direction,hits,distance,~0,QueryTriggerInteraction.Collide);
+            int hit=-1;
+            for(int i=0;i<n;i++)
+            {
+                if(!Solid(hits[i].collider)||hits[i].distance>=distance)continue;
+                hit=i;
+                distance=hits[i].distance;
+            }
+            if(hit<0)return desired;
+            origin+=direction*Mathf.Max(0,distance-Skin);
+            if(!WashBasin || !hits[hit].collider.transform.IsChildOf(WashBasin))return origin;
+            desired=origin+Vector3.ProjectOnPlane(desired-origin,hits[hit].normal);
+        }
+        return origin;
+    }
+
     public Vector3 Project(Vector3 desired,Vector3 previous,bool havePrevious)
     {
-        if(syncedFrame!=Time.frameCount){Physics.SyncTransforms();syncedFrame=Time.frameCount;}var safe=desired;var delta=desired-previous;
-        if(havePrevious&&delta.sqrMagnitude>.000001f){float nearest=delta.magnitude;int n=Physics.SphereCastNonAlloc(previous,Radius,delta.normalized,hits,nearest,~0,QueryTriggerInteraction.Collide);for(int i=0;i<n;i++)if(Solid(hits[i].collider)&&hits[i].distance<nearest)nearest=Mathf.Max(0,hits[i].distance-Skin);safe=previous+delta.normalized*nearest;}
+        if(syncedFrame!=Time.frameCount){Physics.SyncTransforms();syncedFrame=Time.frameCount;}var safe=havePrevious ? Sweep(previous,desired) : desired;
         for(int pass=0;pass<5;pass++){bool changed=false;int n=Physics.OverlapSphereNonAlloc(safe,Radius,overlaps,~0,QueryTriggerInteraction.Collide);for(int i=0;i<n;i++){var c=overlaps[i];if(!Solid(c))continue;var box=c as BoxCollider;if(box){var correction=BoxCorrection(box,safe);if(correction.sqrMagnitude>.00000001f){safe+=correction;changed=true;}}}if(!changed)break;}
         return safe;
     }

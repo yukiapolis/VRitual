@@ -38,6 +38,13 @@ public class RitualFirstBowPreview : MonoBehaviour
 
     public int CrownContacts { get; private set; }
     public float MaxReachRatio { get; private set; }
+    public float MinimumPalmClearance { get; private set; }=float.PositiveInfinity;
+    public float MinimumForearmClearance { get; private set; }=float.PositiveInfinity;
+    public float VisibleCrownOffset { get; private set; }
+    public int ClearanceSamples { get; private set; }
+    public string ClosestPass { get; private set; }
+    public bool MaleRemainedSeated { get; private set; }=true;
+    bool observingSeat;
     public float MaxHoverGap { get; private set; }
     public float LongestHover { get; private set; }
     float hover, contact, blend, floorY;
@@ -52,6 +59,7 @@ public class RitualFirstBowPreview : MonoBehaviour
     protected void Block(string message)
     {
         if (Failure != null) return;
+        observingSeat = false;
         RestorePose();
         Failure = message;
         SetStage("Blocked");
@@ -76,6 +84,22 @@ public class RitualFirstBowPreview : MonoBehaviour
             if (washing.Failure != null) { Block("Washing failed"); yield break; }
             yield return null;
         }
+    }
+
+    IEnumerator AwaitPosture(string name)
+    {
+        // TurnTowards can finish with a walk step. Do not freeze that
+        // intermediate pose into the kneel, or walk while still rising.
+        int wanted=Animator.StringToHash(name);
+        float until=Time.time+4f;
+        yield return null;
+        while (opening.femaleVisible && opening.femaleVisible.isActiveAndEnabled && Time.time<until)
+        {
+            var a=opening.femaleVisible;
+            if (!a.IsInTransition(0) && a.GetCurrentAnimatorStateInfo(0).shortNameHash==wanted) yield break;
+            yield return null;
+        }
+        Block("Female host did not settle into "+name);
     }
 
     IEnumerator Animate(float duration, AnimationCurve curve, bool wholePose, bool reverse)
@@ -103,11 +127,20 @@ public class RitualFirstBowPreview : MonoBehaviour
             Block("Male host must already be seated before the ritual");
             yield break;
         }
-        if (RitualHostMotion.BeginStanding(opening.female)) yield return new WaitForSeconds(1.5f);
+        observingSeat=true;
+        if (RitualHostMotion.BeginStanding(opening.female))
+        {
+            yield return AwaitPosture("idle");
+            if (Failure != null) yield break;
+        }
         var bow = opening.Space.Bow;
         yield return Move(opening.female, bow.position);
         if (Failure != null) yield break;
         yield return Face(opening.female, bow.forward);
+        yield return AwaitPosture("idle");
+        if (Failure != null) yield break;
+        if (GetType()==typeof(RitualFirstBowPreview)) yield return new WaitForSeconds(.45f);
+        if (Failure != null) yield break;
         floorY = opening.female.position.y;
         femaleIK = opening.femaleVisible.GetComponent<UniversalIKController>();
         femalePose = new KneelPose(opening.femaleVisible,opening.female,floorY);
@@ -122,6 +155,7 @@ public class RitualFirstBowPreview : MonoBehaviour
             Block("Check male Sit, left hand bones, agent and AssistCrown");
             yield break;
         }
+        VisibleCrownOffset = assist.CrownOffset;
         posing = true;
         ikWasEnabled = femaleIK.enabled;
         femaleIK.enabled = false;
@@ -171,16 +205,31 @@ public class RitualFirstBowPreview : MonoBehaviour
             yield return Move(opening.female,opening.femaleSeat.position);
             if (Failure != null) yield break;
             yield return Face(opening.female,opening.femaleSeat.forward);
+            yield return AwaitPosture("idle");
+            if (Failure != null) yield break;
             Bool(opening.female,"SitDown",true);
-            yield return new WaitForSeconds(1.5f);
+            RitualFloorSeat.Begin(opening.femaleVisible);
+            yield return AwaitPosture("SitDown");
+            if (Failure != null) yield break;
+            yield return new WaitForSeconds(1.2f);
+            if (Failure != null) yield break;
         }
         Debug.Log($"[{Label}] crown={CrownContacts}/3 reach={MaxReachRatio:F3} maxHover={MaxHoverGap:F3}m longestHover={LongestHover:F2}s",this);
+        observingSeat=false;
+        Debug.Log($"[{Label}] visibleCrownOffset={VisibleCrownOffset:F4}m palmMargin={MinimumPalmClearance:F4}m armMargin={MinimumForearmClearance:F4}m closest={ClosestPass} samples={ClearanceSamples} seated={MaleRemainedSeated}",this);
         CompletionCount++;
         SetStage("Complete");
     }
 
     protected void LateUpdate()
     {
+        if (observingSeat && (!opening.maleVisible || !opening.maleVisible.enabled || !opening.maleVisible.GetBool("Sit")))
+        {
+            MaleRemainedSeated=false;
+            Block("Male host left his seat during the ritual");
+            StopAllCoroutines();
+            return;
+        }
         if (!posing) return;
         femalePose.Apply(BowProgress,blend);
         if (!assist || !assist.ApplyAfterPose(blend))
@@ -188,6 +237,12 @@ public class RitualFirstBowPreview : MonoBehaviour
             Block("Seated assist lost its seat, rig or target");
             return;
         }
+        ClearanceSamples++;
+        if (Mathf.Min(assist.PalmClearance,assist.ForearmClearance) <
+            Mathf.Min(MinimumPalmClearance,MinimumForearmClearance)) ClosestPass=Stage;
+        MinimumPalmClearance = Mathf.Min(MinimumPalmClearance,assist.PalmClearance);
+        MinimumForearmClearance = Mathf.Min(MinimumForearmClearance,assist.ForearmClearance);
+        MaxReachRatio = Mathf.Max(MaxReachRatio,assist.ReachRatio);
         HeadContactTarget = assist.Target;
         AssistanceError = assist.Gap;
         FemaleHeadHeight = femalePose.Bone(HumanBodyBones.Head).position.y - floorY;
@@ -198,15 +253,14 @@ public class RitualFirstBowPreview : MonoBehaviour
             femalePose.Bone(HumanBodyBones.LeftLowerLeg).position.y,
             femalePose.Bone(HumanBodyBones.RightLowerLeg).position.y)-floorY);
         if (!trackingBow) return;
-        MaxReachRatio = Mathf.Max(MaxReachRatio,assist.ReachRatio);
         if (BowProgress >= .97f && Stage.StartsWith("Bow",StringComparison.Ordinal))
             groundedPalmSeconds = femalePose.PalmsGrounded ? groundedPalmSeconds + Time.deltaTime : 0f;
         if (assist.Touching)
         {
             hover = 0f;
-            contact += Time.deltaTime;
+            contact = BowProgress > .001f ? contact + Time.deltaTime : 0f;
             MaxAssistanceError = Mathf.Max(MaxAssistanceError,AssistanceError);
-            if (contact >= .15f && BowProgress > .001f) touched = true;
+            if (contact >= .15f) touched = true;
         }
         else
         {
@@ -225,6 +279,7 @@ public class RitualFirstBowPreview : MonoBehaviour
     protected void OnDisable()
     {
         StopAllCoroutines();
+        observingSeat=false;
         RestorePose();
     }
     class KneelPose{

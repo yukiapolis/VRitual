@@ -87,6 +87,26 @@ public static class RitualXRInput
             && legacy.TryGetFeatureValue(UnityEngine.XR.CommonUsages.secondaryButton, out down);
     }
 
+    // Vive reserves the grip for refusal. Dwell remains available there.
+    public static bool TryGripPressed(XRNode node, out bool down)
+    {
+        down=false;
+#if ENABLE_INPUT_SYSTEM
+        var device=FindDevice(node);
+        if (device!=null)
+        {
+            if (!device.isTracked.isPressed || device is HTCViveControllerProfile.ViveController) return false;
+            var button=device.TryGetChildControl<ButtonControl>("gripPressed");
+            if (button==null) return false;
+            down=button.isPressed;
+            return true;
+        }
+#endif
+        var legacy=InputDevices.GetDeviceAtXRNode(node);
+        return legacy.isValid && IsTracked(node)
+            && legacy.TryGetFeatureValue(UnityEngine.XR.CommonUsages.gripButton, out down);
+    }
+
     public static bool PinchPressed(XRNode node)
     {
 #if ENABLE_INPUT_SYSTEM

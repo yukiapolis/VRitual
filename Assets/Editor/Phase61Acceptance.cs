@@ -60,7 +60,7 @@ public static class Phase61Acceptance
     {
         if (mode < 1 || mode > (int)Route.FootSkip) throw new ArgumentOutOfRangeException(nameof(mode));
         var scene = SceneManager.GetActiveScene();
-        if (EditorApplication.isPlayingOrWillChangePlaymode || scene.isDirty ||
+        if (EditorApplication.isPlayingOrWillChangePlaymode || (scene.isDirty && !Phase62Acceptance.Requested) ||
             SceneManager.sceneCount != 1 || scene.path != RitualPlayModeEntry.Courtyard)
             throw new InvalidOperationException("Start in the saved courtyard in Edit Mode.");
         RitualPlayModeEntry.UseInteractive();
@@ -111,11 +111,71 @@ public static class Phase61Acceptance
             current.Note(type + " " + message);
         }
         else if (type == LogType.Warning) current.Warnings++;
+        else if (message.StartsWith("[Touch] ")) current.Note(message);
     }
 
     sealed class Trial
     {
         readonly Route route;
+        readonly Phase62Acceptance.Probe washTest = Phase62Acceptance.Take();
+        Phase6Continuous flow;
+        bool preset, linked;
+        float seatAt;
+        void SeedHosts()
+        {
+            opening.StopAllCoroutines();
+            greeting.StopAllCoroutines();
+            opening.SetBasinCarried(false);
+            bool stood = washTest.StartAt==3 || washTest.StartAt==5;
+            foreach (var actor in new[]{opening.male,opening.female})
+            {
+                bool male=actor==opening.male;
+                var seat=male ? opening.maleSeat : stood ? opening.Space.Bow : opening.femaleSeat;
+                RitualLocalFixtureNavigation.Place(actor,seat.position);
+                actor.rotation=seat.rotation;
+                foreach(var a in actor.GetComponentsInChildren<Animator>(true))
+                    foreach(var p in a.parameters)
+                        if (p.type==AnimatorControllerParameterType.Bool &&
+                            (p.name=="Walk" || p.name=="Sit" || p.name=="SitDown" || p.name=="DunXia"))
+                            a.SetBool(p.name,male ? p.name=="Sit" : !stood && p.name=="SitDown");
+                RitualNavigationClearance.SetSeatedPriority(actor,male || !stood);
+            }
+            if (!stood) RitualFloorSeat.Begin(opening.femaleVisible);
+            typeof(RitualOpeningPreview).GetProperty("MaleSeated").SetValue(opening,true);
+            typeof(RitualOpeningPreview).GetProperty("FemaleSeated").SetValue(opening,!stood);
+            seatAt=Time.time;
+            preset=true;
+            Note("SEGMENT fixture start="+washTest.StartAt+" stop="+washTest.StopAt+"; no earlier stages tested");
+        }
+
+        void StartSegment()
+        {
+            var w=Object.FindFirstObjectByType<RitualWashPreview>();
+            if (!linked)
+            {
+                var all=Object.FindObjectsByType<RitualFirstBowPreview>(FindObjectsSortMode.None);
+                MonoBehaviour previousStage=washTest.StartAt switch
+                {
+                    1=>greeting, 2=>w, 3=>all.Single(x=>x.GetType()==typeof(RitualFirstBowPreview)),
+                    4=>Object.FindFirstObjectByType<RitualHostMealPreview>(),
+                    5=>all.OfType<RitualSecondBowPreview>().Single(), 6=>Object.FindFirstObjectByType<RitualDrinkPreview>(),
+                    7=>Object.FindFirstObjectByType<RitualFinalConversationPreview>(), 8=>all.OfType<RitualThirdBowPreview>().Single(),
+                    _=>throw new InvalidOperationException()
+                };
+                previousStage.StopAllCoroutines();
+                var prop=previousStage is RitualFirstBowPreview ? typeof(RitualFirstBowPreview).GetProperty("Stage") :
+                    previousStage.GetType().GetProperty("Stage");
+                prop.SetValue(previousStage,"Complete");
+                linked=true;
+                return;
+            }
+            if (washTest.StartAt==1)
+            {
+                Check(w.Failure==null,w.Failure);
+                if (w.Stage=="Conversation2") washTest.Start(opening,player,hands,Note,Head,Hands,Shot,Observe);
+            }
+            else flow=new Phase6Continuous(opening,player,hands,Note,Head,Hands,HandsBoth,Shot,Observe,washTest.Variant,fast,washTest.StartAt-2,washTest.StopAt);
+        }
         readonly bool female;
         readonly string folder, file;
         readonly HashSet<string> captures = new HashSet<string>();
@@ -156,7 +216,7 @@ public static class Phase61Acceptance
             Application.runInBackground = true;
             Time.timeScale = 1f;
             Time.captureFramerate = 0;
-            folder = Path.Combine("Captures", "Phase61", route.ToString());
+            folder = washTest?.Folder ?? Path.Combine("Captures", "Phase61", route.ToString());
             Directory.CreateDirectory(folder);
             file = Path.Combine(folder, "report.txt");
             File.WriteAllText(file, $"{DateTime.Now:O} {Application.unityVersion} {route} XR Simulator {(fast ? "accelerated transit, real-time gesture" : "1x")} "
@@ -230,7 +290,7 @@ public static class Phase61Acceptance
         public void Drive()
         {
             double now = EditorApplication.timeSinceStartup;
-            Check(now - start < 240 && (previous == null || now - changed < 80), "Timeout at " + previous);
+            Check(washTest!=null ? now-start<1100 : now-start<240 && (previous==null || now-changed<80), "Timeout at " + previous);
             var scene = SceneManager.GetActiveScene().path;
             if (hmd == null || !hmd.added || left == null || !left.added || right == null || !right.added || !sim)
             {
@@ -240,6 +300,20 @@ public static class Phase61Acceptance
                 right = controllers.FirstOrDefault(x => x.usages.Contains(UnityEngine.InputSystem.CommonUsages.RightHand));
                 sim = Object.FindFirstObjectByType<XRDeviceSimulator>();
                 if (!sim || hmd == null || left == null || right == null) return;
+            }
+            if (flow!=null || (washTest != null && washTest.Active))
+            {
+                if (flow!=null)
+                {
+                    if (flow.Drive()) Finish(true,"through segment "+washTest.StopAt);
+                    return;
+                }
+                if (washTest.Drive())
+                {
+                    if (!washTest.ThroughEnd || washTest.StopAt==1) Finish(true,"through wash and return to seat");
+                    else flow=new Phase6Continuous(opening,player,hands,Note,Head,Hands,HandsBoth,Shot,Observe,washTest.Variant,fast,0,washTest.StopAt);
+                }
+                return;
             }
             if (scene == RitualPlayModeEntry.Courtyard)
             {
@@ -277,6 +351,16 @@ public static class Phase61Acceptance
             var fail = arrival.Failure ?? opening.Failure ?? greeting.Failure;
             Check(fail == null, fail);
             if (!hands && player.playerAnimator) hands = player.playerAnimator.GetComponent<FemaleHandTrackingPreview>();
+            if (washTest!=null && washTest.StartAt>0)
+            {
+                Time.timeScale=1f;
+                if (!preset && opening.Stage=="Entering") SeedHosts();
+                if (arrival.Ready)
+                {
+                    if (preset && Time.time-seatAt>2.65f && hands) StartSegment();
+                    return;
+                }
+            }
             var stage = !arrival.Ready ? "Arrival/" + arrival.Stage :
                 opening.Stage != "GreetingReady" ? "Opening/" + opening.Stage : greeting.Stage;
             if (stage != previous)
@@ -611,6 +695,13 @@ public static class Phase61Acceptance
                     if (route==Route.Recovery) Check(gapInjected && singleReady && raised && lifts>=3 && cues>0 && g.Pauses>0 && !opening.FirstAttentionObserved,"Delayed invitation or tracking test incomplete");
                 }
             }
+            if (washTest != null)
+            {
+                Check(Errors == 0, "Errors before wash");
+                changed = EditorApplication.timeSinceStartup;
+                washTest.Start(opening, player, hands, Note, Head, Hands, Shot, Observe);
+                return;
+            }
             Finish(true,"through first greeting");
         }
         static void Remember(XRDeviceSimulator device,string key,object value)
@@ -629,12 +720,13 @@ public static class Phase61Acceptance
             Remember(sim,"m_HMDState",state);
             Remember(sim,"m_HMDIsTracked",true);
         }
-        void Hands(Vector3 l,Vector3 r,bool lost,bool confirm,bool refuse)
+        void Hands(Vector3 l,Vector3 r,bool lost,bool confirm,bool refuse) => HandsBoth(l,r,lost,confirm,refuse,false);
+        void HandsBoth(Vector3 l,Vector3 r,bool lost,bool confirm,bool refuse,bool leftConfirm)
         {
             if (!hands || !hands.leftController || !hands.rightController) return;
             Remember(sim,"m_PrimaryButtonInput",confirm);
             Remember(sim,"m_SecondaryButtonInput",refuse);
-            Feed(left,hands.leftController,l,hands.leftPositionOffset,true,true,false,false);
+            Feed(left,hands.leftController,l,hands.leftPositionOffset,true,true,leftConfirm,false);
             Feed(right,hands.rightController,r,hands.rightPositionOffset,false,!lost,confirm,refuse);
         }
         void Feed(XRSimulatedController device,Transform controller,Vector3 wrist,Vector3 offset,bool isLeft,bool tracked,bool confirm,bool refuse)

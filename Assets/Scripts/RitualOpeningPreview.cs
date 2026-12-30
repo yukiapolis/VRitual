@@ -12,7 +12,6 @@ public class RitualOpeningPreview : MonoBehaviour
     public Animator maleVisible, femaleVisible;
     public GameObject carriedBasin, tableBasin, playerChair;
     public AudioClip reminderClip;
-    [SerializeField] private bool enableWatchAgain;
     public UnityEvent greetingReady = new UnityEvent();
     public string Stage { get; private set; } = "Preparing";
     public float GazeSeconds { get; private set; }
@@ -31,7 +30,7 @@ public class RitualOpeningPreview : MonoBehaviour
     private Vector3 BasinTableCenter => Space.Props.BasinDock.position;
     public Vector3 BasinTablePosition => RitualTableTransfer.PositionNear(this, BasinTableCenter);
     public bool BasinPickupSucceeded { get; private set; }
-    // Only the opening uses a silent exchange. Later conversations keep their own gates.
+    // Each silent exchange keeps its own attention state.
     private readonly RitualAttentionState firstAttention = new RitualAttentionState();
     private const float NoticeSeconds = .45f, AttendedExchange = 2.4f, QuietExchange = 3f;
     private Transform previousHeadTarget;
@@ -76,8 +75,6 @@ public class RitualOpeningPreview : MonoBehaviour
         }
         player=Space.player;
         if(!player || !RitualSession.HasSelection) { Fail("Choose a role through the test courtyard first."); yield break; }
-        if (enableWatchAgain && !TryGetComponent<RitualWatchAgain>(out _))
-            gameObject.AddComponent<RitualWatchAgain>();
         var seatedHands=maleVisible.GetComponent<RitualSeatedHostHands>();if(!seatedHands)seatedHands=maleVisible.gameObject.AddComponent<RitualSeatedHostHands>();seatedHands.Configure(maleVisible);
         var femaleSeatedHands=femaleVisible.GetComponent<RitualSeatedHostHands>();if(!femaleSeatedHands)femaleSeatedHands=femaleVisible.gameObject.AddComponent<RitualSeatedHostHands>();femaleSeatedHands.Configure(femaleVisible, true);
         if(playerChair) playerChair.SetActive(true);
@@ -196,6 +193,7 @@ public class RitualOpeningPreview : MonoBehaviour
     }
     private static void Bool(Animator a,string name,bool value){foreach(var p in a.parameters)if(p.name==name&&p.type==AnimatorControllerParameterType.Bool){a.SetBool(name,value);return;}}
     public float TowelOffer;
+    public float BasinAdvance;
     public void SetBasinCarried(bool held)
     {
         carry=held;
@@ -255,8 +253,8 @@ public class RitualOpeningPreview : MonoBehaviour
         var dock = props.BasinDock;
         var visual = props.basin;
         var center = female.position + Vector3.up * .885f + female.forward * .38f;
-        // Shift the basin to the supporting right arm as the left forearm comes forward.
-        center += (female.right * .19f - female.forward * .105f) * TowelOffer;
+        // Draw the level basin in before the turn. The towel rides the forearm.
+        center += female.forward * (BasinAdvance - .11f * TowelOffer) + (Vector3.up*.095f + female.right*.07f)*TowelOffer;
         var facing = Quaternion.LookRotation(Vector3.ProjectOnPlane(female.forward,Vector3.up));
         // Align both handles to the approaching actor, even when the ledge dock faces across the path.
         var leftGrip = visual.Find("GripLeft");
@@ -264,8 +262,7 @@ public class RitualOpeningPreview : MonoBehaviour
         if (carry)
             visual.SetPositionAndRotation(RitualTableTransfer.ClearTable(dock.position,center,basinCarryWeight),
                 Quaternion.Slerp(props.BasinRotation,facing,basinCarryWeight));
-        var offer = female.position + female.forward * .50f - female.right * .045f + Vector3.up * 1.13f;
-        var left = Vector3.Lerp(leftGrip.position, offer, TowelOffer);
+        var left = leftGrip.position;
         var right = rightGrip.position;
         RitualTableTransfer.SetPalm(femaleVisible, femaleIK, carryLeft, true,
             reachingForBasin ? Vector3.Lerp(basinLeftStart, left, basinReach) : left, lean);

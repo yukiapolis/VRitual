@@ -12,14 +12,18 @@ public partial class RitualHostMealPreview
     Vector3 DemonstrationGrip(Vector3 resting)
     {
         var from = Vector3.Lerp(resting,FoodCenter,toPick);
-        var target = Vector3.Lerp(from,MouthContact,toMouth) + Vector3.up*(.06f*Mathf.Sin(toMouth*Mathf.PI));
+        var forward = selfFeeding ? actor.forward : opening.male.forward;
+        // Approach from outside the lips. The nut reaches the mouth while
+        // the serving palm stays below and forward of the bite point.
+        var target = Vector3.Lerp(from,MouthContact,toMouth) +
+            (forward*.04f + Vector3.up*.034f)*Mathf.Sin(toMouth*Mathf.PI);
         if (picked)
         {
             // Use the solved hand, with only a small fingertip allowance towards the bite.
             var palm = RitualPropGrip.Center(hostess,false);
             nut.Place(palm + Vector3.ClampMagnitude(target-palm,.027f));
         }
-        return target;
+        return target + (forward*.026f - Vector3.up*.013f)*toMouth;
     }
 
     IEnumerator Demonstrate(bool hostessEating)
@@ -104,6 +108,53 @@ public partial class RitualHostMealPreview
     }
 #endif
 
+    public int ReofferCount { get; private set; }
+    public string SkipSource { get; private set; }
+    public bool CanSkip => participantTarget && SkipSource == null && Failure == null &&
+        (Stage == "AwaitFoodReceive" || Stage == "AwaitPieceAtMouth" ||
+            (Stage == "AwaitPlayerResponse" && response.Waiting));
+
+    bool declineLeft, declineRight;
+
+    static bool NewDecline(XRNode node, ref bool armed)
+    {
+        if (!RitualXRInput.TryGreetingDecline(node,out bool down)) { armed=false; return false; }
+        bool edge = armed && down;
+        armed = !down;
+        return edge;
+    }
+
+    [ContextMenu("Phase 6.3/Skip current meal invitation")]
+    public void SkipByFacilitator() => Decline("Facilitator");
+
+    void Decline(string source)
+    {
+        if (!CanSkip) return;
+        SkipSource = source;
+        response.Cancel();
+        nut.ReturnUneaten();
+        Debug.Log($"[Meal63] skip={source} stage={Stage} nuts={NutCount} crunch={CrunchCount}",this);
+    }
+
+    void Update()
+    {
+        RestoreBowlPose();
+        if (!CanSkip || RitualWatchAgain.SuppressInput)
+        {
+            declineLeft = declineRight = false;
+            return;
+        }
+        bool left = NewDecline(XRNode.LeftHand,ref declineLeft);
+        bool right = NewDecline(XRNode.RightHand,ref declineRight);
+        if (left || right) Decline("Player");
+#if ENABLE_INPUT_SYSTEM
+        if (UnityEngine.InputSystem.Keyboard.current?.f8Key.wasPressedThisFrame == true) SkipByFacilitator();
+#endif
+    }
+
+    bool HeadTracked => RitualXRInput.IsTracked(XRNode.Head) &&
+        RitualBodyCalibration.Height(player.controlledCamera,player.playerRigRoot) > .25f;
+
     IEnumerator OfferPiece()
     {
         var hands = player.playerAnimator.GetComponent<FemaleHandTrackingPreview>();
@@ -114,65 +165,87 @@ public partial class RitualHostMealPreview
         var seat = RitualArrivalPlacement.SeatPosition(player);
         offerPosition = actor.position + actor.forward*.37f;
         offerPosition.y = Mathf.Clamp(ParticipantMouthTarget.y-.23f,shoulder.position.y-.28f,shoulder.position.y-.10f);
-        offerPosition.y = Mathf.Max(seat.y+.22f,offerPosition.y);
+        offerPosition.y = Mathf.Max(seat.y+.22f,offerPosition.y + (low ? .045f : 0f));
         yield return RitualTableTransfer.Blend(.7f,w => presentation=w);
-        bool retry = false;
+        // The guest can only pick up once the bowl has stopped moving.
+        yield return new WaitForSeconds(.3f);
+        yield return ParticipantMeal(hands);
+        if (Failure != null) yield break;
+        response.ClearFeedback();
+        if (SkipSource != null) SetStage("PlayerMealSkipped");
+        yield return RitualTableTransfer.Blend(.7f,w => presentation=1-w);
+        if (low) { Bool("DunXia",false); yield return new WaitForSeconds(1.2f); }
+    }
+
+    IEnumerator ParticipantMeal(FemaleHandTrackingPreview hands)
+    {
         while (true)
         {
             nut.Present();
             SetStage("AwaitFoodReceive");
-            response.ShowInstruction(retry ? "Should I take another walnut from the bowl?" :
-                "Should I squeeze the trigger or press the primary button to take a walnut?");
+            response.ShowInstruction("Reach for a walnut and squeeze the trigger.");
             while (!nut.Held)
             {
-                if (!RitualWatchAgain.SuppressInput && !nut.TryTake(hands,true,props.transform))
-                    nut.TryTake(hands,false,props.transform);
+                if (SkipSource != null) yield break;
+                if (RitualWatchAgain.SuppressInput || !HeadTracked) nut.ResetPickup();
+                else if (nut.TryTake(hands,true,props.transform) || nut.TryTake(hands,false,props.transform))
+                    RitualHaptics.Pulse(nut.Left,RitualHaptics.Cue.Walnut);
                 yield return null;
             }
 
             UsedLeftHand = nut.Left;
-            var node = nut.Left ? XRNode.LeftHand : XRNode.RightHand;
             var target = nut.Left ? hands.LeftTarget : hands.RightTarget;
             SetStage("AwaitPieceAtMouth");
-            response.ShowInstruction("Should I bring the walnut to my mouth?");
-            float held=0, lost=0, headLost=0;
-            string previousHint = "";
+            response.ShowInstruction("Bring the walnut near your mouth.");
+            float held=0, lost=0;
+            // Pinch IK alone can move the bite point up to 6 cm. A stationary
+            // tracked hand next to the mouth must still just hold the walnut.
+            float farthestGrip=Vector3.Distance(target.position,player.controlledCamera.position);
+            bool approach = Vector3.Distance(nut.Bite,ParticipantMouthTarget) > .14f;
             while (held < .2f && lost < 2f)
             {
-                if (RitualWatchAgain.SuppressInput) { held=0; yield return null; continue; }
-                bool tracked = target && RitualXRInput.IsTracked(node) &&
-                    (nut.Left ? hands.TracksLeftWrist : hands.TracksRightWrist);
-                bool head = RitualXRInput.IsTracked(XRNode.Head);
+                if (SkipSource != null) yield break;
+                if (RitualWatchAgain.SuppressInput) { held=0; approach=false; farthestGrip=0; yield return null; continue; }
+                bool valid = HeadTracked && RitualNutInteraction.Tracked(hands,nut.Left);
 #if UNITY_EDITOR
-                if (editorReceiveInput) { tracked = target; head = true; }
+                if (editorReceiveInput) valid = target;
 #endif
-                lost = tracked ? 0f : lost+Time.unscaledDeltaTime;
-                headLost = head ? 0f : headLost+Time.unscaledDeltaTime;
-                if (tracked) nut.Follow(player.playerAnimator,target);
-                held = tracked && head && Vector3.Distance(nut.Bite,ParticipantMouthTarget) < .115f
-                    ? held+Mathf.Min(.06f,Time.unscaledDeltaTime) : 0f;
-                string hint = lost >= .35f ? "Can I bring my hand back into view?" :
-                    headLost >= .35f ? "Can I wait for headset tracking to return?" : "";
-                if (previousHint != hint)
+                if (!valid)
                 {
-                    response.ShowInstruction(hint.Length>0 ? hint : "Should I bring the walnut to my mouth?",immediate:hint.Length>0);
-                    previousHint=hint;
+                    lost += Time.unscaledDeltaTime;
+                    farthestGrip=0;
+                    held = 0f;
+                    approach = false;
+                }
+                else
+                {
+                    lost = 0f;
+                    nut.Follow(player.playerAnimator,target);
+                    float distance = Vector3.Distance(nut.Bite,ParticipantMouthTarget);
+                    // Reacquiring a hand already at the face is not a new bite.
+                    if (distance > .14f) approach = true;
+                    float gripGap=Vector3.Distance(target.position,player.controlledCamera.position);
+                    farthestGrip=Mathf.Max(farthestGrip,gripGap);
+                    bool broughtCloser=farthestGrip-gripGap>=.04f;
+                    held = approach && broughtCloser && distance < .115f
+                        ? held+Mathf.Min(.06f,Time.unscaledDeltaTime) : 0f;
                 }
                 yield return null;
             }
-            if (held>=.2f) break;
-            retry=true;
+            if (SkipSource != null) yield break;
+            if (held >= .2f) break;
+            // Present the same reserved piece again, without consuming or replaying.
+            ReofferCount++;
         }
         response.ClearFeedback();
         SetStage("PlayerChewing");
         yield return Consume(RitualEatingAudio.Eater.Participant);
         if (Failure != null) yield break;
         SetStage("AwaitPlayerResponse");
-        yield return response.Begin(acceptNod:low,useMealGuidance:true);
-        while (!response.Accepted) yield return null;
+        yield return response.Begin(useMealGuidance:true);
+        while (!response.Accepted && SkipSource == null) yield return null;
+        if (SkipSource != null) yield break;
         PlayerResponses++;
         SetStage("PlayerAcknowledged");
-        yield return RitualTableTransfer.Blend(.7f,w => presentation=1-w);
-        if (low) { Bool("DunXia",false); yield return new WaitForSeconds(1.2f); }
     }
 }

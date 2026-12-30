@@ -202,6 +202,7 @@ public sealed class LobbyOrientation : MonoBehaviour
         Flow.Tick(dt, s);
         if (host) host.Direct(mirror, Flow, s.valid && visible, angle <= 22, s.nearby);
         mirror.Present(Flow, dt);
+        mirror.TouchFeedback(Flow,s.valid && s.nearby && dt>0f && dt<=.25f);
         if (Flow.Stage == Step.Loading)
         {
             panel.gameObject.SetActive(false);

@@ -43,6 +43,8 @@ public sealed class LobbyPlanarMirror : MonoBehaviour
         var motes = transform.Find("MirrorPortalGoldMotes");
         if (motes) goldMotes = motes.GetComponent<ParticleSystem>();
     }
+    RitualHaptics.MirrorHand leftFeedback, rightFeedback;
+    float leftDepth,rightDepth;
     Vector2 leftUV, rightUV, rippleUV;
     float rippleAge = 10, peak, blend;
 
@@ -54,15 +56,16 @@ public sealed class LobbyPlanarMirror : MonoBehaviour
         return new Vector2(.5f + (flipU ? -x : x), .5f + (flipV ? -y : y));
     }
 
-    void Hand(Animator avatar, Transform palm, UnityEngine.XR.XRNode node, out bool clear, out bool near, out bool touch, out Vector2 uv)
+    void Hand(Animator avatar, Transform palm, UnityEngine.XR.XRNode node, out bool clear, out bool near, out bool touch, out Vector2 uv, out float depth)
     {
         clear = near = touch = false;
         uv = default;
+        depth = float.NaN;
         if (!palm || !palm.gameObject.activeInHierarchy || !RitualXRInput.IsTracked(node)) return;
         // Use the same anatomical contact point as RitualHandContact on the tracked avatar.
         var position = avatar && avatar.isHuman && palm.IsChildOf(avatar.transform)
             ? RitualPropGrip.Center(avatar, node == UnityEngine.XR.XRNode.LeftHand) : palm.position;
-        float depth = Vector3.Dot(position - Center, Front);
+        depth = Vector3.Dot(position - Center, Front);
         uv = UV(position);
         clear = depth > .12f;
         near = depth > .065f && depth <= .12f;
@@ -103,13 +106,29 @@ public sealed class LobbyPlanarMirror : MonoBehaviour
             var gaze = UV(eye.position + eye.forward * (depth / toward));
             s.seesMirror = gaze.x >= 0 && gaze.x <= 1 && gaze.y >= 0 && gaze.y <= 1;
         }
-        Hand(avatar, left, UnityEngine.XR.XRNode.LeftHand, out s.leftClear, out s.leftNear, out s.leftTouch, out leftUV);
-        Hand(avatar, right, UnityEngine.XR.XRNode.RightHand, out s.rightClear, out s.rightNear, out s.rightTouch, out rightUV);
+        Hand(avatar, left, UnityEngine.XR.XRNode.LeftHand, out s.leftClear, out s.leftNear, out s.leftTouch, out leftUV, out leftDepth);
+        Hand(avatar, right, UnityEngine.XR.XRNode.RightHand, out s.rightClear, out s.rightNear, out s.rightTouch, out rightUV, out rightDepth);
         bool hasAxis = MoveAxis(out Vector2 axis);
         s.stickNeutral = hasAxis && axis.magnitude < .18f;
         s.forward = hasAxis && axis.y > .55f && toward > .7f && lateral < Width * .5f;
         s.inside = depth <= entranceDepth;
         return s;
+    }
+
+    public void TouchFeedback(LobbyMirrorFlow flow,bool valid)
+    {
+        void Read(ref RitualHaptics.MirrorHand hand,bool left,float depth,Vector2 uv)
+        {
+            if (flipV) uv.y=1-uv.y;
+            var cue=hand.Sample(valid && float.IsFinite(depth),depth,uv,
+                flow.Stage==LobbyMirrorFlow.Step.Explore || flow.Stage==LobbyMirrorFlow.Step.Observe,
+                flow.TouchHand==(left?1:2),flow.Stage==LobbyMirrorFlow.Step.Opening,
+                flow.Stage==LobbyMirrorFlow.Step.Open || flow.Stage==LobbyMirrorFlow.Step.Loading,
+                Time.unscaledTime,out float strength);
+            RitualHaptics.Pulse(left,cue,strength);
+        }
+        Read(ref leftFeedback,true,leftDepth,leftUV);
+        Read(ref rightFeedback,false,rightDepth,rightUV);
     }
 
     public void Present(LobbyMirrorFlow flow, float dt)

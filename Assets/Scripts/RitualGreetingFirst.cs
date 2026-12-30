@@ -5,7 +5,7 @@ using UnityEngine.XR;
 using UnityEngine.InputSystem;
 #endif
 
-// Only the first greeting uses this sequence. The farewell retains its own timing and gestures.
+// Both invitations share reach, refusal and pose recovery. Farewell supplies longer contact holds.
 public partial class RitualGreetingPreview
 {
     public RitualForeheadContact Forehead { get; private set; }
@@ -45,7 +45,7 @@ public partial class RitualGreetingPreview
         return edge;
     }
 
-    [ContextMenu("Phase 6.1/Skip current first greeting")]
+    [ContextMenu("Phase 6/Skip this greeting or farewell")]
     public void SkipByFacilitator() => Decline("Facilitator");
 
     void Decline(string source)
@@ -54,7 +54,7 @@ public partial class RitualGreetingPreview
         SkipSource = source;
         if (hostVoice) hostVoice.Stop();
         if (Reach) Reach.enabled = false;
-        Debug.Log($"[Greeting61] Skip source={source} stage={Stage} shoulders={ShoulderContact} foot={FootContactSeconds:F2} forehead={Forehead?.ContactCount ?? 0}", this);
+        Debug.Log($"[{Label}] Skip source={source} stage={Stage} shoulders={ShoulderContact} foot={FootContactSeconds:F2} forehead={Forehead?.ContactCount ?? 0}", this);
     }
 
     // Some device resets report a tracked head at the floor for one frame.
@@ -108,7 +108,7 @@ public partial class RitualGreetingPreview
                 ++Pauses;
                 if (hostVoice) hostVoice.Stop();
             }
-            Debug.Log($"[Greeting61] paused={pause} head={tracked} hands={handsTracked} retreat={withdrawing} height={height:F3} delta={standingOrigin-player.controlledCamera.position:F3}", this);
+            Debug.Log($"[{Label}] paused={pause} head={tracked} hands={handsTracked} retreat={withdrawing} height={height:F3} delta={standingOrigin-player.controlledCamera.position:F3}", this);
         }
         if (Reach && waitingShoulders)
         {
@@ -132,7 +132,7 @@ public partial class RitualGreetingPreview
         hostVoice = RitualEatingAudio.Source(speaker.Mouth, "FirstGreetingVoice", true);
         hostVoice.volume = .46f;
         approval = Resources.Load<AudioClip>("FirstGreeting/Albatross_ApprovalHum");
-        if (!maleMode)
+        if (!maleMode && MoveSpareChair)
         {
             // The click belongs to the male host at the start of the female greeting.
             var click = Resources.Load<AudioClip>("FirstGreeting/Albatross_AttentionClick");
@@ -194,7 +194,7 @@ public partial class RitualGreetingPreview
         ReleaseHands(ik);
         ik.SetHeadTarget(null, false);
         if (Reach) Reach.enabled = false;
-        if (SkipSource == null && ContactDuration > 0 && (partialResponse || joined) &&
+        if (!AutoStart && SkipSource == null && ContactDuration > 0 && (partialResponse || joined) &&
             approval && !hostVoice.isPlaying)
         {
             hostVoice.PlayOneShot(approval, .65f);
@@ -208,7 +208,7 @@ public partial class RitualGreetingPreview
         if (!stillSeated)
         {
             SetStage("AwaitSitting");
-            if (!maleMode)
+            if (!maleMode && !AutoStart)
             {
                 // A real-world chair reminder, never a ritual action instruction.
                 MakeUI();
@@ -229,7 +229,7 @@ public partial class RitualGreetingPreview
         EndFirstGreeting();
         CompletionCount++;
         SetStage("Complete");
-        Debug.Log($"[Greeting61] complete count={CompletionCount} role={(maleMode ? "male" : "female")} skip={SkipSource ?? "none"} lifts={InvitationLifts} gaze={GazeRaised} cues={ShoulderCues} pauses={Pauses} contact={ContactDuration:F2}s hum={HostAcknowledged} click={ClickPlayed}",this);
+        Debug.Log($"[{Label}] complete count={CompletionCount} role={(maleMode ? "male" : "female")} skip={SkipSource ?? "none"} lifts={InvitationLifts} gaze={GazeRaised} cues={ShoulderCues} pauses={Pauses} contact={ContactDuration:F2}s hum={HostAcknowledged} click={ClickPlayed}",this);
     }
 
     void LookAtFace()
@@ -340,13 +340,13 @@ public partial class RitualGreetingPreview
             LookAtFace();
             shoulderBlend = 1f;
             withdrawingHands = false;
-            Forehead = new RitualForeheadContact(visible, actor, player.controlledCamera);
+            Forehead = new RitualForeheadContact(visible, actor, player.controlledCamera, AutoStart ? MaleContactHold : .65f);
             contactBegan = Time.time;
             SetStage("MaleContact");
             while (!Forehead.Finished) yield return null;
             Forehead.Restore();
             ContactDuration = Forehead.ContactSeconds;
-            Debug.Log($"[Greeting61] forehead={Forehead.ContactCount} minGap={Forehead.MinimumGap:F3}m advance={Forehead.PlayerAdvance:F3}m retreat={Forehead.Retreated} unreachable={Forehead.Unreachable}");
+            Debug.Log($"[{Label}] forehead={Forehead.ContactCount} minGap={Forehead.MinimumGap:F3}m advance={Forehead.PlayerAdvance:F3}m retreat={Forehead.Retreated} unreachable={Forehead.Unreachable}");
             if (SkipSource != null || Forehead.Touched)
             {
                 joined = Forehead.Touched && Forehead.PlayerAdvance > .035f;
@@ -366,6 +366,23 @@ public partial class RitualGreetingPreview
         }
     }
 
+    bool feltLeft, feltRight, feltGreeting;
+    void FeelShoulder(bool left, ref bool contact)
+    {
+        var avatar=Reach.playerAnimator;
+        var wrist=avatar.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+        var target=left ? Reach.hands.LeftTarget : Reach.hands.RightTarget;
+        if (!wrist || !target) return;
+        var spot=(left ? Reach.leftGoal : Reach.rightGoal).position;
+        float visibleGap=RitualHaptics.HandDistance(wrist.position,RitualPropGrip.Center(avatar,left),spot);
+        float trackedGap=RitualHaptics.HandDistance(target.position,
+            target.position+RitualPropGrip.TrackedPalmOffset(avatar,left,target),spot);
+        if (visibleGap>.08f || trackedGap>.10f) contact=false;
+        if (contact || visibleGap>.043f || trackedGap>.06f) return;
+        contact=true;
+        RitualHaptics.Pulse(left,RitualHaptics.Cue.Shoulder);
+    }
+
     void PoseFirstGreeting()
     {
         if (!maleMode && standingConfirmed) KeepFootViewClear();
@@ -376,6 +393,8 @@ public partial class RitualGreetingPreview
         bool cancel = awayFor >= .075f || SkipSource != null;
         if (waitingShoulders && !Paused && !cancel)
         {
+            FeelShoulder(true,ref feltLeft);
+            FeelShoulder(false,ref feltRight);
             bool partial = Reach.LeftReady != Reach.RightReady;
             if (partial != partialResponseNow)
             {
@@ -427,6 +446,11 @@ public partial class RitualGreetingPreview
             }
             cancel |= withdrawingHands;
             Forehead.Tick(Time.deltaTime, !Paused, cancel);
+            if (!feltGreeting && !cancel && !Paused && Forehead.Touched)
+            {
+                feltGreeting=true;
+                RitualHaptics.Both(RitualHaptics.Cue.Forehead);
+            }
             // The additive lean is restored before the next Animator update.
             // Compare against the actual shoulder positions seen by the player.
             posedLeft = Reach.leftGoal.position;

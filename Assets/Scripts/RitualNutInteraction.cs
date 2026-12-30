@@ -8,6 +8,7 @@ public sealed class RitualNutInteraction
     readonly Transform piece, pinch, bite, pick;
     readonly Renderer[] pile;
     Renderer reserved;
+    bool leftReady, rightReady;
     public bool Held { get; private set; }
     public bool Left { get; private set; }
     public int Consumed { get; private set; }
@@ -37,6 +38,7 @@ public sealed class RitualNutInteraction
                 break;
             }
         }
+        ResetPickup();
         Held = false;
         piece.SetParent(pick,true);
         piece.rotation = pick.rotation;
@@ -53,7 +55,7 @@ public sealed class RitualNutInteraction
 
     public bool TryPinch(bool left,Vector3 position,Transform owner)
     {
-        if (Held || !piece.gameObject.activeInHierarchy || Vector3.Distance(position,pinch.position) > .095f)
+        if (Held || !piece.gameObject.activeInHierarchy || !(Vector3.Distance(position,pinch.position) <= .095f))
             return false;
         Left = left;
         Held = true;
@@ -61,13 +63,34 @@ public sealed class RitualNutInteraction
         return true;
     }
 
+    // A squeeze outside the bowl is spent. A held button, including one held
+    // through loss of tracking or another invitation, must first be released.
+    public void ResetPickup() => leftReady = rightReady = false;
+
+    public static bool Tracked(FemaleHandTrackingPreview hands, bool left)
+    {
+        if (!hands || !hands.isActiveAndEnabled || !(left ? hands.TracksLeftWrist : hands.TracksRightWrist))
+            return false;
+        return RitualXRInput.TryGripPose(left ? XRNode.LeftHand : XRNode.RightHand, out _, out _);
+    }
+
     public bool TryTake(FemaleHandTrackingPreview hands, bool left, Transform owner)
     {
         var node = left ? XRNode.LeftHand : XRNode.RightHand;
-        var target = left ? hands.LeftTarget : hands.RightTarget;
-        return target && (left ? hands.TracksLeftWrist : hands.TracksRightWrist) &&
-            RitualXRInput.IsTracked(node) && RitualXRInput.PinchPressed(node) &&
-            TryPinch(left,target.position,owner);
+        bool tracked = Tracked(hands,left);
+        bool down = tracked && RitualXRInput.PinchPressed(node);
+        bool ready = left ? leftReady : rightReady;
+        if (left) leftReady = tracked && !down;
+        else rightReady = tracked && !down;
+        return ready && down && TryPinch(left,(left ? hands.LeftTarget : hands.RightTarget).position,owner);
+    }
+
+    public void ReturnUneaten()
+    {
+        Held = false;
+        if (piece) piece.gameObject.SetActive(false);
+        if (reserved) reserved.enabled = true;
+        reserved = null;
     }
 
     public void Follow(Animator body,Transform target)
@@ -90,7 +113,7 @@ public sealed class RitualNutInteraction
 
     public void Dispose()
     {
-        if (reserved) reserved.enabled = true;
+        ReturnUneaten();
         if (piece) Object.Destroy(piece.gameObject);
     }
 }
