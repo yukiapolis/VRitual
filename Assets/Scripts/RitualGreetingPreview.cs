@@ -5,7 +5,7 @@ using UnityEngine.XR;
 using TMPro;
 
 // First greeting, isolated opening preview only. Player hands always belong to tracking.
-public class RitualGreetingPreview : MonoBehaviour
+public partial class RitualGreetingPreview : MonoBehaviour
 {
     public RitualOpeningPreview opening;
     public string Stage { get; private set; }="WaitingForConversation";
@@ -39,14 +39,14 @@ public class RitualGreetingPreview : MonoBehaviour
     protected void Block(string s){Failure=s;SetStage("Blocked");if(hint)hint.ShowImmediate("Interaction paused");Debug.LogError("["+Label+"] "+s,this);}
     protected IEnumerator Start(){yield return WaitBeforeSetup();if(Failure!=null)yield break;yield return SetUp();}
     protected IEnumerator SetUp(){yield return null;if(!opening || !opening.Space){Block("Missing RitualArea bindings");yield break;}var arrival=opening.GetComponent<RitualArrivalPlacement>();if(arrival){while(!arrival.Ready){if(arrival.Failure!=null){Block(arrival.Failure);yield break;}yield return null;}}player=FindFirstObjectByType<PlayerController>();if(!player){Block("Missing player");yield break;}maleMode=RitualSession.SelectedGender==Gender.Male;center=RitualArrivalPlacement.SeatPosition(player);forward=Vector3.ProjectOnPlane((opening.maleSeat.position+opening.femaleSeat.position)*.5f-center,Vector3.up).normalized;right=Vector3.Cross(Vector3.up,forward);chair=opening.playerChair.transform;
-        MakeUI();
+        if (AutoStart) MakeUI();
         if (AutoStart) { yield return Greeting(); yield break; }
         opening.greetingReady.AddListener(Begin);
         while (Stage == "WaitingForConversation" && opening.Failure == null) yield return null;
         if (Stage == "WaitingForConversation" && opening.Failure != null)
             Block("Opening failed: " + opening.Failure);
     }
-    void Begin(){if(Stage!="WaitingForConversation")return;StartCoroutine(Greeting());}
+    void Begin(){if(Stage!="WaitingForConversation")return;StartCoroutine(FirstGreeting());}
     Vector3 FemaleInvitationPosition => center + forward * 1.10f + right * .28f;
 
     IEnumerator Greeting(){SetStage("HostApproach");actor=maleMode?opening.male:opening.female;visible=maleMode?opening.maleVisible:opening.femaleVisible;ik=visible.GetComponent<UniversalIKController>();ClearSeat(actor);yield return new WaitForSeconds(1.2f);yield return Move(actor, !maleMode && MoveSpareChair ? FemaleInvitationPosition : center + forward * .82f);if(Failure!=null)yield break;yield return Face(actor,center);
@@ -107,6 +107,8 @@ public class RitualGreetingPreview : MonoBehaviour
                 animator.SetBool(parameter.name,pose==PlayerPoseController.PlayerPose.Sit?parameter.name=="Sit":pose==PlayerPoseController.PlayerPose.Crouch?parameter.name=="DunXia":false);
             if(parameter.type==AnimatorControllerParameterType.Trigger&&parameter.name=="TaiShou")animator.ResetTrigger(parameter.name);
         }
+        if (!AutoStart && !maleMode && pose == PlayerPoseController.PlayerPose.Crouch)
+            RitualArrivalPlacement.ApplyFloorSeat(player);
         if(pose==PlayerPoseController.PlayerPose.Stand){int idle=Animator.StringToHash("Base Layer.idle");if(animator.HasState(0,idle))animator.CrossFadeInFixedTime(idle,.4f);}
         yield return new WaitForSeconds(1.2f);
         if(arrival){arrival.RestoreBodyAnchor();if(!maleMode)yield return arrival.AlignSeatedView();}
@@ -120,6 +122,7 @@ public class RitualGreetingPreview : MonoBehaviour
         if (MoveSpareChair)
         {
             SetStage("MovingChair");
+            LookAtChair();
             ClearSeat(opening.male);
             yield return new WaitForSeconds(1f);
             var chairCenter = chair.Find("FloorCenter").position;
@@ -142,6 +145,10 @@ public class RitualGreetingPreview : MonoBehaviour
                 yield break;
             }
             ChairMoved = true;
+            if (SkipSource != null) yield break;
+            LookAtFace();
+            yield return new WaitForSeconds(.65f);
+            if (SkipSource != null) yield break;
         }
 
         footL = player.playerAnimator.GetBoneTransform(HumanBodyBones.LeftFoot);
@@ -153,11 +160,22 @@ public class RitualGreetingPreview : MonoBehaviour
         ContactDuration = 0f;
         SetStage("FootGreeting");
         var feetCenter = (footL.position + footR.position) * .5f;
-        var approach = feetCenter + (forward + right * 2.4f).normalized * .62f;
+        if (!AutoStart)
+        {
+            focus.position = feetCenter;
+            ik.SetHeadTarget(focus, true);
+            yield return new WaitForSeconds(.7f);
+            if (SkipSource != null) yield break;
+        }
+        var approach = feetCenter + (AutoStart
+            ? (forward + right * 2.4f).normalized * .62f
+            : right * .525f + forward * .075f);
         approach.y = actor.position.y;
         yield return Move(actor, approach);
         if (Failure != null) yield break;
+        if (SkipSource != null) yield break;
         yield return TryFootContact(feetCenter);
+        if (SkipSource != null) yield break;
 
         if (ContactDuration < FemaleContactHold && TryFootRetryPosition(out var retryPosition))
         {
@@ -166,7 +184,9 @@ public class RitualGreetingPreview : MonoBehaviour
             yield return Move(actor, retryPosition);
             if (Failure != null) yield break;
             SetStage("FootGreeting");
+            if (SkipSource != null) yield break;
             yield return TryFootContact((footL.position + footR.position) * .5f);
+            if (SkipSource != null) yield break;
         }
 
         if (ContactDuration < FemaleContactHold)
@@ -175,6 +195,7 @@ public class RitualGreetingPreview : MonoBehaviour
             if (hint) hint.ShowImmediate("The host could not complete the greeting. Please restart the experience.");
             yield break;
         }
+        if (!AutoStart) LookAtFace();
         yield return new WaitForSeconds(1);
     }
 
@@ -182,7 +203,12 @@ public class RitualGreetingPreview : MonoBehaviour
     {
         // Point the crouch past the toes, leaving room between the two avatars' knees.
         var towardFeet = faceTarget - actor.position;
-        yield return RitualHostMotion.TurnTowards(actor, Quaternion.AngleAxis(44f, Vector3.up) * towardFeet);
+        yield return RitualHostMotion.TurnTowards(actor, Quaternion.AngleAxis(AutoStart ? 44f : -6f, Vector3.up) * towardFeet);
+        if (!AutoStart)
+        {
+            yield return FirstFootContact();
+            yield break;
+        }
         Show("Should I stay standing while she greets me?");
         SetBool(actor, "DunXia", true);
         yield return new WaitForSeconds(1.5f);
@@ -217,13 +243,16 @@ public class RitualGreetingPreview : MonoBehaviour
         if (outward.sqrMagnitude < .01f) outward = forward;
         var side = Vector3.Cross(Vector3.up, outward);
         var path = new NavMeshPath();
-        foreach (var adjustment in new[] { new Vector2(.56f, -.10f), new Vector2(.56f, .10f) })
+        var alternatives = AutoStart
+            ? new[] { new Vector2(.56f, -.10f), new Vector2(.56f, .10f) }
+            : new[] { new Vector2(.36f, -.08f), new Vector2(.36f, .08f) };
+        foreach (var adjustment in alternatives)
         {
             var candidate = midpoint + outward * adjustment.x + side * adjustment.y;
             candidate.y = actor.position.y;
             if (!NavMesh.SamplePosition(candidate, out var hit, .12f, filter)) continue;
             var projected = Vector3.ProjectOnPlane(hit.position - midpoint, Vector3.up);
-            if (Vector3.Dot(projected, outward) < .54f || Vector3.Distance(hit.position, actor.position) < .07f) continue;
+            if (Vector3.Dot(projected, outward) < (AutoStart ? .54f : .34f) || Vector3.Distance(hit.position, actor.position) < .07f) continue;
             if (!NavMesh.CalculatePath(actor.position, hit.position, filter, path)
                 || path.status != NavMeshPathStatus.PathComplete) continue;
             position = hit.position;
@@ -251,6 +280,7 @@ public class RitualGreetingPreview : MonoBehaviour
         if (sit)
         {
             SetBool(host, chairSeat ? "Sit" : "SitDown", true);
+            if (!AutoStart && !chairSeat) RitualFloorSeat.Begin(opening.femaleVisible);
             RitualNavigationClearance.SetSeatedPriority(host, true);
             yield return new WaitForSeconds(1.5f);
         }
@@ -282,6 +312,13 @@ public class RitualGreetingPreview : MonoBehaviour
     }
     bool wasButton;protected void Update()
     {
+        if (!AutoStart)
+        {
+            RestoreFootPose();
+            Forehead?.Restore();
+            if (firstActive) UpdateFirstGreeting();
+            return;
+        }
         if(RitualWatchAgain.SuppressInput){wasButton=RitualXRInput.AnyPrimaryPressed();return;}
         if(player)EvaluatePosture(Time.unscaledDeltaTime,TrackedHead(),RitualBodyCalibration.Height(player.controlledCamera,player.playerRigRoot));
         if (Stage == "AwaitShoulders" && Reach && hint)
@@ -316,7 +353,8 @@ public class RitualGreetingPreview : MonoBehaviour
         ApplyHands(ik, inviteL, inviteR);
     }
 
-    protected void LateUpdate(){if(!player)return;UpdateSeatGesture();if(ui){ui.position=player.controlledCamera.position+player.controlledCamera.forward*.65f-player.controlledCamera.up*.03f;ui.rotation=player.controlledCamera.rotation;}
+    protected void LateUpdate(){if(!player)return;UpdateSeatGesture();if(ui){ui.position=player.controlledCamera.position+player.controlledCamera.forward*.65f-player.controlledCamera.up*(AutoStart ? .03f : .22f);ui.rotation=player.controlledCamera.rotation;}
+        if (!AutoStart && firstActive) PoseFirstGreeting();
         if(gesture){float height=1.00f+Mathf.SmoothStep(0,1,.5f+.5f*Mathf.Sin(Time.time*2.4f))*.28f;inviteL.position=actor.position+actor.forward*.35f-actor.right*.22f+Vector3.up*height;inviteR.position=actor.position+actor.forward*.35f+actor.right*.22f+Vector3.up*height;ApplyHands(ik,inviteL,inviteR);}
         if(shoulders){Vector3 shoulderSurface=forward*.055f+Vector3.up*.03f;npcHandL.position=player.playerAnimator.GetBoneTransform(HumanBodyBones.RightUpperArm).position+shoulderSurface; npcHandR.position=player.playerAnimator.GetBoneTransform(HumanBodyBones.LeftUpperArm).position+shoulderSurface;ApplyHands(ik,npcHandL,npcHandR);}
         if (feet) ApplyFootReach();
@@ -330,22 +368,27 @@ public class RitualGreetingPreview : MonoBehaviour
         var spine = visible.GetBoneTransform(HumanBodyBones.Spine);
         var towardFeet = Vector3.ProjectOnPlane((leftContact + rightContact) * .5f - actor.position, Vector3.up);
         var bendAxis = Vector3.Cross(Vector3.up, towardFeet).normalized;
-        var bend = spine ? Quaternion.AngleAxis(7f * footReachBlend, bendAxis) : Quaternion.identity;
-        var pivot = spine ? spine.position : actor.position;
-        // The hand IK is evaluated before LateUpdate bends the torso.
-        var inverseBend = Quaternion.Inverse(bend);
-        var leftWrist = RitualPropGrip.WristForGrip(visible, true, leftContact);
-        var rightWrist = RitualPropGrip.WristForGrip(visible, false, rightContact);
-        npcHandL.position = pivot + inverseBend * (leftWrist - pivot);
-        npcHandR.position = pivot + inverseBend * (rightWrist - pivot);
-        ApplyHands(ik, npcHandL, npcHandR);
-        if (spine) spine.rotation = bend * spine.rotation;
+        if (!AutoStart) BowToFeet(leftContact, rightContact, bendAxis);
+        else
+        {
+            var bend = spine ? Quaternion.AngleAxis(7f * footReachBlend, bendAxis) : Quaternion.identity;
+            var pivot = spine ? spine.position : actor.position;
+            // The hand IK is evaluated before LateUpdate bends the torso.
+            var inverseBend = Quaternion.Inverse(bend);
+            var leftWrist = RitualPropGrip.WristForGrip(visible, true, leftContact);
+            var rightWrist = RitualPropGrip.WristForGrip(visible, false, rightContact);
+            npcHandL.position = pivot + inverseBend * (leftWrist - pivot);
+            npcHandR.position = pivot + inverseBend * (rightWrist - pivot);
+            ApplyHands(ik, npcHandL, npcHandR);
+            if (spine) spine.rotation = bend * spine.rotation;
+        }
 
         FootLeftError = Vector3.Distance(RitualPropGrip.Center(visible, true), leftContact);
         FootRightError = Vector3.Distance(RitualPropGrip.Center(visible, false), rightContact);
-        if (ContactDuration < FemaleContactHold && footReachBlend >= .99f)
-            FootContactSeconds = Mathf.Min(FootLeftError, FootRightError) <= .15f
-                && Mathf.Max(FootLeftError, FootRightError) <= .20f
+        if (ContactDuration < FemaleContactHold && footReachBlend >= .99f && (AutoStart || (!Paused && SkipSource == null)))
+            FootContactSeconds = (AutoStart
+                ? Mathf.Min(FootLeftError, FootRightError) <= .15f && Mathf.Max(FootLeftError, FootRightError) <= .20f
+                : Mathf.Max(FootLeftError, FootRightError) <= .045f)
                 ? FootContactSeconds + Time.deltaTime : 0f;
     }
 
@@ -366,11 +409,11 @@ public class RitualGreetingPreview : MonoBehaviour
     void MakeUI(){var go=new GameObject("GreetingInstructions");go.transform.SetParent(transform,false);var canvas=go.AddComponent<Canvas>();canvas.renderMode=RenderMode.WorldSpace;var rect=go.GetComponent<RectTransform>();rect.sizeDelta=new Vector2(650,140);rect.localScale=Vector3.one*.001f;ui=rect;var text=new GameObject("Text");text.transform.SetParent(rect,false);prompt=text.AddComponent<TextMeshProUGUI>();prompt.rectTransform.sizeDelta=new Vector2(650,140);prompt.fontSize=28;prompt.alignment=TextAlignmentOptions.Center;prompt.color=Color.white;prompt.raycastTarget=false;hint=text.AddComponent<RitualDelayedHint>();hint.Bind(prompt);Show("");}
     void Show(string s,string fallback=""){if(hint)hint.Request(s,fallback);}
     Transform Target(string n){var t=new GameObject(n).transform;t.SetParent(transform,false);return t;}
-    Transform Goal(string n,Transform bone){var t=new GameObject(n).transform;t.SetParent(bone,false);t.position=bone.position+actor.forward*.06f;return t;}
+    Transform Goal(string n,Transform bone){var t=new GameObject(n).transform;var anchor=(visible?visible.GetBoneTransform(HumanBodyBones.UpperChest)??visible.GetBoneTransform(HumanBodyBones.Chest):null)??actor;t.SetParent(anchor,false);t.position=bone.position+actor.forward*.06f;return t;}
     Renderer Marker(Transform goal){var go=GameObject.CreatePrimitive(PrimitiveType.Sphere);Destroy(go.GetComponent<Collider>());go.transform.SetParent(goal,false);go.transform.localScale=Vector3.one*(.06f/Mathf.Abs(goal.lossyScale.x));return go.GetComponent<Renderer>();}
     Material Material(Color c){var m=new Material(Shader.Find("Unlit/Color"));m.color=c;return m;}
     static void ApplyHands(UniversalIKController controller,Transform l,Transform r){controller.enableIK=true;controller.SetHandTarget(true,l,true,0);controller.SetHandTarget(false,r,true,0);}
     static void ReleaseHands(UniversalIKController controller){controller.SetHandTarget(true,null,false,0);controller.SetHandTarget(false,null,false,0);}
-    protected void OnDisable(){if(chairSlideSource)chairSlideSource.Stop();if(opening)opening.greetingReady.RemoveListener(Begin);if(ik){ReleaseHands(ik);ik.SetHeadTarget(null,false);}if(Reach){Reach.enabled=false;if(Reach.leftMarker)Reach.leftMarker.gameObject.SetActive(false);if(Reach.rightMarker)Reach.rightMarker.gameObject.SetActive(false);}if(ui)ui.gameObject.SetActive(false);}
+    protected void OnDisable(){if (!AutoStart) EndFirstGreeting();if(chairSlideSource)chairSlideSource.Stop();if(opening)opening.greetingReady.RemoveListener(Begin);if(ik){ReleaseHands(ik);ik.SetHeadTarget(null,false);}if(Reach){Reach.enabled=false;if(Reach.leftMarker)Reach.leftMarker.gameObject.SetActive(false);if(Reach.rightMarker)Reach.rightMarker.gameObject.SetActive(false);}if(ui)ui.gameObject.SetActive(false);}
 }
 public static class GreetingRendererBounds{public static Bounds FirstBounds(this Renderer[] rs){var b=rs[0].bounds;foreach(var r in rs)b.Encapsulate(r.bounds);return b;}}

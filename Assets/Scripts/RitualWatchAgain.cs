@@ -24,7 +24,6 @@ public sealed class RitualWatchAgain : MonoBehaviour
     public static bool Playing => owner && owner.playing;
     public static bool SuppressInput => Playing || (owner && Time.unscaledTime<owner.resumeAt);
     RitualOpeningPreview opening;
-    RitualGreetingPreview greeting;
     RitualFarewellPreview farewell;
     RitualWashPreview wash;
     RitualHostMealPreview meal;
@@ -44,7 +43,6 @@ public sealed class RitualWatchAgain : MonoBehaviour
     void Start()
     {
         opening=GetComponent<RitualOpeningPreview>();
-        greeting=GetComponent<RitualGreetingPreview>();
         farewell=GetComponentInChildren<RitualFarewellPreview>();
         wash=GetComponent<RitualWashPreview>();
         meal=GetComponent<RitualHostMealPreview>();
@@ -107,20 +105,21 @@ public sealed class RitualWatchAgain : MonoBehaviour
     {
         key="";shot=Shot.None;hint="";
         bool male=RitualSession.SelectedGender==Gender.Male;
-        var g=farewell && farewell.Stage.StartsWith("Await")? (RitualGreetingPreview)farewell:greeting;
+        // The first greeting has no replay card. Preserve the later farewell cues.
+        var g = farewell;
         if(g && (g.Stage=="AwaitStanding"||g.Stage=="AwaitSitting"||g.Stage=="AwaitShoulders"))
         {
-            key=(g==farewell?"Farewell":"Greeting")+g.Stage;
+            key="Farewell"+g.Stage;
             if(g.Stage=="AwaitStanding"){shot=Shot.Invite;hint="Should I stand up now?";}
             else if(g.Stage=="AwaitShoulders"){shot=Shot.Shoulder;hint="Should I put both hands on the marked spots on his shoulders?";}
             else {shot=Shot.Seat;hint="Should I sit back down now?";}
         }
-        else if(opening.Stage=="Conversation" || (wash && wash.Stage=="Conversation2") || (finalTalk && finalTalk.Stage=="Conversation3"))
-        {key=opening.Stage=="Conversation"?"Look1":wash && wash.Stage=="Conversation2"?"Look2":"Look3";shot=Shot.Look;hint=RitualConversationAttention.NeutralHint;}
+        else if((wash && wash.Stage=="Conversation2") || (finalTalk && finalTalk.Stage=="Conversation3"))
+        {key=wash && wash.Stage=="Conversation2"?"Look2":"Look3";shot=Shot.Look;hint=RitualConversationAttention.NeutralHint;}
         else if(wash && wash.Stage=="PlayerWashing" && !wash.PlayerWashStarted)
         {key="Wash";shot=Shot.Basin;hint="Should I hold both hands over the basin?";}
         else if(wash && wash.Stage=="PlayerDrying")
-        {key="Dry";shot=Shot.Dry;hint="Should I keep my hands here while she dries them?";}
+        {key="Dry";shot=Shot.Dry;hint="Should I dry both hands on the towel hanging from her arm?";}
         else if(meal && (meal.Stage=="AwaitFoodReceive"||meal.Stage=="AwaitPieceAtMouth"||meal.Stage=="AwaitPlayerResponse"))
         {key=meal.Stage;shot=male?Shot.Food:Shot.SelfFeed;hint=key=="AwaitFoodReceive"?"Should I squeeze the trigger to take a walnut?":key=="AwaitPieceAtMouth"?"Should I bring it to my mouth?":"Should I respond with a quiet “mmm”?";}
         else if(male && drink && drink.Stage=="PlayerOffering")

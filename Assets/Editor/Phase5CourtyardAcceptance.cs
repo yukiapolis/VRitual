@@ -191,6 +191,7 @@ public static class Phase5CourtyardAcceptance
         Time.captureFramerate = 0;
         mode = 0;
         SessionState.SetInt(KeyMode, 0);
+        if (Phase61Acceptance.ContinueFromArrival(pass, summary)) return;
         EditorApplication.delayCall += () =>
         {
             if (Application.isPlaying) EditorApplication.isPlaying = false;
@@ -260,7 +261,7 @@ public static class Phase5CourtyardAcceptance
                 KeepStandingHead(hmd, rig, camT, rig.forward);
                 FeedController(left, social.leftController, rig.position + rig.forward * 0.25f - rig.right * 0.22f + Vector3.up * 1.15f, Quaternion.LookRotation(rig.forward), Vector2.zero, false);
 
-                if (lobby.CanChoose)
+                if (lobby.CanChoose && Time.time - stateStartTime > .25f)
                 {
                     var select = panel.GetComponentInChildren<SelectPanel>(true);
                     var btn = targetRole == Gender.Male ? select.MaleBtn : select.WomanBtn;
@@ -479,8 +480,11 @@ public static class Phase5CourtyardAcceptance
         var camT = lobby.viewer.transform;
         var flow = lobby.Flow;
 
-        // Waypoint 1: Walk continuously from default spawn (20, 1.7, 0) to Guide notice zone (~(-3.8, *, +0.6)), then to Mirror front (~(-6.15, *, -0.64))
-        var guideApproachPos = new Vector3(-3.85f, rig.position.y, 0.55f);
+        // Aim at the Guide until Notice. The old waypoint was outside the notice
+        // radius when its tolerance was reached. It could flip the gaze between
+        // mirror and Guide every frame, skipping the demonstration of leading.
+        var guideApproachPos = lobby.guide.position + mirror.Front * (guideBeh.noticeDistance - 0.45f);
+        guideApproachPos.y = rig.position.y;
         var mirrorStand = mirror.Center + mirror.Front * 0.61f; // Outside the 0.55 m entry threshold.
         mirrorStand.y = rig.position.y;
         var mirrorLook = mirror.Center + Vector3.up * 0.12f;
@@ -488,9 +492,9 @@ public static class Phase5CourtyardAcceptance
         if (subState == "WalkToMirror")
         {
             // First approach near Guide so Guide runs Notice -> Look -> Lead -> Check -> Aside naturally!
-            if (!sawNotice && Vector3.Distance(new Vector3(rig.position.x, 0, rig.position.z), new Vector3(guideApproachPos.x, 0, guideApproachPos.z)) > 0.6f)
+            if (!sawNotice)
             {
-                WalkToward(hmd, left, right, rig, camT, social, guideApproachPos, lobby.guide.position + Vector3.up * 1.48f, 0.45f);
+                WalkToward(hmd, left, right, rig, camT, social, guideApproachPos, lobby.guide.position + Vector3.up * 1.48f, 0.15f, allowBackpedal: true);
                 return;
             }
             // Brief natural pause when Guide notices us so Guide leads smoothly toward mirror
@@ -608,12 +612,12 @@ public static class Phase5CourtyardAcceptance
         {
             var eye = rig.position + Vector3.up * 1.7f;
             KeepStandingHead(hmd, rig, camT, (mirrorLook - eye).normalized);
-            // First hold left stick neutral (0,0) for 0.40s, then actively push forward (0, +1) through DynamicMoveProvider!
-            Vector2 stick = (Time.time - stateStartTime < 0.40f) ? Vector2.zero : new Vector2(0f, 1f);
+            // First hold left stick neutral (0,0) for 0.80s (after the help card settles), then actively push forward (0, +1) through DynamicMoveProvider!
+            Vector2 stick = (Time.time - stateStartTime < 0.80f) ? Vector2.zero : new Vector2(0f, 1f);
             if (!pushed && stick.y > 0)
             {
                 pushed = true;
-                Note($"Stick neutral for {Time.time - stateStartTime:F3}s, pushing forward");
+                Note($"Stick neutral for {Time.time - stateStartTime:F3}s, pushing forward from depth={Vector3.Dot(eye - mirror.Center, mirror.Front):F3}m");
             }
             FeedController(left, social.leftController, eye - Vector3.up * 0.55f - mirror.Side * 0.25f, Quaternion.LookRotation(-mirror.Front), stick, false);
             FeedController(right, social.rightController, eye - Vector3.up * 0.55f + mirror.Side * 0.25f, Quaternion.LookRotation(-mirror.Front), Vector2.zero, false);

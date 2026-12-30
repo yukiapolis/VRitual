@@ -66,6 +66,27 @@ public static class RitualXRInput
         var legacy=InputDevices.GetDeviceAtXRNode(node);
         return legacy.isValid&&legacy.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton,out bool pressed)&&pressed;
     }
+    // A dedicated decline button. Never alias the trigger or primary action.
+    public static bool TryGreetingDecline(XRNode node, out bool down)
+    {
+        down = false;
+#if ENABLE_INPUT_SYSTEM
+        var device = FindDevice(node);
+        if (device != null)
+        {
+            if (!device.isTracked.isPressed) return false;
+            var button = device.TryGetChildControl<ButtonControl>(
+                device is HTCViveControllerProfile.ViveController ? "gripPressed" : "secondaryButton");
+            if (button == null) return false;
+            down = button.isPressed;
+            return true;
+        }
+#endif
+        var legacy = InputDevices.GetDeviceAtXRNode(node);
+        return legacy.isValid && IsTracked(node)
+            && legacy.TryGetFeatureValue(UnityEngine.XR.CommonUsages.secondaryButton, out down);
+    }
+
     public static bool PinchPressed(XRNode node)
     {
 #if ENABLE_INPUT_SYSTEM

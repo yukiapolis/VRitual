@@ -16,7 +16,10 @@ public class RitualOpeningPreview : MonoBehaviour
     public UnityEvent greetingReady = new UnityEvent();
     public string Stage { get; private set; } = "Preparing";
     public float GazeSeconds { get; private set; }
-    public int ReminderCount { get; private set; }
+    public int ReminderCount => 0;
+    public bool EntryGlanceShown { get; private set; }
+    public bool FirstAttentionObserved { get; private set; }
+    public float FirstExchangeSeconds { get; private set; }
     public Transform GazeTarget { get; private set; }
     public bool MaleSeated { get; private set; }
     public bool FemaleSeated { get; private set; }
@@ -28,8 +31,11 @@ public class RitualOpeningPreview : MonoBehaviour
     private Vector3 BasinTableCenter => Space.Props.BasinDock.position;
     public Vector3 BasinTablePosition => RitualTableTransfer.PositionNear(this, BasinTableCenter);
     public bool BasinPickupSucceeded { get; private set; }
-    private RitualConversationAttention attention;
-    private AudioSource reminder;
+    // Only the opening uses a silent exchange. Later conversations keep their own gates.
+    private readonly RitualAttentionState firstAttention = new RitualAttentionState();
+    private const float NoticeSeconds = .45f, AttendedExchange = 2.4f, QuietExchange = 3f;
+    private Transform previousHeadTarget;
+    private bool previousHeadEnabled;
     private Transform lookTarget, carryLeft, carryRight;
     private UniversalIKController femaleIK, hostIK;
     private bool Alive => string.IsNullOrEmpty(Failure);
@@ -76,7 +82,11 @@ public class RitualOpeningPreview : MonoBehaviour
         var femaleSeatedHands=femaleVisible.GetComponent<RitualSeatedHostHands>();if(!femaleSeatedHands)femaleSeatedHands=femaleVisible.gameObject.AddComponent<RitualSeatedHostHands>();femaleSeatedHands.Configure(femaleVisible, true);
         if(playerChair) playerChair.SetActive(true);
         player.locomotionLock.SetMovementLocked(true);
-        if (!arrival) player.poseController.ApplyPose(PlayerPoseController.PlayerPose.Sit);
+        if (!arrival)
+        {
+            if (isMale) player.poseController.ApplyPose(PlayerPoseController.PlayerPose.Sit);
+            else RitualArrivalPlacement.ApplyFloorSeat(player);
+        }
         foreach(var host in new[]{male,female})
         {
             var nav=host.GetComponent<NPCNavController>(); if(nav)nav.enabled=false;
@@ -112,10 +122,13 @@ public class RitualOpeningPreview : MonoBehaviour
             }
         }
         GazeTarget=(isMale?maleVisible:femaleVisible).GetBoneTransform(HumanBodyBones.Head);
-        hostIK=(isMale?maleVisible:femaleVisible).GetComponent<UniversalIKController>();
-        if(!GazeTarget||!player.controlledCamera||!hostIK||!reminderClip){Fail("Missing visible head, camera, head IK or reminder audio; conversation cannot skip.");yield break;}
         yield return new WaitForSeconds(1);
-        attention=gameObject.AddComponent<RitualConversationAttention>();if(!attention.Begin(this, player)){Fail("Missing conversation host setup");yield break;}reminder=attention.Reminder;SetStage("Conversation");
+        if (!GazeTarget || !BeginLook(isMale ? maleVisible : femaleVisible))
+        {
+            Fail("Missing visible host head, headset or head IK for first exchange.");
+            yield break;
+        }
+        SetStage("Conversation");
     }
     private bool Place(Transform host,Vector3 position)
     {
@@ -144,6 +157,22 @@ public class RitualOpeningPreview : MonoBehaviour
         yield return Walk(male, maleSeat, maleSeat.position, allowOwnStool: true);
         if (!Alive) yield break;
         yield return Turn(male);
+        // Brief acknowledgment while standing at his stool. No sound or response required.
+        if (BeginLook(maleVisible))
+        {
+            EntryGlanceShown = true;
+            yield return new WaitForSeconds(.72f);
+            var head = maleVisible.GetBoneTransform(HumanBodyBones.Head);
+            Vector3 from = lookTarget.position;
+            for (float t = 0f; head && t < 1f;)
+            {
+                t = Mathf.Min(1f, t + Time.deltaTime / .42f);
+                lookTarget.position = Vector3.Lerp(from, head.position + male.forward * 1.5f,
+                    Mathf.SmoothStep(0f, 1f, t));
+                yield return null;
+            }
+            EndLook();
+        }
         foreach (var a in male.GetComponentsInChildren<Animator>(true)) Bool(a, "Sit", true);
         RitualNavigationClearance.SetSeatedPriority(male, true);
         yield return new WaitForSeconds(2);
@@ -159,6 +188,7 @@ public class RitualOpeningPreview : MonoBehaviour
         if (!Alive) yield break;
         yield return Turn(female);
         foreach (var a in female.GetComponentsInChildren<Animator>(true)) Bool(a, "SitDown", true);
+        RitualFloorSeat.Begin(femaleVisible);
         RitualNavigationClearance.SetSeatedPriority(female, true);
         yield return new WaitForSeconds(2);
         FemaleSeated = true;
@@ -245,14 +275,44 @@ public class RitualOpeningPreview : MonoBehaviour
             Vector3.Distance(RitualPropGrip.Center(femaleVisible, false), right));
     }
 
+    private bool BeginLook(Animator host)
+    {
+        if (!host || !player.controlledCamera || !host.TryGetComponent(out hostIK)) return false;
+        previousHeadTarget = hostIK.headTarget;
+        previousHeadEnabled = hostIK.enableHeadIK;
+        lookTarget.position = player.controlledCamera.position;
+        hostIK.enableIK = true;
+        hostIK.SetHeadTarget(lookTarget);
+        return true;
+    }
+
+    private void EndLook()
+    {
+        if (hostIK && hostIK.headTarget == lookTarget)
+            hostIK.SetHeadTarget(previousHeadTarget, previousHeadEnabled);
+        hostIK = null;
+    }
+
     private void LateUpdate()
     {
         if (basinLean > 0f || ((carry || reachingForBasin) && carriedBasin && femaleIK))
             PoseBasin();
-        if(Stage!="Conversation"||!GazeTarget)return;
-        attention.Tick(RitualXRInput.IsTracked(UnityEngine.XR.XRNode.Head),player.controlledCamera.position,player.controlledCamera.forward);
-        GazeSeconds=attention.State.GazeSeconds;ReminderCount=attention.ReminderCount;
-        if(GazeSeconds>=RitualAttentionState.RequiredSeconds){attention.End();attention=null;SetStage("GreetingReady");greetingReady.Invoke();}
+        if (Stage != "Conversation" || !GazeTarget || RitualWatchAgain.SuppressInput) return;
+        if (!RitualXRInput.IsTracked(UnityEngine.XR.XRNode.Head)) return;
+        var eye = player.controlledCamera;
+        lookTarget.position = eye.position;
+        var toward = GazeTarget.position + Vector3.up * .06f - eye.position;
+        float angle = toward.sqrMagnitude > .001f ? Vector3.Angle(eye.forward, toward) : 180f;
+        firstAttention.Sample(Mathf.Min(Time.deltaTime, .1f), true, angle);
+        FirstExchangeSeconds = firstAttention.Elapsed;
+        GazeSeconds = firstAttention.GazeSeconds;
+        // A brief shared look can shorten the pause. It never substitutes for
+        // rising, touching or consent. Averted gaze still leads to a demonstration.
+        FirstAttentionObserved |= GazeSeconds >= NoticeSeconds;
+        if (FirstExchangeSeconds < (FirstAttentionObserved ? AttendedExchange : QuietExchange)) return;
+        EndLook();
+        SetStage("GreetingReady");
+        greetingReady.Invoke();
     }
-    private void OnDisable(){if(attention)attention.End();if(reminder)reminder.Stop();}
+    private void OnDisable() => EndLook();
 }

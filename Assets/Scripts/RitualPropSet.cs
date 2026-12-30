@@ -80,8 +80,7 @@ public sealed class RitualPropSet : MonoBehaviour
         Dock(basin,BasinDock);
         basin.rotation = BasinRotation;
         Dock(towel,basin.Find("TowelSlot"));
-        // A loose towel at the authored side slot has no support while walking.
-        // Lay it across the near rim during transport, restore the side slot on the ledge.
+        towel.gameObject.SetActive(false); // The wash sequence displays the forearm mesh.
         basin.gameObject.SetActive(false);
         flow.carriedBasin = flow.tableBasin = basin.gameObject;
         meal.tableFood = departure.tableFood = bowl.gameObject;
@@ -101,14 +100,13 @@ public sealed class RitualPropSet : MonoBehaviour
         {
             basin.SetParent(transform,true);
             basin.gameObject.SetActive(true);
-            towel.SetParent(basin,true);
-            towel.SetLocalPositionAndRotation(new Vector3(0,.1f,-.102f),Quaternion.identity);
         }
         else
         {
             Dock(basin,BasinDock);
             basin.rotation = BasinRotation;
             Dock(towel,basin.Find("TowelSlot"));
+            towel.gameObject.SetActive(false);
         }
     }
 }

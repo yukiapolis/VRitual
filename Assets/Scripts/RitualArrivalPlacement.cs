@@ -23,6 +23,7 @@ public sealed class RitualArrivalPlacement : MonoBehaviour
     public bool BodyAnchorCaptured {get;private set;}
     Vector3 seatedHeadInRig;
     Vector3 standingViewOffset;
+    float? floorEyeY;
     public Vector3 CalibratedSeatedHeadPosition =>
         player.playerRigRoot.TransformPoint(seatedHeadInRig) - standingViewOffset;
     public void RestoreBodyAnchor()
@@ -66,6 +67,17 @@ public sealed class RitualArrivalPlacement : MonoBehaviour
         Anchor=male?player.playerMaleSeatPoint:player.playerFemaleFloorPoint;
         if (!Anchor || !player.playerAnimator || !player.playerAnimator.isHuman || !player.poseController)
         { FailPlacement("Missing participant seat, humanoid body or pose controller."); yield break; }
+        // Both player anchors can coincide. Move only the virtual spare stool,
+        // before the arrival fade opens, leaving the participant's floor point fixed.
+        if (!male)
+        {
+            var stool = flow.Space.PlayerStool;
+            var floor = stool ? stool.Find("FloorCenter") : null;
+            if (!floor) { FailPlacement("Missing spare stool floor center."); yield break; }
+            var backLeft = Anchor.position - Anchor.right * .75f - Anchor.forward * .45f;
+            stool.position += Vector3.ProjectOnPlane(backLeft - floor.position, Vector3.up);
+            stool.gameObject.SetActive(true);
+        }
         var rig=player.playerRigRoot;var camera=player.controlledCamera;var body=player.playerAnimator.transform;
         var locomotion=player.locomotionLock;
         if(locomotion){locomotion.SetMovementLocked(true);locomotion.SuspendPositionLock(true);}
@@ -83,6 +95,10 @@ public sealed class RitualArrivalPlacement : MonoBehaviour
         TMP_Text title,text,label;Button next;
         panel=RitualOrientationPanel.Create(transform,camera.GetComponent<Camera>(),out title,out text,out next,out label);
         next.onClick.AddListener(()=>confirmed=true);
+        var badge = panel.Find("SpeakerBadge");
+        if (badge) badge.GetComponent<TMP_Text>().text = "VR SETUP";
+        // The confirmation card is shown only when its action is available.
+        panel.gameObject.SetActive(!RitualBodyCalibration.Calibrated);
         if(!RitualBodyCalibration.Calibrated)
         {
             Stage="AwaitStandingCalibration";title.text="Calibrate your standing height";
@@ -98,6 +114,7 @@ public sealed class RitualArrivalPlacement : MonoBehaviour
                 confirmed=false;wasDown=down;yield return null;
             }
         }
+        panel.gameObject.SetActive(false);
         // Fit the standing body to the calibrated eye height, with its feet on the floor.
         var head=player.playerAnimator.GetBoneTransform(HumanBodyBones.Head);
         var left=player.playerAnimator.GetBoneTransform(HumanBodyBones.LeftFoot);
@@ -151,17 +168,16 @@ public sealed class RitualArrivalPlacement : MonoBehaviour
             var opening = GetComponent<RitualOpeningPreview>();
             if (!opening) { Failure = "Missing seat demonstration"; yield break; }
             Stage = "AwaitHostSeat";
-            panel.gameObject.SetActive(false);
             while (!opening.MaleSeated)
             {
                 if (opening.Failure != null) { Failure = opening.Failure; yield break; }
                 yield return null;
             }
-            panel.gameObject.SetActive(true);
         }
         Stage="AwaitInitialSitting";confirmed=false;
+        panel.gameObject.SetActive(true);
         title.text="Please take your seat";
-        text.text=male?"Sit on your real chair after the host has seated himself.\nOnce seated, select I am seated.\nThe ritual will begin after confirmation.":"Sit on the real chair prepared for you. Keep it in place throughout the ceremony.\nOnce seated, select I am seated.";
+        text.text = "Sit on the real chair provided. Keep it in place.\nConfirm once you are seated.";
         label.text="I am seated";PositionPanel(camera);
         float hold=0;bool loweredPanel=false;bool previousButton=RitualXRInput.AnyPrimaryPressed();
         while(true)
@@ -186,9 +202,11 @@ public sealed class RitualArrivalPlacement : MonoBehaviour
             }
             confirmed=false;previousButton=down;yield return null;
         }
-        player.poseController.ApplyPose(PlayerPoseController.PlayerPose.Sit);
+        if (male) player.poseController.ApplyPose(PlayerPoseController.PlayerPose.Sit);
+        else ApplyFloorSeat(player);
         Destroy(panel.gameObject);panel=null;
-        yield return new WaitForSeconds(.8f);
+        // The floor-seat transition lasts about .9 s. Sample the settled pose.
+        yield return new WaitForSeconds(male ? .8f : 1.2f);
         RestoreBodyAnchor();
         if (!male) yield return AlignSeatedView();
         var targetEye=Eye(player.playerAnimator,Anchor.forward);
@@ -200,6 +218,18 @@ public sealed class RitualArrivalPlacement : MonoBehaviour
         Stage="Ready";Ready=true;
         Debug.Log("[ArrivalPlacement] calibrated standing="+RitualBodyCalibration.StandingHeight+" seated="+RitualBodyCalibration.SeatedHeight+" eye error="+EyeError,this);
     }
+    public static void ApplyFloorSeat(PlayerController participant)
+    {
+        // Keep the existing floor-pose enum used by participant hand tracking.
+        // Match the female host's SitDown clip rather than the kneeling reach.
+        participant.poseController.ApplyPose(PlayerPoseController.PlayerPose.Crouch);
+        var animator = participant.playerAnimator;
+        animator.applyRootMotion = false;
+        animator.SetBool("DunXia", false);
+        animator.SetBool("SitDown", true);
+        RitualFloorSeat.Begin(animator);
+    }
+
     public IEnumerator AlignSeatedView()
     {
         const float standingEyeClearance = .12f;
@@ -213,9 +243,19 @@ public sealed class RitualArrivalPlacement : MonoBehaviour
             ? Vector3.ProjectOnPlane(Anchor.forward, Vector3.up).normalized * standingEyeClearance
             : Vector3.zero;
         var targetPosition = startPosition + targetOffset - startOffset;
-        targetPosition.y = standing
-            ? Anchor.position.y
-            : Eye(player.playerAnimator, Anchor.forward).y - RitualBodyCalibration.SeatedHeight;
+        // Use the same seated reference on return. Real head movement remains
+        // relative to the calibrated chair height throughout the transition.
+        targetPosition.y = Anchor.position.y;
+        if (!standing)
+        {
+            float seatedEyeY = Eye(player.playerAnimator, Anchor.forward).y;
+            if (player.playerAnimator.GetBool("SitDown"))
+            {
+                if (!floorEyeY.HasValue) floorEyeY = seatedEyeY;
+                seatedEyeY = floorEyeY.Value;
+            }
+            targetPosition.y = seatedEyeY - RitualBodyCalibration.SeatedHeight;
+        }
         var locomotion = player.locomotionLock;
         bool adjustingHorizontalPosition = locomotion && (targetOffset - startOffset).sqrMagnitude > .000001f;
         if (adjustingHorizontalPosition) locomotion.SuspendPositionLock(true);

@@ -125,6 +125,15 @@ public static class RitualNavigationClearance
                 }
             }
 
+            Transform otherHost = opening ? (actor == opening.male ? opening.female : opening.male) : null;
+            bool closeDock = otherHost && otherHost.gameObject.activeInHierarchy
+                && HorizontalDistance(targetPos, otherHost.position) < HostAgentRadius * 2f + 0.18f;
+            if (closeDock)
+            {
+                agent.radius = 0.14f;
+                agent.obstacleAvoidanceType = ObstacleAvoidanceType.NoObstacleAvoidance;
+            }
+
             var finalPath = new NavMeshPath();
             if (!NavMesh.CalculatePath(actor.position, targetPos, filter, finalPath) ||
                 finalPath.status != NavMeshPathStatus.PathComplete ||
@@ -134,12 +143,27 @@ public static class RitualNavigationClearance
                 yield break;
             }
 
+            float lastProgressDist = float.PositiveInfinity;
+            float stallStart = Time.time;
             while (agent.pathPending || agent.remainingDistance > 0.08f)
             {
                 if (shouldAbort != null && shouldAbort()) yield break;
+                if (!agent.pathPending)
+                {
+                    if (agent.remainingDistance < lastProgressDist - 0.02f)
+                    {
+                        lastProgressDist = agent.remainingDistance;
+                        stallStart = Time.time;
+                    }
+                    else if (Time.time - stallStart > 2.5f && agent.remainingDistance <= 0.40f)
+                    {
+                        agent.radius = 0.14f;
+                        agent.obstacleAvoidanceType = ObstacleAvoidanceType.NoObstacleAvoidance;
+                    }
+                }
                 if (Time.time > deadline)
                 {
-                    onFailure?.Invoke(actor.name + " movement timed out");
+                    onFailure?.Invoke(actor.name + " movement timed out (rem=" + agent.remainingDistance.ToString("F2") + "m)");
                     yield break;
                 }
                 yield return null;
@@ -147,10 +171,15 @@ public static class RitualNavigationClearance
         }
         finally
         {
-            if (agent && agent.isOnNavMesh)
+            if (agent)
             {
-                agent.isStopped = true;
-                agent.ResetPath();
+                agent.radius = HostAgentRadius;
+                agent.obstacleAvoidanceType = ObstacleAvoidanceType.HighQualityObstacleAvoidance;
+                if (agent.isOnNavMesh)
+                {
+                    agent.isStopped = true;
+                    agent.ResetPath();
+                }
             }
             SetWalk(actor, false);
         }

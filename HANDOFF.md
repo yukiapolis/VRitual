@@ -1,12 +1,12 @@
 <!-- HANDOFF_STATE
 TURN: YUKI
-SEQ: 37
+SEQ: 38
 PHASE: 6.1
-STATUS: ART37_R3_FOCUSED
-BATCH: Moonlit dunes, B/R2 hosts, cross-seat and R3 host clothes. Focused XR checks only for the latest revision. Stargazer kept original. Headset and full batch pending.
+STATUS: FIRST_GREETING_INTEGRATED
+BATCH: Courtyard polish and first greeting through Conversation2. Phase 6.2 under discussion. Physical headset and end-to-end batch pending.
 UNITY_LOCK: FREE
 UPDATED_BY: CODEX
-UPDATED_AT: 2026-12-30 01:57
+UPDATED_AT: 2026-12-30 03:34
 -->
 
 # VRitual Multi-Agent Handoff Log
@@ -15,12 +15,27 @@ UPDATED_AT: 2026-12-30 01:57
 >
 > **Unity 6000.0.63f1** · Built-in Render Pipeline · OpeningCourtyardPreview → OpeningRitualPreview
 
+## SEQ 38 · 庭院优化与首次问候归档
+
+- [庭院接入记录](Docs/Phase5/Asset_Polish_Integration.md)与[首次问候验收记录](Docs/Phase6/Phase61_Integration.md)对应的运行资源已纳入当前分支。SEQ 36 的“本地未提交”描述仅指当时的工作区。保留 SEQ 37 的 R3 衣裤、R2 盘坐与月光沙丘，以及 `81a7847` 的搭膝和庭院移动视野修正。
+- 还原工程时保留 FirstGreeting 两条音效和 Interaction/ForearmTowel。洗手组件在首次问候结束前就会读取前臂毛巾。庭院天空使用专用材质。离线候选、旧版场景重建器、共享资源的其他本地试改和 Captures 目录未纳入本次归档。既有验收报告中的 Captures 链接指向本机。
+- 归档时核对两份场景、Art37 以及动态资源的依赖和 .meta。分别按两次提交的源码集合用 Unity 6000.0.63f1 自带编译器检查运行脚本和 Editor 脚本。两组均通过，庭院离线断言 173 项通过。本次未重跑完整流程。真机头显、独立检出后的运行以及最终合批双线全程仍待验证。
+- 当前 6.1 交接点为 `Conversation2`。后续仍沿用旧流程。6.2 的洗手手数、提示与退出方式等需与 Yuki 确认。设计依据见[资料对照](Docs/Phase6/Albatros_Design_Reference.md)和[交互审查](Docs/Phase6/Ritual_Interaction_Review.md)。
+
 ## SEQ 37 · 月光沙丘、R2 盘坐与 Contact R3
 
 - [接入与验收](Docs/Phase5/Art37_Integration.md) · [Unity 原图](Docs/Phase5/Art37/index.html) · [会话 B 其余 13 项](Docs/Phase5/OtherAssets.md) · [短测和完整回归](Tools/Art37/README.md)
 - 正式场景和庭院的序列化文件未改。编辑态仍显示原资源。加载时按场景路径替换庭院沙丘和正式主人可见网格。男用 B，女用 R2 身体和 CrossSeat 动作。两位主人各使用两件 R3 衣裤。只校准男主人休息手势，保留原业务目标优先级。观星者试穿露肤，未启用 S。
 - Yuki 要求按修改项复测，多项合批后再走完整流程。本轮新版范围为 173 条逻辑断言、庭院边界与共同观星、女线 1× 至首次问候、男线 1× 至洗手擦手。完整女线首版及旧主人对照见报告。下一批补两线至 ExperienceComplete 和头显 72/90 Hz。保持现有缺脚本、材质和俯身警告可见。
 - 关闭 Play Mode 后可在 Assets/Resources/Art37/Hosts.asset 按角色关掉 R3 或恢复原动画。现场留在 OpeningCourtyardPreview，未占用 Unity。接手前已有 Phase 5／6.1 和离线资产改动另存于当前工作区，不包含在本次提交。
+
+## SEQ 36 · Phase 6.1 穿镜至首次问候
+
+已在 `phase6-1-first-greeting`（基线 `fab3394` 加接手时本地改动）接入两条路线。男线等男主人先坐，双肩回应后分段碰额。女线先坐，在虚拟场景中盘腿坐地，站稳后观察移凳、接受触脚，再回到相同的低坐眼高。首次交流及问候去掉常规动作提示和环形进度，保留现实座椅说明。玩家可用手柄拒绝，主持人可按 F8 代跳，日志区分来源。
+
+Unity 6000.0.63f1 的 XR Device Simulator 完成男女 1x 连续路线和六项边界用例。每轮均只交接一次至 `Conversation2`，0 Error。仍有旧场景的 16 条警告。庭院离线检查通过 173 项，两份 .unity 校验值未变。Play Mode 已退出，庭院处于干净的编辑状态。本次工作保留在本地，未提交或推送。
+
+接手先读[实现与模拟验收记录](Docs/Phase6/Phase61_Integration.md)和[设计依据](Docs/Phase6/Albatros_Design_Reference.md)。下一步需在物理头显检查起坐、触达、下视、双眼近距舒适度及拒绝按键。模型仍有局部衣物穿插，离线 B 方案未接入。第二次静默交流之后的交互仍按旧版执行。
 
 ## SEQ 35 · 庭院连续验收
 
