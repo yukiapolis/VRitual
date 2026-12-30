@@ -1,0 +1,23 @@
+[+0.00s | sim=0.00s] === Phase 5 Acceptance Run: girl_1x | timeScale=1 | captureFPS=0 ===
+[+0.03s | sim=0.00s] Spawn verified: rig=(20.00, 1.70, 0.00) guide=(-6.78, 0.21, 1.45) dist=26.86m
+[+0.03s | sim=0.00s] STATE -> SelectRole
+[+1.12s | sim=0.38s] Role selected via XR ray (hit=True): Woman
+[+1.18s | sim=0.38s] STATE -> CalibrateStanding
+[+1.83s | sim=1.09s] Calibration confirmed via XR ray (hit=True): standingHeight=1.700m
+[+1.83s | sim=1.09s] STATE -> WalkToMirror
+[+17.07s | sim=15.75s] STATE -> ObserveMirror
+[+19.22s | sim=17.95s] STATE -> ReengageGuide
+[+19.30s | sim=18.03s] Guide re-engaged via Approach -> Demonstrate
+[+19.30s | sim=18.03s] STATE -> WatchDemoAndTouch
+[+22.31s | sim=21.04s] Contact hand=left
+[+23.98s | sim=22.64s] STATE -> EnterPortalByStick
+[+24.71s | sim=23.45s] Stick neutral for 0.809s, pushing forward from depth=0.609m
+[+24.74s | sim=23.46s] Virtual stick entry triggered Step.Loading cleanly! depth=0.543m
+[+24.74s | sim=23.46s] STATE -> WaitRitualScene
+[+26.37s | sim=24.23s] SceneLoaded: Assets/Scenes/Diagnostics/OpeningRitualPreview.unity (loadCount=1) role=Woman standingHeight=1.700 calibrated=True
+[+28.65s | sim=26.12s] Ritual Arrival fade-in complete! Stage=AwaitInitialSitting Role=Woman Calibrated=True Height=1.700m
+[+29.57s | sim=27.12s] RESULT: PASS | Continuous Woman Spawn->Ritual complete! walk=27.7m loads=1 errors=0
+[+29.57s | sim=27.12s] Metrics: walkDist=27.71m rayRole=True rayCalib=True loadCount=1 consoleErrors=0
+[+29.57s | sim=27.12s] GuidePhases: Notice=True Look=True Lead=True Check=True Aside=True Watch=True
+[+29.57s | sim=27.12s] MirrorFlow: Observe=True Demo=True AwaitTouch=True Opening=True Open=True Loading=True
+[+29.57s | sim=27.12s] MirrorVFX: maxBlend=1.000 maxGlow=1.000 motesPlayed=True minBlendAfterLeave=1.000 motesStopped=False

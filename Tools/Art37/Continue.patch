@@ -1,0 +1,10 @@
+--- a/Assets/Editor/Phase61Acceptance.cs
++++ b/Assets/Editor/Phase61Acceptance.cs
+@@ -168,6 +168,7 @@
+             if (Done) return;
+             Done = true;
+             Note($"RESULT: {(pass && Errors == 0 ? "PASS" : "FAIL")} | {route} errors={Errors} warnings={Warnings} {reason}");
++            if (Art37Full.Continue(pass && Errors == 0, reason)) return;
+             EditorApplication.delayCall += () => { if (Application.isPlaying) EditorApplication.isPlaying = false; };
+         }
+         void Check(bool ok, string reason)

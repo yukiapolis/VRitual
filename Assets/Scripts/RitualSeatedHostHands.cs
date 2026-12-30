@@ -15,6 +15,7 @@ public sealed class RitualSeatedHostHands : MonoBehaviour
     float stable;
     bool assisting;
     bool floorSeated;
+    RitualChairHandRest chairRest;
     public void SetAssisting(bool value)
     {
         assisting = value;
@@ -80,7 +81,7 @@ public sealed class RitualSeatedHostHands : MonoBehaviour
     {
         if(!animator||!ik)return;
         bool seated=animator.GetBool(floorSeated ? "SitDown" : "Sit")&&!animator.IsInTransition(0);
-        if(!seated||!ik.enabled||!ik.enableIK){stable=0;Release(0);Release(1);return;}
+        if(!seated||!ik.enabled||!ik.enableIK){chairRest=null;stable=0;Release(0);Release(1);return;}
         stable+=Time.deltaTime;if(stable<.3f)return;
         for(int i=0;i<2;i++)
         {
@@ -95,6 +96,21 @@ public sealed class RitualSeatedHostHands : MonoBehaviour
                 ComputeFloorSeatedPose(i, direction, out palm, out rotation, out var elbow);
                 elbowHints[i].position = elbow;
                 ik.SetHandElbowHint(left, elbowHints[i]);
+            }
+            else if ((chairRest ??= new RitualChairHandRest(animator)).TryPose(i, direction, anatomy[i],
+                !owned[i], out palm, out rotation, out var chairElbow))
+            {
+                var currentHint = left ? ik.leftElbowHint : ik.rightElbowHint;
+                if (!currentHint || currentHint == elbowHints[i])
+                {
+                    if (!elbowHints[i])
+                    {
+                        elbowHints[i]=new GameObject(left?"SeatedRestElbowLeft":"SeatedRestElbowRight").transform;
+                        elbowHints[i].SetParent(animator.transform,false);
+                    }
+                    elbowHints[i].position = chairElbow;
+                    ik.SetHandElbowHint(left, elbowHints[i]);
+                }
             }
             else
             {
@@ -113,6 +129,7 @@ public sealed class RitualSeatedHostHands : MonoBehaviour
         {
             restingRotation[i]=Quaternion.Slerp(restingRotation[i],targets[i].rotation,1-Mathf.Exp(-Time.deltaTime/.08f));
             animator.GetBoneTransform(i==0?HumanBodyBones.LeftHand:HumanBodyBones.RightHand).rotation=restingRotation[i];
+            if (!floorSeated && chairRest != null && chairRest.Drape(i)) continue;
             // Level downward finger segments only while resting on lap/knees so fingers never dip into cloth/thigh.
             int first=(int)(i==0 ? HumanBodyBones.LeftThumbProximal : HumanBodyBones.RightThumbProximal);
             for (int finger=0;finger<5;finger++)

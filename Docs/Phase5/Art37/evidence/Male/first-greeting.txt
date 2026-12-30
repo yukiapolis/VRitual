@@ -1,0 +1,38 @@
+2026-12-30T01:53:03.8629030+01:00 6000.0.63f1 MaleStill XR Simulator 1x continuous from courtyard spawn
+[27.286] Phase 5: Continuous Male Spawn->Ritual complete! walk=27.4m loads=1 errors=0
+[27.286] Arrival role=Male standing=1.700
+[27.286] Arrival/AwaitHostSeat pose=Stand chairMoved=False skip=
+[37.853] Arrival/AwaitInitialSitting pose=Stand chairMoved=False skip=
+[40.067] Opening/Entering pose=Sit chairMoved=False skip=
+[40.067] First seat Sit eyeY=1.120 alignment=0.095 chairSide=0.000 chairForward=0.000
+[43.193] Opening/Conversation pose=Sit chairMoved=False skip=
+[43.193] Floor 02-floor-host cross=0.089 stagger=0.288 hipY=0.135 anklesY=0.170/0.195
+[45.752] HostApproach pose=Sit chairMoved=False skip=
+[49.353] AwaitStanding pose=Sit chairMoved=False skip=
+[49.353] Invitation lifts=1 gazeRaised=False shoulderCues=0
+[50.901] Invitation lifts=2 gazeRaised=False shoulderCues=0
+[51.971] StandingConfirmed pose=Stand chairMoved=False skip=
+[54.452] AwaitShoulders pose=Stand chairMoved=False skip=
+[54.452] Shoulders L=False R=False visual=0.604/0.620 held=0.000 markers=False
+[55.103] Shoulders L=False R=False visual=0.346/0.625 held=0.000 markers=False
+[55.754] Shoulders L=True R=False visual=0.082/0.448 held=0.000 markers=False
+[56.405] Shoulders L=True R=True visual=0.067/0.072 held=0.496 markers=False
+[56.912] MaleContact pose=Stand chairMoved=False skip=
+[56.912] Forehead Eyes gap=0.552 advance=0.000 count=0
+[57.257] Forehead Approach gap=0.544 advance=0.000 count=0
+[57.957] Forehead Wait gap=0.235 advance=0.000 count=0
+[58.560] Forehead Close gap=0.233 advance=0.000 count=0
+[59.180] Forehead Contact gap=0.008 advance=0.000 count=1
+[59.847] Forehead Release gap=0.008 advance=0.000 count=1
+[60.696] Forehead Done gap=0.562 advance=0.000 count=1
+[60.703] HostDemonstratesSitting pose=Stand chairMoved=False skip=
+[67.322] AwaitSitting pose=Stand chairMoved=False skip=
+[69.901] Complete pose=Sit chairMoved=False skip=
+[69.909] Handoff Conversation2
+[69.909] Return pose=Sit eyeChange=0.000 alignment=0.098 chairShift=0.000 demonstratedSeat=True
+[69.909] Glance=True attention=True duration=2.402 reminders=0 ring=False markers=False
+[69.909] Click=False hum=True pauses=0 invitations=2 cues=0 gazeRaised=False approaches=1
+[69.909] Greeting count=1 contact=0.651 skip= rise=True return=True singleHand=False trackingGap=False
+[69.909] Forehead minGap=0.008 contacts=1 held=0.651 activeAdvance=0.000
+[69.909] Lift palm verticals min=0.98/0.98 samples=84
+[69.909] RESULT: PASS | MaleStill errors=0 warnings=16 through first greeting

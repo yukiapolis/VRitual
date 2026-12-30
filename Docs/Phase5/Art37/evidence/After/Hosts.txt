@@ -1,0 +1,11 @@
+Scene inventory (incl inactive) materials=222 textures=212 textureResidentMiB=1030.55 skinned=118 skinnedTris=1813394 pink=4
+Unsupported scene materials: GlassTexture,material85,GOLDFOIL,Anchors
+Host pair SMR=46 enabled=46 tris=174413 materials=19 textureMiB=84.02
+36 editor frames, median / P95
+tris 11594953.000 11594955.000
+draws 6199.000 6199.000
+batches 6193.000 6193.000
+unscaledMs 6.068 6.373
+mainMs 6.065 6.384
+cpuMs 6.077 6.394
+gpuMs 3.187 3.686

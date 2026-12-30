@@ -1,0 +1,3 @@
+AlbatrossWoman_Refined controller=Npc_男 clips=Sit state=829543632 hips=(12.17, 0.17, 7.57) sit=True human=True rootMotion=False
+AlbatrossMan_Refined AlbatrossMan_RefinedAvatar Eye_L=2661/AlbatrossMan_Eyes.001,Object_3.004=18018/Man_HeadSkin_v3
+AlbatrossWoman_Refined AlbatrossWoman_RefinedAvatar bod=31682/Woman_Skin_v3,Eye_L=2661/AlbatrossWoman_Eyes.001

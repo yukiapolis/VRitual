@@ -1,0 +1,7 @@
+Source bod vs Object_29; samples=265
+Skin face class = largest sum of 3 vertex weights by region. Transverse crossing pairs, 2 micrometre tolerance.
+Columns: pelvis core (hip/spine/thigh within 18 cm of Hips), other trunk/thigh, foot/toe or shin within 14 cm of ankle, other shin, shoulder/arm/hand, other.
+Affected frames: 265,265,265,181,0,0
+Peak pair counts: 307,942,584,421,0,0
+Object_29 vertex samples=251 mean error (m) rotation+translation=0.000001 scaled=0.708610
+bod vertex samples=2438 mean error (m) rotation+translation=0.000001 scaled=0.024775

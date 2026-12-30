@@ -1,0 +1,9 @@
+Scene inventory (incl inactive) materials=108 textures=101 textureResidentMiB=583.48 skinned=136 skinnedTris=458297 pink=0
+36 editor frames, median / P95
+tris 20550466.000 20599566.000
+draws 10270.000 10290.000
+batches 10249.000 10269.000
+unscaledMs 13.425 13.859
+mainMs 13.392 13.848
+cpuMs 13.342 14.195
+gpuMs 5.127 10.509

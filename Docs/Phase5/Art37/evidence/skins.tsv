@@ -1,0 +1,47 @@
+mesh	vertices	triangles	material	basis	bones
+B_Body	3178	4254	Man_Body	(100.00, 100.00, 100.00)	67
+B_clothePadme	2214	2919	Robe_Linen	(100.00, 100.00, 100.00)	67
+B_Drape Man	5006	8056	Mantle_Ochre	(100.00, 100.00, 100.00)	67
+B_Eye_L	2661	4992	Man_Iris	(100.00, 100.00, 100.00)	67
+B_Eye_R	2661	4992	Man_Iris	(100.00, 100.00, 100.00)	67
+B_eyelashes.002	28	26	Man_Brows_v3	(100.00, 100.00, 100.00)	67
+B_eyelashes.004	28	26	Man_Brows_v3	(100.00, 100.00, 100.00)	67
+B_Object_2	2644	4564	Man_Chestnut	(100.00, 100.00, 100.00)	67
+B_Object_3	8	6	M_MED_DistantEchoPro_Head.001	(100.00, 100.00, 100.00)	67
+B_Object_3.001	8	6	M_MED_DistantEchoPro_Head.001	(100.00, 100.00, 100.00)	67
+B_Object_3.002	31	29	M_MED_DistantEchoPro_Head.001	(100.00, 100.00, 100.00)	67
+B_Object_3.003	31	29	M_MED_DistantEchoPro_Head.001	(100.00, 100.00, 100.00)	67
+B_Object_3.004	18507	34980	Man_Complexion	(100.00, 100.00, 100.00)	67
+B_Object_3.005	201	336	Man_Brows_v3	(100.00, 100.00, 100.00)	67
+B_Object_3.006	201	336	Man_Brows_v3	(100.00, 100.00, 100.00)	67
+B_Object_3.007	119	204	M_MED_DistantEchoPro_Head.001	(100.00, 100.00, 100.00)	67
+B_Object_3.008	10	8	M_MED_DistantEchoPro_Head.001	(100.00, 100.00, 100.00)	67
+B_Object_3.009	10	8	M_MED_DistantEchoPro_Head.001	(100.00, 100.00, 100.00)	67
+B_Object_3.010	60	87	M_MED_DistantEchoPro_Head.001	(100.00, 100.00, 100.00)	67
+B_Object_3.011	60	87	M_MED_DistantEchoPro_Head.001	(100.00, 100.00, 100.00)	67
+B_Object_3.012	77	120	M_MED_DistantEchoPro_Head.001	(100.00, 100.00, 100.00)	67
+B_Object_3.013	77	120	M_MED_DistantEchoPro_Head.001	(100.00, 100.00, 100.00)	67
+B_Object_3.014	73	116	M_MED_DistantEchoPro_Head.001	(100.00, 100.00, 100.00)	67
+B_Object_3.015	168	296	M_MED_DistantEchoPro_Head.001	(100.00, 100.00, 100.00)	67
+B_Object_3.016	60	87	M_MED_DistantEchoPro_Head.002	(100.00, 100.00, 100.00)	67
+B_Object_3.020	132	238	M_MED_DistantEchoPro_Head.001	(100.00, 100.00, 100.00)	67
+B_Object_3.021	140	256	M_MED_DistantEchoPro_Head.001	(100.00, 100.00, 100.00)	67
+B_Object_11.124	114	187	5_body_1.0_0_0.007	(100.00, 100.00, 100.00)	67
+B_Object_11.126	114	187	5_body_1.0_0_0.007	(100.00, 100.00, 100.00)	67
+B_pants.001	3255	5894	Trouser_Twill	(100.00, 100.00, 100.00)	67
+R2_BezierCurve_CURVE_BezierCurve_CURVE_0	3381	3209	Woman_HairStrand_v3	(100.00, 100.00, 100.00)	67
+R2_BezierCurve_CURVE_BezierCurve_CURVE_0.001	1811	1869	Woman_HairStrand_v3	(100.00, 100.00, 100.00)	67
+R2_bod	20103	36088	Woman_Complexion	(100.00, 100.00, 100.00)	67
+R2_brows	408	592	Woman_HairStrand_v3	(100.00, 100.00, 100.00)	67
+R2_clothePadme	2475	2885	Robe_Linen	(100.00, 100.00, 100.00)	67
+R2_Drape Woman	4958	8056	Woman_Mantle	(100.00, 100.00, 100.00)	67
+R2_Extract1_Extract1_0	1532	2074	Woman_HairStrand_v3	(100.00, 100.00, 100.00)	67
+R2_Extract9_Extract9_0	1345	1872	Woman_HairStrand_v3	(100.00, 100.00, 100.00)	67
+R2_Eye_L	2661	4992	Woman_Iris	(100.00, 100.00, 100.00)	67
+R2_Eye_R	2661	4992	Woman_Iris	(100.00, 100.00, 100.00)	67
+R2_eyelashes.001	176	216	Woman_HairStrand_v3	(100.00, 100.00, 100.00)	67
+R2_gums	130	200	mouth	(100.00, 100.00, 100.00)	67
+R2_Lisa - Woman Head with BlendShapes.001_Material.001_0.008	14234	22958	Woman_Chestnut	(100.00, 100.00, 100.00)	67
+R2_Object_29	3252	5892	Trouser_Twill	(100.00, 100.00, 100.00)	67
+R2_Object_67	90	144	LB_3	(100.00, 100.00, 100.00)	67
+R2_teeth	3204	4928	teeth	(100.00, 100.00, 100.00)	67

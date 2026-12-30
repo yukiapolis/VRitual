@@ -1,0 +1,19 @@
+--- a/Assets/Editor/Phase5CourtyardAcceptance.cs
++++ b/Assets/Editor/Phase5CourtyardAcceptance.cs
+@@ -366,7 +366,15 @@
+             {
+                 var sg = gazer.GetComponent<LobbyStargazerBehavior>();
+                 if (sg && sg.Trial.Active) edgeGazerStarted = true;
+-                if (edgeGazerStarted || now - stateStartWall > 14.0)
++                // Additional input only. Watch the gesture and follow the selected star.
++                if (sg && sg.Current && sg.Trial.Active && sg.SuccessCount == 0 &&
++                    sg.Trial.Stage == LobbyStarSequence.Step.Point && sg.Trial.Elapsed > .52f)
++                {
++                    if (sg.Trial.Held == 0){ ScreenCapture.CaptureScreenshot("Captures/Art37/StarPoint.png"); Note("Star hand=" + (sg.PointingLeft ? "left" : "right") + " target=" + sg.Current.name); }
++                    KeepStandingHead(hmd, rig, camT, (sg.Current.transform.position - camT.position).normalized);
++                }
++                if (edgeGazerStarted && sg && sg.SuccessCount > 0) Note("SharedStar confirmed count=" + sg.SuccessCount);
++                if ((edgeGazerStarted && sg && sg.SuccessCount > 0) || now - stateStartWall > 14.0)
+                 {
+                     Note($"Stargazer check: trialActive={edgeGazerStarted} owner={(social.Owner ? social.Owner.name : "none")}");
+                     SetState("Edge_WalkToMirror");

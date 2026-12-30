@@ -1,0 +1,43 @@
+Unity 6000.0.63f1 visual observer
+[0.000] OpeningCourtyardPreview missingScripts=0
+[15.005] Mirror RT 1024x1024 HMD=(-5.07, 1.91, 0.38)
+[24.423] Missing script x1: 场景 (1)/Directional Light (1) (active=True)
+[24.423] Missing script x1: 场景 (1)/BotanicalGardenJar01 (3)/Point Light (active=False)
+[24.423] Missing script x1: 场景 (1)/Plane (1)/Camera (active=True)
+[24.423] Missing script x1: 场景 (1)/water/Camera (active=False)
+[24.423] Missing script x1: 场景 (1)/natureelement/GameObject/Firefiles (4)/Light prefab (active=False)
+[24.423] Missing script x1: 场景 (1)/natureelement/GameObject/Firefiles (3)/Light prefab (active=False)
+[24.423] Missing script x1: 场景 (1)/natureelement/GameObject/Firefiles (2)/Light prefab (active=False)
+[24.423] Missing script x1: 场景 (1)/natureelement/GameObject/Firefiles (1)/Light prefab (active=False)
+[24.423] Missing script x1: 场景 (1)/natureelement/GameObject/Firefiles/Light prefab (active=False)
+[24.423] OpeningRitualPreview missingScripts=9
+[25.279] Man hands L=False R=False sit=False wash=WaitingForGreeting
+[25.491] Man blink closure=0.882
+[26.590] Woman blink closure=0.866
+[36.399] Man hands L=True R=True sit=True wash=WaitingForGreeting
+[37.356] Seat1-1 at 0.956s
+[37.955] Seat1-2 at 1.556s
+[38.906] Seat1-3 at 2.507s
+[40.179] request sit=True
+[40.504] other -> Down rest=False sit=True hipY=1.002 pos=(12.095, -0.002, 7.573) requestAge=0.325
+[40.811] Live-Down normalized=0.4197 rest=False
+[40.985] Live-Fold normalized=0.6154 rest=False
+[41.328] Down -> Idle rest=False sit=True hipY=0.175 pos=(12.095, -0.002, 7.573) requestAge=1.149
+[41.641] Idle -> Idle rest=True sit=True hipY=0.175 pos=(12.095, -0.002, 7.573) requestAge=1.462
+[42.072] Live-Sit normalized=0.5027 rest=True
+[44.487] Male resting with ownership L=True R=True
+[45.759] Man hands L=False R=False sit=False wash=WaitingForGreeting
+[66.639] Man hands L=True R=True sit=True wash=WaitingForGreeting
+[67.590] Seat2-1 at 0.951s
+[68.193] Seat2-2 at 1.554s
+[69.143] Seat2-3 at 2.504s
+[72.914] request sit=False
+[72.921] Idle -> Idle rest=False sit=False hipY=0.175 pos=(12.095, -0.002, 7.573) requestAge=0.007
+[72.986] Idle -> Up rest=False sit=False hipY=0.174 pos=(12.095, -0.002, 7.573) requestAge=0.072
+[73.343] Live-Up normalized=0.4514 rest=False
+[73.870] Up -> other rest=False sit=False hipY=0.942 pos=(12.095, -0.002, 7.573) requestAge=0.955
+[82.965] Man hands L=False R=False sit=True wash=HostWashing
+[89.700] Man hands L=True R=True sit=True wash=PlayerApproach
+[90.652] Seat3-1 at 0.952s
+[91.256] Seat3-2 at 1.556s
+[92.205] Seat3-3 at 2.505s

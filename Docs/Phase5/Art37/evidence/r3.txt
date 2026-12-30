@@ -1,0 +1,9 @@
+M clothePadme:67, pants.001:67
+clothePadme basis=(100.00, 100.00, 100.00) vertices=2214 triangles=2919 bind=67 relative=1.0129
+pants.001 basis=(100.00, 100.00, 100.00) vertices=3255 triangles=5894 bind=67 relative=0.9779
+F clothePadme:67, Object_29:67
+clothePadme basis=(100.00, 100.00, 100.00) vertices=2475 triangles=2885 bind=67 relative=1.0243
+Object_29 basis=(100.00, 100.00, 100.00) vertices=3252 triangles=5892 bind=67 relative=0.9949
+S clothePadme:67, pants.001:67
+clothePadme basis=(100.00, 100.00, 100.00) vertices=2215 triangles=2919 bind=67 relative=1.0052
+pants.001 basis=(100.00, 100.00, 100.00) vertices=3255 triangles=5894 bind=67 relative=0.9330

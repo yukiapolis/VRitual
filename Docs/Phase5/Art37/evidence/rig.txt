@@ -1,0 +1,182 @@
+AlbatrossMan_Refined bones 67/67 missing or changed parents  meshMissing= maxBindDelta=248.588 avatarOK=True/True
+AlbatrossWoman_Refined bones 67/67 missing or changed parents  meshMissing= maxBindDelta=216.133 avatarOK=True/True
+Body: Man_BodySkin_v3 RGBA(0.730, 0.700, 0.790, 1.000) tex= mesh=3178->3178 bs=0/0 bindDelta=206.9 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+clothePadme: Wolf3D_Outfit_Top.002 RGBA(1.000, 1.000, 1.000, 1.000) tex=robe_diffuse mesh=2211->2214 bs=0/0 bindDelta=212.2 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Drape Man: Man_Drape_v3 RGBA(0.980, 0.980, 0.970, 1.000) tex=man_drape_v3_albedo mesh=5006->5006 bs=0/0 bindDelta=248.6 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Eye_L: AlbatrossMan_Eyes.001 RGBA(1.000, 1.000, 1.000, 1.000) tex=eye_man_v2 mesh=2661->2661 bs=0/0 bindDelta=193.7 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Eye_R: AlbatrossMan_Eyes.001 RGBA(1.000, 1.000, 1.000, 1.000) tex=eye_man_v2 mesh=2661->2661 bs=0/0 bindDelta=193.6 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+eyelashes.002: Man_Brows_v3 RGBA(0.160, 0.130, 0.110, 1.000) tex= mesh=28->28 bs=0/0 bindDelta=194.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+eyelashes.004: Man_Brows_v3 RGBA(0.160, 0.130, 0.110, 1.000) tex= mesh=28->28 bs=0/0 bindDelta=194.5 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_2: Man_Hair_v3 RGBA(1.000, 1.000, 1.000, 1.000) tex=man_hair_v3_albedo mesh=2644->2644 bs=0/0 bindDelta=208.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_3: M_MED_DistantEchoPro_Head.001 RGBA(1.000, 1.000, 1.000, 1.000) tex=head_sub_base mesh=8->8 bs=0/0 bindDelta=208.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_3.001: M_MED_DistantEchoPro_Head.001 RGBA(1.000, 1.000, 1.000, 1.000) tex=head_sub_base mesh=8->8 bs=0/0 bindDelta=208.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_3.002: M_MED_DistantEchoPro_Head.001 RGBA(1.000, 1.000, 1.000, 1.000) tex=head_sub_base mesh=31->31 bs=0/0 bindDelta=208.1 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_3.003: M_MED_DistantEchoPro_Head.001 RGBA(1.000, 1.000, 1.000, 1.000) tex=head_sub_base mesh=31->31 bs=0/0 bindDelta=207.9 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_3.004: Man_HeadSkin_v3 RGBA(0.990, 0.990, 0.990, 1.000) tex=man_head_v3_albedo mesh=18018->18507 bs=0/0 bindDelta=208.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_3.005: Man_Brows_v3 RGBA(0.160, 0.130, 0.110, 1.000) tex= mesh=201->201 bs=0/0 bindDelta=208.6 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_3.006: Man_Brows_v3 RGBA(0.160, 0.130, 0.110, 1.000) tex= mesh=201->201 bs=0/0 bindDelta=208.6 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_3.007: M_MED_DistantEchoPro_Head.001 RGBA(1.000, 1.000, 1.000, 1.000) tex=head_sub_base mesh=119->119 bs=0/0 bindDelta=208.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_3.008: M_MED_DistantEchoPro_Head.001 RGBA(1.000, 1.000, 1.000, 1.000) tex=head_sub_base mesh=10->10 bs=0/0 bindDelta=208.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_3.009: M_MED_DistantEchoPro_Head.001 RGBA(1.000, 1.000, 1.000, 1.000) tex=head_sub_base mesh=10->10 bs=0/0 bindDelta=208.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_3.010: M_MED_DistantEchoPro_Head.001 RGBA(1.000, 1.000, 1.000, 1.000) tex=head_sub_base mesh=60->60 bs=0/0 bindDelta=194.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_3.011: M_MED_DistantEchoPro_Head.001 RGBA(1.000, 1.000, 1.000, 1.000) tex=head_sub_base mesh=60->60 bs=0/0 bindDelta=193.8 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_3.012: M_MED_DistantEchoPro_Head.001 RGBA(1.000, 1.000, 1.000, 1.000) tex=head_sub_base mesh=77->77 bs=0/0 bindDelta=208.6 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_3.013: M_MED_DistantEchoPro_Head.001 RGBA(1.000, 1.000, 1.000, 1.000) tex=head_sub_base mesh=77->77 bs=0/0 bindDelta=208.6 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_3.014: M_MED_DistantEchoPro_Head.001 RGBA(1.000, 1.000, 1.000, 1.000) tex=head_sub_base mesh=73->73 bs=0/0 bindDelta=208.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_3.015: M_MED_DistantEchoPro_Head.001 RGBA(1.000, 1.000, 1.000, 1.000) tex=head_sub_base mesh=168->168 bs=0/0 bindDelta=208.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_3.016: M_MED_DistantEchoPro_Head.002 RGBA(1.000, 1.000, 1.000, 1.000) tex=head_sub_base mesh=60->60 bs=0/0 bindDelta=194 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_3.020: M_MED_DistantEchoPro_Head.001 RGBA(1.000, 1.000, 1.000, 1.000) tex=head_sub_base mesh=132->132 bs=0/0 bindDelta=208.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_3.021: M_MED_DistantEchoPro_Head.001 RGBA(1.000, 1.000, 1.000, 1.000) tex=head_sub_base mesh=140->140 bs=0/0 bindDelta=208.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_11.124: 5_body_1.0_0_0.007 RGBA(1.000, 1.000, 1.000, 1.000) tex=shoes_base mesh=114->114 bs=0/0 bindDelta=206.9 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+Object_11.126: 5_body_1.0_0_0.007 RGBA(1.000, 1.000, 1.000, 1.000) tex=shoes_base mesh=114->114 bs=0/0 bindDelta=207 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+pants.001: Man_Pants_v3 RGBA(0.200, 0.185, 0.175, 1.000) tex= mesh=3255->3255 bs=0/0 bindDelta=228.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=RitualHost_Man_B
+mixamorig:Hips <- Armature
+mixamorig:Spine <- mixamorig:Hips
+mixamorig:Spine1 <- mixamorig:Spine
+mixamorig:Spine2 <- mixamorig:Spine1
+mixamorig:Neck <- mixamorig:Spine2
+mixamorig:Head <- mixamorig:Neck
+mixamorig:HeadTop_End <- mixamorig:Head
+LeftEye <- mixamorig:Head
+RightEye <- mixamorig:Head
+mixamorig:LeftShoulder <- mixamorig:Spine2
+mixamorig:LeftArm <- mixamorig:LeftShoulder
+mixamorig:LeftForeArm <- mixamorig:LeftArm
+mixamorig:LeftHand <- mixamorig:LeftForeArm
+mixamorig:LeftHandThumb1 <- mixamorig:LeftHand
+mixamorig:LeftHandThumb2 <- mixamorig:LeftHandThumb1
+mixamorig:LeftHandThumb3 <- mixamorig:LeftHandThumb2
+mixamorig:LeftHandThumb4 <- mixamorig:LeftHandThumb3
+mixamorig:LeftHandIndex1 <- mixamorig:LeftHand
+mixamorig:LeftHandIndex2 <- mixamorig:LeftHandIndex1
+mixamorig:LeftHandIndex3 <- mixamorig:LeftHandIndex2
+mixamorig:LeftHandIndex4 <- mixamorig:LeftHandIndex3
+mixamorig:LeftHandMiddle1 <- mixamorig:LeftHand
+mixamorig:LeftHandMiddle2 <- mixamorig:LeftHandMiddle1
+mixamorig:LeftHandMiddle3 <- mixamorig:LeftHandMiddle2
+mixamorig:LeftHandMiddle4 <- mixamorig:LeftHandMiddle3
+mixamorig:LeftHandRing1 <- mixamorig:LeftHand
+mixamorig:LeftHandRing2 <- mixamorig:LeftHandRing1
+mixamorig:LeftHandRing3 <- mixamorig:LeftHandRing2
+mixamorig:LeftHandRing4 <- mixamorig:LeftHandRing3
+mixamorig:LeftHandPinky1 <- mixamorig:LeftHand
+mixamorig:LeftHandPinky2 <- mixamorig:LeftHandPinky1
+mixamorig:LeftHandPinky3 <- mixamorig:LeftHandPinky2
+mixamorig:LeftHandPinky4 <- mixamorig:LeftHandPinky3
+mixamorig:RightShoulder <- mixamorig:Spine2
+mixamorig:RightArm <- mixamorig:RightShoulder
+mixamorig:RightForeArm <- mixamorig:RightArm
+mixamorig:RightHand <- mixamorig:RightForeArm
+mixamorig:RightHandThumb1 <- mixamorig:RightHand
+mixamorig:RightHandThumb2 <- mixamorig:RightHandThumb1
+mixamorig:RightHandThumb3 <- mixamorig:RightHandThumb2
+mixamorig:RightHandThumb4 <- mixamorig:RightHandThumb3
+mixamorig:RightHandIndex1 <- mixamorig:RightHand
+mixamorig:RightHandIndex2 <- mixamorig:RightHandIndex1
+mixamorig:RightHandIndex3 <- mixamorig:RightHandIndex2
+mixamorig:RightHandIndex4 <- mixamorig:RightHandIndex3
+mixamorig:RightHandMiddle1 <- mixamorig:RightHand
+mixamorig:RightHandMiddle2 <- mixamorig:RightHandMiddle1
+mixamorig:RightHandMiddle3 <- mixamorig:RightHandMiddle2
+mixamorig:RightHandMiddle4 <- mixamorig:RightHandMiddle3
+mixamorig:RightHandRing1 <- mixamorig:RightHand
+mixamorig:RightHandRing2 <- mixamorig:RightHandRing1
+mixamorig:RightHandRing3 <- mixamorig:RightHandRing2
+mixamorig:RightHandRing4 <- mixamorig:RightHandRing3
+mixamorig:RightHandPinky1 <- mixamorig:RightHand
+mixamorig:RightHandPinky2 <- mixamorig:RightHandPinky1
+mixamorig:RightHandPinky3 <- mixamorig:RightHandPinky2
+mixamorig:RightHandPinky4 <- mixamorig:RightHandPinky3
+mixamorig:LeftUpLeg <- mixamorig:Hips
+mixamorig:LeftLeg <- mixamorig:LeftUpLeg
+mixamorig:LeftFoot <- mixamorig:LeftLeg
+mixamorig:LeftToeBase <- mixamorig:LeftFoot
+mixamorig:LeftToe_End <- mixamorig:LeftToeBase
+mixamorig:RightUpLeg <- mixamorig:Hips
+mixamorig:RightLeg <- mixamorig:RightUpLeg
+mixamorig:RightFoot <- mixamorig:RightLeg
+mixamorig:RightToeBase <- mixamorig:RightFoot
+mixamorig:RightToe_End <- mixamorig:RightToeBase
+BezierCurve_CURVE_BezierCurve_CURVE_0: Woman_HairStrand_v3 RGBA(0.180, 0.140, 0.120, 1.000) tex= mesh=3382->3381 bs=0/0 bindDelta=152.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=Woman_R2
+BezierCurve_CURVE_BezierCurve_CURVE_0.001: Woman_HairStrand_v3 RGBA(0.180, 0.140, 0.120, 1.000) tex= mesh=1812->1811 bs=0/0 bindDelta=152.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=Woman_R2
+bod: Woman_Skin_v3 RGBA(0.990, 0.990, 0.990, 1.000) tex=woman_bod_v3_albedo mesh=31682->20103 bs=0/0 bindDelta=171.7 isRoot=mixamorig:Hips/mixamorig:Hips parent=Woman_R2
+brows: Woman_HairStrand_v3 RGBA(0.180, 0.140, 0.120, 1.000) tex= mesh=408->408 bs=0/0 bindDelta=157 isRoot=mixamorig:Hips/mixamorig:Hips parent=Woman_R2
+clothePadme: Wolf3D_Outfit_Top.002 RGBA(1.000, 1.000, 1.000, 1.000) tex=robe_diffuse mesh=2469->2475 bs=0/0 bindDelta=167.5 isRoot=mixamorig:Hips/mixamorig:Hips parent=Woman_R2
+Drape Woman: Woman_Drape_v3 RGBA(0.980, 0.980, 0.970, 1.000) tex=woman_drape_v3_albedo mesh=4958->4958 bs=0/0 bindDelta=216.1 isRoot=mixamorig:Hips/mixamorig:Hips parent=Woman_R2
+Extract1_Extract1_0: Woman_HairStrand_v3 RGBA(0.180, 0.140, 0.120, 1.000) tex= mesh=1532->1532 bs=0/0 bindDelta=152.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=Woman_R2
+Extract9_Extract9_0: Woman_HairStrand_v3 RGBA(0.180, 0.140, 0.120, 1.000) tex= mesh=1345->1345 bs=0/0 bindDelta=152.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=Woman_R2
+Eye_L: AlbatrossWoman_Eyes.001 RGBA(1.000, 1.000, 1.000, 1.000) tex=eye_woman_v2 mesh=2661->2661 bs=0/0 bindDelta=155.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=Woman_R2
+Eye_R: AlbatrossWoman_Eyes.001 RGBA(1.000, 1.000, 1.000, 1.000) tex=eye_woman_v2 mesh=2661->2661 bs=0/0 bindDelta=155.3 isRoot=mixamorig:Hips/mixamorig:Hips parent=Woman_R2
+eyelashes.001: Woman_HairStrand_v3 RGBA(0.180, 0.140, 0.120, 1.000) tex= mesh=176->176 bs=0/0 bindDelta=155.5 isRoot=mixamorig:Hips/mixamorig:Hips parent=Woman_R2
+gums: mouth RGBA(0.522, 0.231, 0.195, 1.000) tex= mesh=130->130 bs=0/0 bindDelta=149.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=Woman_R2
+Lisa - Woman Head with BlendShapes.001_Material.001_0.008: Woman_Hair_v3 RGBA(1.000, 1.000, 1.000, 1.000) tex=woman_hair_v3_albedo mesh=14167->14234 bs=0/0 bindDelta=154.1 isRoot=mixamorig:Hips/mixamorig:Hips parent=Woman_R2
+Object_29: Woman_Pants_v3 RGBA(0.180, 0.165, 0.160, 1.000) tex= mesh=3252->3252 bs=0/0 bindDelta=182.4 isRoot=mixamorig:Hips/mixamorig:Hips parent=Woman_R2
+Object_67: LB_3 RGBA(0.881, 0.690, 0.380, 1.000) tex= mesh=90->90 bs=0/0 bindDelta=147.6 isRoot=mixamorig:Hips/mixamorig:Hips parent=Woman_R2
+teeth: teeth RGBA(0.906, 0.869, 0.839, 1.000) tex= mesh=3204->3204 bs=0/0 bindDelta=148.8 isRoot=mixamorig:Hips/mixamorig:Hips parent=Woman_R2
+mixamorig:Hips <- Armature
+mixamorig:Spine <- mixamorig:Hips
+mixamorig:Spine1 <- mixamorig:Spine
+mixamorig:Spine2 <- mixamorig:Spine1
+mixamorig:Neck <- mixamorig:Spine2
+mixamorig:Head <- mixamorig:Neck
+mixamorig:HeadTop_End <- mixamorig:Head
+LeftEye <- mixamorig:Head
+RightEye <- mixamorig:Head
+mixamorig:LeftShoulder <- mixamorig:Spine2
+mixamorig:LeftArm <- mixamorig:LeftShoulder
+mixamorig:LeftForeArm <- mixamorig:LeftArm
+mixamorig:LeftHand <- mixamorig:LeftForeArm
+mixamorig:LeftHandThumb1 <- mixamorig:LeftHand
+mixamorig:LeftHandThumb2 <- mixamorig:LeftHandThumb1
+mixamorig:LeftHandThumb3 <- mixamorig:LeftHandThumb2
+mixamorig:LeftHandThumb4 <- mixamorig:LeftHandThumb3
+mixamorig:LeftHandIndex1 <- mixamorig:LeftHand
+mixamorig:LeftHandIndex2 <- mixamorig:LeftHandIndex1
+mixamorig:LeftHandIndex3 <- mixamorig:LeftHandIndex2
+mixamorig:LeftHandIndex4 <- mixamorig:LeftHandIndex3
+mixamorig:LeftHandMiddle1 <- mixamorig:LeftHand
+mixamorig:LeftHandMiddle2 <- mixamorig:LeftHandMiddle1
+mixamorig:LeftHandMiddle3 <- mixamorig:LeftHandMiddle2
+mixamorig:LeftHandMiddle4 <- mixamorig:LeftHandMiddle3
+mixamorig:LeftHandRing1 <- mixamorig:LeftHand
+mixamorig:LeftHandRing2 <- mixamorig:LeftHandRing1
+mixamorig:LeftHandRing3 <- mixamorig:LeftHandRing2
+mixamorig:LeftHandRing4 <- mixamorig:LeftHandRing3
+mixamorig:LeftHandPinky1 <- mixamorig:LeftHand
+mixamorig:LeftHandPinky2 <- mixamorig:LeftHandPinky1
+mixamorig:LeftHandPinky3 <- mixamorig:LeftHandPinky2
+mixamorig:LeftHandPinky4 <- mixamorig:LeftHandPinky3
+mixamorig:RightShoulder <- mixamorig:Spine2
+mixamorig:RightArm <- mixamorig:RightShoulder
+mixamorig:RightForeArm <- mixamorig:RightArm
+mixamorig:RightHand <- mixamorig:RightForeArm
+mixamorig:RightHandThumb1 <- mixamorig:RightHand
+mixamorig:RightHandThumb2 <- mixamorig:RightHandThumb1
+mixamorig:RightHandThumb3 <- mixamorig:RightHandThumb2
+mixamorig:RightHandThumb4 <- mixamorig:RightHandThumb3
+mixamorig:RightHandIndex1 <- mixamorig:RightHand
+mixamorig:RightHandIndex2 <- mixamorig:RightHandIndex1
+mixamorig:RightHandIndex3 <- mixamorig:RightHandIndex2
+mixamorig:RightHandIndex4 <- mixamorig:RightHandIndex3
+mixamorig:RightHandMiddle1 <- mixamorig:RightHand
+mixamorig:RightHandMiddle2 <- mixamorig:RightHandMiddle1
+mixamorig:RightHandMiddle3 <- mixamorig:RightHandMiddle2
+mixamorig:RightHandMiddle4 <- mixamorig:RightHandMiddle3
+mixamorig:RightHandRing1 <- mixamorig:RightHand
+mixamorig:RightHandRing2 <- mixamorig:RightHandRing1
+mixamorig:RightHandRing3 <- mixamorig:RightHandRing2
+mixamorig:RightHandRing4 <- mixamorig:RightHandRing3
+mixamorig:RightHandPinky1 <- mixamorig:RightHand
+mixamorig:RightHandPinky2 <- mixamorig:RightHandPinky1
+mixamorig:RightHandPinky3 <- mixamorig:RightHandPinky2
+mixamorig:RightHandPinky4 <- mixamorig:RightHandPinky3
+mixamorig:LeftUpLeg <- mixamorig:Hips
+mixamorig:LeftLeg <- mixamorig:LeftUpLeg
+mixamorig:LeftFoot <- mixamorig:LeftLeg
+mixamorig:LeftToeBase <- mixamorig:LeftFoot
+mixamorig:LeftToe_End <- mixamorig:LeftToeBase
+mixamorig:RightUpLeg <- mixamorig:Hips
+mixamorig:RightLeg <- mixamorig:RightUpLeg
+mixamorig:RightFoot <- mixamorig:RightLeg
+mixamorig:RightToeBase <- mixamorig:RightFoot
+mixamorig:RightToe_End <- mixamorig:RightToeBase

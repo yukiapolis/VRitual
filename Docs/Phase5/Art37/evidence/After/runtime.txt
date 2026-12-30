@@ -1,0 +1,3 @@
+AlbatrossWoman_Refined controller=Host_R2 clips=Woman_CrossSeat_Idle state=829543632 hips=(12.38, 0.17, 7.53) sit=True human=True rootMotion=False
+AlbatrossMan_Refined AlbatrossMan_RefinedAvatar Eye_L=2661/Man_Iris,Object_3.004=18507/Man_Complexion
+AlbatrossWoman_Refined AlbatrossWoman_RefinedAvatar bod=20103/Woman_Complexion,Eye_L=2661/Woman_Iris

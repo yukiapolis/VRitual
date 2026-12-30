@@ -1,0 +1,45 @@
+2026-12-30T01:53:03.8683690+01:00 | Unity 6000.0.63f1 | Male | XR Device Simulator 1x | continuous from courtyard spawn to washing only
+[24.289] Warning The tree Grass_02 must use the Nature/Soft Occlusion shader. Otherwise billboarding/lighting will not work correctly.
+[24.289] Warning The tree FlowerMeadow_Orange must use the Nature/Soft Occlusion shader. Otherwise billboarding/lighting will not work correctly.
+[24.289] Warning The tree Flower_Blue_02 must use the Nature/Soft Occlusion shader. Otherwise billboarding/lighting will not work correctly.
+[24.289] Warning The tree Flower_Blue_01 must use the Nature/Soft Occlusion shader. Otherwise billboarding/lighting will not work correctly.
+[24.423] Warning The referenced script on this Behaviour (Game Object '') is missing!
+[24.423] Warning The referenced script on this Behaviour (Game Object 'Light prefab') is missing!
+[24.423] Warning The referenced script on this Behaviour (Game Object '') is missing!
+[24.423] Warning The referenced script on this Behaviour (Game Object 'Light prefab') is missing!
+[24.423] Warning The referenced script on this Behaviour (Game Object '') is missing!
+[24.423] Warning The referenced script on this Behaviour (Game Object 'Light prefab') is missing!
+[24.423] Warning The referenced script on this Behaviour (Game Object '') is missing!
+[24.423] Warning The referenced script on this Behaviour (Game Object 'Light prefab') is missing!
+[24.423] Warning The referenced script on this Behaviour (Game Object '') is missing!
+[24.423] Warning The referenced script on this Behaviour (Game Object 'Light prefab') is missing!
+[24.423] Warning [ButterflySpawn] 未找到父物体的ButterflySpawnArea组件，禁用脚本: Butterfly_02
+[24.423] Warning [ButterflySpawn] 未找到父物体的ButterflySpawnArea组件，禁用脚本: Butterfly_03
+[69.909] Phase 6.1 handoff pass=True through first greeting
+[69.909] Host AlbatrossMan_Refined avatar=AlbatrossMan_RefinedAvatar controller=Npc_男 rendererCount=30
+[69.909] Host AlbatrossWoman_Refined avatar=AlbatrossWoman_RefinedAvatar controller=Host_R2 rendererCount=15
+[69.909] Wash/Conversation2 male=(11.942, 0.001, 8.565) female=(12.095, -0.002, 7.573) clip=Woman_CrossSeat_Idle pose=Sit
+[70.465] Captured 01-seated-hosts.png from Wash/Conversation2
+[72.914] Wash host=0.000 dry=0.000 handError=0.000 participant=0.000
+[72.914] Wash/CollectBasin male=(11.942, 0.001, 8.565) female=(12.095, -0.002, 7.573) clip=Woman_CrossSeat_Idle pose=Sit
+[75.921] Wash host=0.000 dry=0.000 handError=0.000 participant=0.000
+[78.929] Wash host=0.000 dry=0.000 handError=0.000 participant=0.000
+[81.931] Wash host=0.000 dry=0.000 handError=0.000 participant=0.000
+[82.958] Wash/HostWashing male=(11.942, 0.001, 8.565) female=(11.355, 0.011, 8.732) clip=walk.com pose=Sit
+[83.829] Captured 02-wash.png from Wash/HostWashing
+[85.963] Wash host=2.737 dry=0.000 handError=0.011 participant=0.000
+[86.228] Wash/HostDrying male=(11.942, 0.001, 8.565) female=(11.355, 0.011, 8.732) clip=mixamo.com pose=Sit
+[87.584] Captured 03-towel.png from Wash/HostDrying
+[89.234] Wash host=3.002 dry=2.000 handError=0.221 participant=0.000
+[89.693] Wash/PlayerApproach male=(11.942, 0.001, 8.565) female=(11.355, 0.011, 8.732) clip=mixamo.com pose=Sit
+[92.695] Wash host=3.002 dry=2.000 handError=0.055 participant=0.000
+[93.169] Wash/PlayerWashing male=(11.942, 0.001, 8.565) female=(10.631, 0.066, 7.888) clip=walk.com pose=Sit
+[93.972] Captured 04-player-washing.png from Wash/PlayerWashing
+[96.178] Wash host=3.002 dry=2.000 handError=0.055 participant=0.566
+[97.077] Wash/PlayerDrying male=(11.942, 0.001, 8.565) female=(10.631, 0.066, 7.888) clip=mixamo.com pose=Sit
+[100.078] Wash host=3.002 dry=2.000 handError=0.055 participant=0.566
+[100.442] Wash/ReturnBasin male=(11.942, 0.001, 8.565) female=(10.631, 0.066, 7.888) clip=mixamo.com pose=Sit
+[103.449] Wash host=3.002 dry=2.000 handError=0.055 participant=0.566
+[105.101] Bow1/WaitingForWash male=(11.942, 0.001, 8.565) female=(12.611, -0.007, 7.822) clip=mixamo.com pose=Sit
+[105.101] Editor elapsed frame ms after first greeting, incl. captures: N=4784 median=7.09 p95=8.27. Not GPU or headset timing.
+[105.101] RESULT: PASS | Male errors=0 warnings=16 elapsed=107.2s stage=Bow1/WaitingForWash FOCUSED ONLY. Greeting and washing complete. Host wash=3.002 dry=2.000 guest washed=True

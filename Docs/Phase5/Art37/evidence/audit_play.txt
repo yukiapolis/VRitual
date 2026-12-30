@@ -1,0 +1,143 @@
+Assets/Scenes/Diagnostics/OpeningCourtyardPreview.unity play=True dirty=False frame=70 engine=6000.0.63f1
+Renderers=1569 LODGroups=2 activeLOD=0
+LOD levels=5 groups=2 first=场景/lod
+ENV Assets/new/Prefabs/1.fbx filters=1169 LODparent=0
+ENV Assets/new/Prefabs/portal2.fbx filters=26 LODparent=0
+ENV Assets/new/Prefabs/lod.fbx filters=10 LODparent=10
+ENV Assets/new/Prefabs/fountaine.fbx filters=55 LODparent=0
+ENV Assets/EnvironmentStudy/Dunes.asset filters=1 LODparent=0
+Skybox Assets/Lobby/Phase5/Polished/Materials/Court_NightGalaxy.mat#Court_NightGalaxy 431a2c88f724e4289a0cc9013f6eb3bc
+Material Assets/Lobby/Phase5/Polished/Materials/Court_AncientBoulderRubble.mat#Court_AncientBoulderRubble 4819a7357eff44f01b6a4a22d8d7b341 slots=698 shader=Standard
+  _MainTex Assets/Lobby/Phase5/Polished/Textures/KB3D_SOL_AncientBoulderRubble_basecolor_Court1K.png#KB3D_SOL_AncientBoulderRubble_basecolor_Court1K 8701cceec03754623985c52707644a9d 1024x1024 format=RGBA_BC7_SRGB mips=11
+  _BaseMap Assets/Lobby/Phase5/Polished/Textures/KB3D_SOL_AncientBoulderRubble_basecolor_Court1K.png#KB3D_SOL_AncientBoulderRubble_basecolor_Court1K 8701cceec03754623985c52707644a9d 1024x1024 format=RGBA_BC7_SRGB mips=11
+  _BumpMap Assets/Lobby/Phase5/Polished/Textures/KB3D_SOL_AncientBoulderRubble_normal_Court1K.png#KB3D_SOL_AncientBoulderRubble_normal_Court1K b7ac0e8b141824855a2f7cd0cb6b7c18 1024x1024 format=RG_BC5_UNorm mips=11
+Material Assets/Lobby/Phase5/Polished/Materials/Court_BrickworkAncientA.mat#Court_BrickworkAncientA e0810bc32919b4e1cb8bbf858a181102 slots=959 shader=Standard
+  _MainTex Assets/Lobby/Phase5/Polished/Textures/KB3D_SOL_BrickworkAncientA_basecolor_Court1K.png#KB3D_SOL_BrickworkAncientA_basecolor_Court1K 7af112e46860847ea96f252085bc9f71 1024x1024 format=RGBA_BC7_SRGB mips=11
+  _BaseMap Assets/Lobby/Phase5/Polished/Textures/KB3D_SOL_BrickworkAncientA_basecolor_Court1K.png#KB3D_SOL_BrickworkAncientA_basecolor_Court1K 7af112e46860847ea96f252085bc9f71 1024x1024 format=RGBA_BC7_SRGB mips=11
+  _BumpMap Assets/Lobby/Phase5/Polished/Textures/KB3D_SOL_BrickworkAncientA_normal_Court1K.png#KB3D_SOL_BrickworkAncientA_normal_Court1K d0da7ba3db9a5460d854051a2f13bcbf 1024x1024 format=RG_BC5_UNorm mips=11
+Material Assets/Lobby/Phase5/Polished/Materials/Court_TrimStoneSideElementsAncient.mat#Court_TrimStoneSideElementsAncient 1855cbca1b32f4d4eba40d3c453eb99b slots=811 shader=Standard
+  _MainTex Assets/Lobby/Phase5/Polished/Textures/KB3D_SOL_TrimStoneSideElementsAncient_basecolor_Court1K.png#KB3D_SOL_TrimStoneSideElementsAncient_basecolor_Court1K 435671071a6ee41af94ed8c45653d62d 1024x1024 format=RGBA_BC7_SRGB mips=11
+  _BaseMap Assets/Lobby/Phase5/Polished/Textures/KB3D_SOL_TrimStoneSideElementsAncient_basecolor_Court1K.png#KB3D_SOL_TrimStoneSideElementsAncient_basecolor_Court1K 435671071a6ee41af94ed8c45653d62d 1024x1024 format=RGBA_BC7_SRGB mips=11
+  _BumpMap Assets/Lobby/Phase5/Polished/Textures/KB3D_SOL_TrimStoneSideElementsAncient_normal_Court1K.png#KB3D_SOL_TrimStoneSideElementsAncient_normal_Court1K 28c1cf0b62ac6417fb7c4b111bf2c1c2 1024x1024 format=RG_BC5_UNorm mips=11
+Material Assets/Lobby/Phase5/Polished/Materials/Court_BrickworkAncientBigFlat.mat#Court_BrickworkAncientBigFlat df24ef90b596e42d397a789a43b8c2f3 slots=496 shader=Standard
+  _MainTex Assets/Lobby/Phase5/Polished/Textures/KB3D_SOL_BrickworkAncientBigFlat_basecolor_Court2K.png#KB3D_SOL_BrickworkAncientBigFlat_basecolor_Court2K d99b008b55bf74aca92dad11a0fa7a40 2048x2048 format=RGBA_BC7_SRGB mips=12
+  _BaseMap Assets/Lobby/Phase5/Polished/Textures/KB3D_SOL_BrickworkAncientBigFlat_basecolor_Court2K.png#KB3D_SOL_BrickworkAncientBigFlat_basecolor_Court2K d99b008b55bf74aca92dad11a0fa7a40 2048x2048 format=RGBA_BC7_SRGB mips=12
+  _BumpMap Assets/Lobby/Phase5/Polished/Textures/KB3D_SOL_BrickworkAncientBigFlat_normal_Court2K.png#KB3D_SOL_BrickworkAncientBigFlat_normal_Court2K c2a9201337ad34ba4a46bd3cbe2ba0e2 2048x2048 format=RG_BC5_UNorm mips=12
+Material Assets/Lobby/Phase5/Polished/Materials/Court_TrimAncientDecorDetails.mat#Court_TrimAncientDecorDetails f4df9f7b976ee49188c49baff80097e9 slots=35 shader=Standard
+  _MainTex Assets/Lobby/Phase5/Polished/Textures/KB3D_SOL_TrimAncientDecorDetails_basecolor_Court2K.png#KB3D_SOL_TrimAncientDecorDetails_basecolor_Court2K d554a27f67f544f829dc6c165f1fcc23 2048x2048 format=RGBA_BC7_SRGB mips=12
+  _BaseMap Assets/Lobby/Phase5/Polished/Textures/KB3D_SOL_TrimAncientDecorDetails_basecolor_Court2K.png#KB3D_SOL_TrimAncientDecorDetails_basecolor_Court2K d554a27f67f544f829dc6c165f1fcc23 2048x2048 format=RGBA_BC7_SRGB mips=12
+  _BumpMap Assets/Lobby/Phase5/Polished/Textures/KB3D_SOL_TrimAncientDecorDetails_normal_Court2K.png#KB3D_SOL_TrimAncientDecorDetails_normal_Court2K a3af82841107b47e3ad8e807b0b86f7c 2048x2048 format=RG_BC5_UNorm mips=12
+  _EmissionMap Assets/Lobby/Phase5/Polished/Textures/KB3D_SOL_TrimAncientDecorDetails_emissive_Court1K.png#KB3D_SOL_TrimAncientDecorDetails_emissive_Court1K 8c69fc0f7510b4381a9fea82a9370675 1024x1024 format=RGBA_BC7_SRGB mips=11
+Material Assets/Lobby/Phase5/Polished/Materials/Court_NightGalaxy.mat#Court_NightGalaxy 431a2c88f724e4289a0cc9013f6eb3bc slots=0 shader=Skybox/Cubemap
+  _Tex Assets/EnvironmentStudy/NightGalaxy.exr#NightGalaxy 6bd15abdb69997640ad668fffa5206c6 2048x2048 format=RGB_BC6H_UFloat mips=1
+Actor Lobby_Unisex_Test enabled=True humanoid=True validAvatar=True controller=Assets/Lobby/Phase5/Animators/Guide_Phase5_Albatross.controller#Guide_Phase5_Albatross a7cf16444a5b4473f8d3d3d3d4fef5d8 avatar=Assets/Lobby/Assets/UnisexGuide_Refined.fbx#UnisexGuide_RefinedAvatar fad205400d02c42e0a41596025fa0558
+  Skin source=Assets/Lobby/Phase5/Polished/Characters/UnisexGuide_Refined_Court.fbx count=14 enabled=14
+  bod.003 mesh=Assets/Lobby/Phase5/Polished/Characters/UnisexGuide_Refined_Court.fbx#bod.003 d53d6aa5ecc5d433481a0dc29505a46d root=mixamorig:Hips (UnityEngine.Transform) nullBones=0 materials=Assets/Lobby/Materials/UnisexGuide_Skin.mat#UnisexGuide_Skin a03157a2e3a584180b3c9f98d3d70398,Assets/Lobby/Materials/UnisexGuide_Lips.mat#UnisexGuide_Lips fa6b5d6bcf0c74c9696d6e21b44c91d8,Assets/Lobby/Assets/UnisexGuide_Refined.fbx#UnisexGuide_Lips fad205400d02c42e0a41596025fa0558 shapes=Mouth_Open,Mouth_Ooh,Eye_Blink
+  clothePadme.001 mesh=Assets/Lobby/Phase5/Polished/Characters/UnisexGuide_Refined_Court.fbx#clothePadme.001 d53d6aa5ecc5d433481a0dc29505a46d root=mixamorig:Hips (UnityEngine.Transform) nullBones=0 materials=Assets/Lobby/Materials/UnisexGuide_Robe.mat#UnisexGuide_Robe c21ef3fe9575e4b4d8a969bf187477e9 shapes=
+Actor Courtyard_TribalVillagers/Villager_Elder enabled=True humanoid=True validAvatar=True controller=Assets/Lobby/Phase5/Animators/Elder_Phase5_Meditate.controller#Elder_Phase5_Meditate 28af3e5b03d394f479f0addbead3862c avatar=Assets/albatross/Refined/AlbatrossMan_Refined.fbx#AlbatrossMan_RefinedAvatar 02819b6cab9314d7cbd2024f9a5dd7f5
+  Skin source=Assets/albatross/Refined/AlbatrossMan_Refined.fbx count=30 enabled=30
+  clothePadme mesh=Assets/albatross/Refined/AlbatrossMan_Refined.fbx#clothePadme 02819b6cab9314d7cbd2024f9a5dd7f5 root=mixamorig:Hips (UnityEngine.Transform) nullBones=0 materials=Assets/Lobby/Materials/Villager_ElderRobe.mat#Villager_ElderRobe 657878a892aee4551b0ec97780ddfbd5 shapes=
+  pants.001 mesh=Assets/albatross/Refined/AlbatrossMan_Refined.fbx#pants.001 02819b6cab9314d7cbd2024f9a5dd7f5 root=mixamorig:Hips (UnityEngine.Transform) nullBones=0 materials=Assets/albatross/Refined/Materials_v3/Man_Pants_v3.mat#Man_Pants_v3 5a8262092a8774908bf3bd6f75cde97d shapes=
+Actor Courtyard_TribalVillagers/Villager_CompanionA enabled=True humanoid=True validAvatar=True controller=Assets/Lobby/Phase5/Animators/Villager_Phase5_TalkA.controller#Villager_Phase5_TalkA f4ac3f8a0a2a147ff9a664a8725a4fab avatar=Assets/albatross/Refined/AlbatrossWoman_Refined.fbx#AlbatrossWoman_RefinedAvatar 8762d0f9472714f769985656efcdb065
+  Skin source=Assets/Lobby/Phase5/Polished/Characters/AlbatrossWoman_Refined_Court.fbx count=16 enabled=16
+  clothePadme mesh=Assets/Lobby/Phase5/Polished/Characters/AlbatrossWoman_Refined_Court.fbx#clothePadme 254719f2bae1949eda73f0bb3a662a7a root=mixamorig:Hips (UnityEngine.Transform) nullBones=0 materials=Assets/Lobby/Materials/Villager_StargazerRobe.mat#Villager_StargazerRobe 48707013158a14b28a8912514e754771 shapes=
+Actor Courtyard_TribalVillagers/Villager_CompanionB enabled=True humanoid=True validAvatar=True controller=Assets/Lobby/Phase5/Animators/Villager_Phase5_TalkB.controller#Villager_Phase5_TalkB d9f7571c42d5144839710e03dcc861bd avatar=Assets/albatross/Refined/AlbatrossMan_Refined.fbx#AlbatrossMan_RefinedAvatar 02819b6cab9314d7cbd2024f9a5dd7f5
+  Skin source=Assets/Lobby/Phase5/Polished/Characters/AlbatrossMan_Refined_Court.fbx count=30 enabled=30
+  clothePadme mesh=Assets/Lobby/Phase5/Polished/Characters/AlbatrossMan_Refined_Court.fbx#clothePadme 697227a081713470db3968e2959b5a4b root=mixamorig:Hips (UnityEngine.Transform) nullBones=0 materials=Assets/Lobby/Materials/Villager_KeeperRobe.mat#Villager_KeeperRobe 188ac706eef39476dba4ea7ae98ea5ca shapes=
+  pants.001 mesh=Assets/Lobby/Phase5/Polished/Characters/AlbatrossMan_Refined_Court.fbx#pants.001 697227a081713470db3968e2959b5a4b root=mixamorig:Hips (UnityEngine.Transform) nullBones=0 materials=Assets/albatross/Refined/Materials_v3/Man_Pants_v3.mat#Man_Pants_v3 5a8262092a8774908bf3bd6f75cde97d shapes=
+Actor Courtyard_TribalVillagers/Villager_Stargazer enabled=True humanoid=True validAvatar=True controller=Assets/Lobby/Villager_Idle.controller#Villager_Idle 8ecbc560ddbff4d6188ce1faa42f962e avatar=Assets/albatross/Refined/AlbatrossMan_Refined.fbx#AlbatrossMan_RefinedAvatar 02819b6cab9314d7cbd2024f9a5dd7f5
+  Skin source=Assets/albatross/Refined/AlbatrossMan_Refined.fbx count=30 enabled=30
+  clothePadme mesh=Assets/albatross/Refined/AlbatrossMan_Refined.fbx#clothePadme 02819b6cab9314d7cbd2024f9a5dd7f5 root=mixamorig:Hips (UnityEngine.Transform) nullBones=0 materials=Assets/Lobby/Materials/Villager_StargazerRobe.mat#Villager_StargazerRobe 48707013158a14b28a8912514e754771 shapes=
+  pants.001 mesh=Assets/albatross/Refined/AlbatrossMan_Refined.fbx#pants.001 02819b6cab9314d7cbd2024f9a5dd7f5 root=mixamorig:Hips (UnityEngine.Transform) nullBones=0 materials=Assets/albatross/Refined/Materials_v3/Man_Pants_v3.mat#Man_Pants_v3 5a8262092a8774908bf3bd6f75cde97d shapes=
+Script XR Origin (XR Rig)1 LobbyPlayerCollisionGuard enabled=True
+Script Canvas LobbyRolePanelProximity enabled=True
+Script CourtyardOrientation LobbyOrientation enabled=True
+Script CourtyardOrientation CourtyardPolishUI enabled=True
+  selectPanel=Assets/Lobby/Phase5/Polished/UI/SelectPanel.png#SelectPanel 35a17a58e23074bec9e4a9a51b9b848d
+  orientationPanel=Assets/Lobby/Phase5/Polished/UI/RitualOrientationPanel.png#RitualOrientationPanel a186939f6701e4aba9eebf47db49eb2e
+  normal=Assets/Lobby/Phase5/Polished/UI/Button_Normal.png#Button_Normal a2a83bbe3f229465f982627e58844a32
+  highlight=Assets/Lobby/Phase5/Polished/UI/Button_Highlight.png#Button_Highlight 49b78a0e1fc9045a5956e87d3ed72a14
+  pressed=Assets/Lobby/Phase5/Polished/UI/Button_Pressed.png#Button_Pressed dfe482f7255c047b08f4af0a5ef7dd33
+  star=Assets/Lobby/Phase5/Polished/UI/Role_Star.png#Role_Star 010e592d6e8554b32a0b58248053364b
+  ripple=Assets/Lobby/Phase5/Polished/UI/Role_Ripple.png#Role_Ripple 49b24725520da43d79d52ecfbeffe5c4
+Script LobbyPlayerBody LobbyPlayerBody enabled=True
+Script Courtyard_CeremonialMirror LobbyPlanarMirror enabled=True
+Script Lobby_Unisex_Test LobbyGuideBehavior enabled=True
+  humClips.Array.data[0]=Assets/Lobby/Phase5/Polished/Audio/UnisexGuide_Greeting.wav#UnisexGuide_Greeting c666d36c4a2ec4ed4af5faed5e6278e8
+  humClips.Array.data[1]=Assets/Lobby/Phase5/Polished/Audio/UnisexGuide_Cue_02.wav#UnisexGuide_Cue_02 1e99b77266039455db3e4cffae462c65
+  humClips.Array.data[2]=Assets/Lobby/Phase5/Polished/Audio/UnisexGuide_Cue_03.wav#UnisexGuide_Cue_03 ced274eeba8384d158f064817d03b52e
+  attentionClick=Assets/Lobby/Phase5/Polished/Audio/Albatross_AttentionClick.wav#Albatross_AttentionClick cde660b9db1dd4b0e8ce5a801bcc65cc
+  approvalHum=Assets/Lobby/Phase5/Polished/Audio/Albatross_ApprovalHum.wav#Albatross_ApprovalHum 8b11ce908ea074e6cacaade83281581f
+Script Lobby_Unisex_Test LobbySocialPerception enabled=True
+Script Courtyard_TribalVillagers/Villager_Elder LobbyProximityAmbientVoice enabled=True
+  clips.Array.data[0]=Assets/Lobby/Phase5/Polished/Audio/Villager_ElderMeditate_01.wav#Villager_ElderMeditate_01 0b8c968d847ae49839030aa9b555c19d
+  clips.Array.data[1]=Assets/Lobby/Phase5/Polished/Audio/Villager_ElderMeditate_02.wav#Villager_ElderMeditate_02 17c5b407a9eac4b92a06763ac3d49b95
+Script Courtyard_TribalVillagers/Villager_Elder LobbySocialPerception enabled=True
+Script Courtyard_TribalVillagers/Villager_Elder LobbyElderBehavior enabled=True
+Script Courtyard_TribalVillagers/Villager_CompanionA LobbySocialPerception enabled=True
+Script Courtyard_TribalVillagers/Villager_CompanionChatter LobbyVillagerChatter enabled=True
+  clipsA.Array.data[0]=Assets/Lobby/Phase5/Polished/Audio/Villager_FemaleChat_01.wav#Villager_FemaleChat_01 4a46b4b2b2ef34312a4fd19e37323468
+  clipsA.Array.data[1]=Assets/Lobby/Phase5/Polished/Audio/Villager_FemaleChat_02.wav#Villager_FemaleChat_02 f20e0a8d16383422ab783ce5d8ff7190
+  clipsA.Array.data[2]=Assets/Lobby/Phase5/Polished/Audio/Villager_FemaleChat_03.wav#Villager_FemaleChat_03 9d409305ae5f04bcd9d6faef94a5aa31
+  clipsB.Array.data[0]=Assets/Lobby/Phase5/Polished/Audio/Villager_MaleChat_01.wav#Villager_MaleChat_01 6cf856e360d3d4a95aaed4d0e24268b4
+  clipsB.Array.data[1]=Assets/Lobby/Phase5/Polished/Audio/Villager_MaleChat_02.wav#Villager_MaleChat_02 af165d44616b0404eaec74b2800cbaef
+  clipsB.Array.data[2]=Assets/Lobby/Phase5/Polished/Audio/Villager_MaleChat_03.wav#Villager_MaleChat_03 c6afe58a9cbe84424bfc3b798f63a331
+Script Courtyard_TribalVillagers/Villager_Stargazer LobbySocialPerception enabled=True
+Script Courtyard_TribalVillagers/Villager_Stargazer LobbyStargazerBehavior enabled=True
+  voice=Villager_Stargazer [scene/runtime]
+  attentionClick=Assets/Lobby/Phase5/Polished/Audio/Albatross_AttentionClick.wav#Albatross_AttentionClick cde660b9db1dd4b0e8ce5a801bcc65cc
+  approvalHum=Assets/Lobby/Phase5/Polished/Audio/Albatross_ApprovalHum.wav#Albatross_ApprovalHum 8b11ce908ea074e6cacaade83281581f
+Script CourtyardSocialCoordinator LobbySocialCoordinator enabled=True
+Script Courtyard_StarTargets/StarTarget_1_NE LobbyStarTarget enabled=True
+  m_Script=Assets/Scripts/LobbyStarTarget.cs#LobbyStarTarget 8b4c30f1e1e8464298f1db1151b4ad26
+  feedback=StarTarget_1_NE [scene/runtime]
+Script Courtyard_StarTargets/StarTarget_1_NE LobbyStarFeedback enabled=True
+  m_Script=Assets/Scripts/LobbyStarFeedback.cs#LobbyStarFeedback 017609450bc44b74b0c56ee6061e394e
+  glow=Glow [scene/runtime]
+Script Courtyard_StarTargets/StarTarget_2_SSW LobbyStarTarget enabled=True
+  m_Script=Assets/Scripts/LobbyStarTarget.cs#LobbyStarTarget 8b4c30f1e1e8464298f1db1151b4ad26
+  feedback=StarTarget_2_SSW [scene/runtime]
+Script Courtyard_StarTargets/StarTarget_2_SSW LobbyStarFeedback enabled=True
+  m_Script=Assets/Scripts/LobbyStarFeedback.cs#LobbyStarFeedback 017609450bc44b74b0c56ee6061e394e
+  glow=Glow [scene/runtime]
+Script Courtyard_StarTargets/StarTarget_3_ENE LobbyStarTarget enabled=True
+  m_Script=Assets/Scripts/LobbyStarTarget.cs#LobbyStarTarget 8b4c30f1e1e8464298f1db1151b4ad26
+  feedback=StarTarget_3_ENE [scene/runtime]
+Script Courtyard_StarTargets/StarTarget_3_ENE LobbyStarFeedback enabled=True
+  m_Script=Assets/Scripts/LobbyStarFeedback.cs#LobbyStarFeedback 017609450bc44b74b0c56ee6061e394e
+  glow=Glow [scene/runtime]
+Script CourtyardPolishAudio CourtyardPolishAudio enabled=True
+  stargazer=Villager_Stargazer [scene/runtime]
+  demo=Mirror_DemoRipple [scene/runtime]
+  touch=Mirror_PlayerTouchRipple [scene/runtime]
+  opening=Mirror_PortalOpen_GoldResonance [scene/runtime]
+  recover=Mirror_PortalRecover [scene/runtime]
+  ambience=Courtyard_NightAmbience_Loop [scene/runtime]
+Star StarTarget_1_NE feedback=StarTarget_1_NE (LobbyStarFeedback) glow=Glow (UnityEngine.Transform)
+  Star renderer Glow Assets/Lobby/Materials/StarTarget_1_NE_Glow.mat#StarTarget_1_NE_Glow 65c6e9cee036d4452ae8ccbbbedb72c9
+Star StarTarget_2_SSW feedback=StarTarget_2_SSW (LobbyStarFeedback) glow=Glow (UnityEngine.Transform)
+  Star renderer Glow Assets/Lobby/Materials/StarTarget_2_SE_Glow.mat#StarTarget_2_SE_Glow 357366994483041669af88be01966d4f
+Star StarTarget_3_ENE feedback=StarTarget_3_ENE (LobbyStarFeedback) glow=Glow (UnityEngine.Transform)
+  Star renderer Glow Assets/Lobby/Materials/StarTarget_3_NNW_Glow.mat#StarTarget_3_NNW_Glow 626d9b3ffa0f64b338979b9bc6b6a1fa
+Audio Poke Interactions Sample/Push Button Assets/Samples/XR Interaction Toolkit/3.4.0/Starter Assets/DemoAssets/Audio/Button Pop.wav#Button Pop 16fba6d30ed741d4a9fdd6e79ee2f3ac active=False playing=False loop=False 3D=0.00 doppler=1.00
+Audio Lobby_Unisex_Test/Armature/mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:Neck/mixamorig:Head (none) active=True playing=False loop=False 3D=1.00 doppler=0.00
+Audio Courtyard_TribalVillagers/Villager_Elder/Armature/mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:Neck/mixamorig:Head (none) active=True playing=False loop=False 3D=1.00 doppler=0.00
+Audio Courtyard_TribalVillagers/Villager_CompanionA/Armature/mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:Neck/mixamorig:Head (none) active=True playing=True loop=False 3D=1.00 doppler=0.00
+Audio Courtyard_TribalVillagers/Villager_CompanionB/Armature/mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:Neck/mixamorig:Head (none) active=True playing=False loop=False 3D=1.00 doppler=0.00
+Audio Courtyard_TribalVillagers/Villager_Stargazer (none) active=True playing=False loop=False 3D=1.00 doppler=0.00
+Audio CourtyardPolishAudio/Mirror_DemoRipple Assets/Lobby/Phase5/Polished/Audio/Mirror_DemoRipple.wav#Mirror_DemoRipple 7c568cb3533024846965af6d99394395 active=True playing=False loop=False 3D=1.00 doppler=0.00
+Audio CourtyardPolishAudio/Mirror_PlayerTouchRipple Assets/Lobby/Phase5/Polished/Audio/Mirror_PlayerTouchRipple.wav#Mirror_PlayerTouchRipple b0fa9bf456d254de2b9c03ce59cef8b4 active=True playing=False loop=False 3D=1.00 doppler=0.00
+Audio CourtyardPolishAudio/Mirror_PortalOpen_GoldResonance Assets/Lobby/Phase5/Polished/Audio/Mirror_PortalOpen_GoldResonance.wav#Mirror_PortalOpen_GoldResonance 4ea53a499c805445f9a6719a4d2da83d active=True playing=False loop=False 3D=1.00 doppler=0.00
+Audio CourtyardPolishAudio/Mirror_PortalRecover Assets/Lobby/Phase5/Polished/Audio/Mirror_PortalRecover.wav#Mirror_PortalRecover d5cd9ac92e4c74ed988229d3d274307b active=True playing=False loop=False 3D=1.00 doppler=0.00
+Audio CourtyardPolishAudio/Courtyard_NightAmbience_Loop Assets/Lobby/Phase5/Polished/Audio/Courtyard_NightAmbience_Loop.wav#Courtyard_NightAmbience_Loop 8864718abd5ed4939845b281ed6a8d2e active=True playing=True loop=True 3D=0.00 doppler=0.00
+Mirror counts demo=0 touch=0 open=0 recover=0
+Image Canvas/SelectPanel active=True sprite=Assets/Lobby/Phase5/Polished/UI/SelectPanel.png#SelectPanel 35a17a58e23074bec9e4a9a51b9b848d type=Sliced border=(168.00, 168.00, 168.00, 168.00) size=(1000.00, 666.67)
+Image Canvas/SelectPanel/GameObject/Image active=True sprite=Assets/Lobby/Phase5/Polished/UI/Button_Normal.png#Button_Normal a2a83bbe3f229465f982627e58844a32 type=Sliced border=(96.00, 52.00, 96.00, 52.00) size=(304.00, 76.00)
+  SpriteSwap highlighted=Assets/Lobby/Phase5/Polished/UI/Button_Highlight.png#Button_Highlight 49b78a0e1fc9045a5956e87d3ed72a14 pressed=Assets/Lobby/Phase5/Polished/UI/Button_Pressed.png#Button_Pressed dfe482f7255c047b08f4af0a5ef7dd33
+Image Canvas/SelectPanel/GameObject/Image/RoleIcon active=True sprite=Assets/Lobby/Phase5/Polished/UI/Role_Star.png#Role_Star 010e592d6e8554b32a0b58248053364b type=Simple border=(0.00, 0.00, 0.00, 0.00) size=(246.00, 246.00)
+Image Canvas/SelectPanel/GameObject/Image (1) active=True sprite=Assets/Lobby/Phase5/Polished/UI/Button_Normal.png#Button_Normal a2a83bbe3f229465f982627e58844a32 type=Sliced border=(96.00, 52.00, 96.00, 52.00) size=(304.00, 76.00)
+  SpriteSwap highlighted=Assets/Lobby/Phase5/Polished/UI/Button_Highlight.png#Button_Highlight 49b78a0e1fc9045a5956e87d3ed72a14 pressed=Assets/Lobby/Phase5/Polished/UI/Button_Pressed.png#Button_Pressed dfe482f7255c047b08f4af0a5ef7dd33
+Image Canvas/SelectPanel/GameObject/Image (1)/RoleIcon active=True sprite=Assets/Lobby/Phase5/Polished/UI/Role_Ripple.png#Role_Ripple 49b24725520da43d79d52ecfbeffe5c4 type=Simple border=(0.00, 0.00, 0.00, 0.00) size=(246.00, 246.00)
+Image CourtyardOrientation/OrientationPanel active=False sprite=Assets/Lobby/Phase5/Polished/UI/RitualOrientationPanel.png#RitualOrientationPanel a186939f6701e4aba9eebf47db49eb2e type=Sliced border=(168.00, 168.00, 168.00, 168.00) size=(880.00, 520.00)
+Image CourtyardOrientation/OrientationPanel/Continue active=False sprite=Assets/Lobby/Phase5/Polished/UI/Button_Normal.png#Button_Normal a2a83bbe3f229465f982627e58844a32 type=Sliced border=(96.00, 52.00, 96.00, 52.00) size=(468.00, 94.00)
+  SpriteSwap highlighted=Assets/Lobby/Phase5/Polished/UI/Button_Highlight.png#Button_Highlight 49b78a0e1fc9045a5956e87d3ed72a14 pressed=Assets/Lobby/Phase5/Polished/UI/Button_Pressed.png#Button_Pressed dfe482f7255c047b08f4af0a5ef7dd33

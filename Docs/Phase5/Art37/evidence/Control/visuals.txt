@@ -1,0 +1,39 @@
+Unity 6000.0.63f1 visual observer
+[0.000] OpeningCourtyardPreview missingScripts=0
+[15.101] Mirror RT 1024x1024 HMD=(-5.09, 1.91, 0.37)
+[24.230] OpeningRitualPreview missingScripts=9
+[24.971] Man blink closure=0.914
+[26.080] Woman blink closure=0.887
+[45.212] request sit=True
+[46.368] other -> Idle rest=False sit=True hipY=0.169 pos=(12.094, -0.002, 7.573) requestAge=1.156
+[46.675] Idle -> Idle rest=True sit=True hipY=0.169 pos=(12.094, -0.002, 7.573) requestAge=1.463
+[46.675] Live-Sit normalized=35.9773 rest=True
+[50.723] request sit=False
+[50.736] Idle -> Idle rest=False sit=False hipY=0.169 pos=(12.094, -0.002, 7.573) requestAge=0.012
+[51.686] Idle -> other rest=False sit=False hipY=0.942 pos=(12.094, -0.002, 7.573) requestAge=0.962
+[87.443] request sit=True
+[88.604] other -> Idle rest=False sit=True hipY=0.169 pos=(12.001, 0.000, 7.550) requestAge=1.161
+[88.909] Idle -> Idle rest=True sit=True hipY=0.169 pos=(12.001, 0.000, 7.550) requestAge=1.467
+[105.349] request sit=False
+[105.359] Idle -> Idle rest=False sit=False hipY=0.178 pos=(12.001, 0.000, 7.550) requestAge=0.010
+[106.307] Idle -> other rest=False sit=False hipY=0.942 pos=(12.392, -0.006, 7.710) requestAge=0.958
+[187.382] request sit=True
+[188.543] other -> Idle rest=False sit=True hipY=0.169 pos=(12.015, 0.000, 7.582) requestAge=1.161
+[197.695] request sit=False
+[198.650] Idle -> other rest=False sit=False hipY=0.942 pos=(12.015, 0.000, 7.582) requestAge=0.955
+[219.613] request sit=True
+[220.623] request sit=False
+[220.772] other -> Idle rest=False sit=False hipY=0.169 pos=(12.082, -0.001, 7.583) requestAge=0.149
+[221.733] Idle -> other rest=False sit=False hipY=0.942 pos=(12.082, -0.001, 7.583) requestAge=1.110
+[293.927] request sit=True
+[295.083] other -> Idle rest=False sit=True hipY=0.169 pos=(12.083, -0.001, 7.585) requestAge=1.156
+[295.388] Idle -> Idle rest=True sit=True hipY=0.169 pos=(12.083, -0.001, 7.585) requestAge=1.461
+[297.947] request sit=False
+[297.956] Idle -> Idle rest=False sit=False hipY=0.177 pos=(12.083, -0.001, 7.585) requestAge=0.010
+[298.898] Idle -> other rest=False sit=False hipY=0.942 pos=(12.083, -0.001, 7.585) requestAge=0.951
+[336.578] request sit=True
+[337.739] other -> Idle rest=False sit=True hipY=0.169 pos=(12.027, 0.000, 7.604) requestAge=1.161
+[338.041] Idle -> Idle rest=True sit=True hipY=0.169 pos=(12.027, 0.000, 7.604) requestAge=1.464
+[338.099] request sit=False
+[338.108] Idle -> Idle rest=False sit=False hipY=0.176 pos=(12.027, 0.000, 7.604) requestAge=0.008
+[339.053] Idle -> other rest=False sit=False hipY=0.942 pos=(12.027, 0.000, 7.604) requestAge=0.954

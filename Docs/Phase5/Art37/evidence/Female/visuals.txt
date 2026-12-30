@@ -1,0 +1,32 @@
+Unity 6000.0.63f1 visual observer
+[0.000] OpeningCourtyardPreview missingScripts=0
+[15.317] Mirror RT 1024x1024 HMD=(-5.10, 1.91, 0.36)
+[24.478] Missing script x1: 场景 (1)/Directional Light (1) (active=True)
+[24.478] Missing script x1: 场景 (1)/BotanicalGardenJar01 (3)/Point Light (active=False)
+[24.478] Missing script x1: 场景 (1)/Plane (1)/Camera (active=True)
+[24.478] Missing script x1: 场景 (1)/water/Camera (active=False)
+[24.478] Missing script x1: 场景 (1)/natureelement/GameObject/Firefiles (4)/Light prefab (active=False)
+[24.478] Missing script x1: 场景 (1)/natureelement/GameObject/Firefiles (3)/Light prefab (active=False)
+[24.478] Missing script x1: 场景 (1)/natureelement/GameObject/Firefiles (2)/Light prefab (active=False)
+[24.478] Missing script x1: 场景 (1)/natureelement/GameObject/Firefiles (1)/Light prefab (active=False)
+[24.478] Missing script x1: 场景 (1)/natureelement/GameObject/Firefiles/Light prefab (active=False)
+[24.478] OpeningRitualPreview missingScripts=9
+[25.613] Man blink closure=0.889
+[26.714] Woman blink closure=0.866
+[45.279] request sit=True
+[45.610] other -> Down rest=False sit=True hipY=1.001 pos=(12.094, -0.002, 7.573) requestAge=0.331
+[45.909] Live-Down normalized=0.4144 rest=False
+[46.089] Live-Fold normalized=0.6169 rest=False
+[46.431] Down -> Idle rest=False sit=True hipY=0.175 pos=(12.094, -0.002, 7.573) requestAge=1.152
+[46.741] Idle -> Idle rest=True sit=True hipY=0.175 pos=(12.094, -0.002, 7.573) requestAge=1.462
+[47.172] Live-Sit normalized=0.5012 rest=True
+[49.625] Male resting with ownership L=True R=True
+[50.801] request sit=False
+[50.809] Idle -> Idle rest=False sit=False hipY=0.175 pos=(12.094, -0.002, 7.573) requestAge=0.008
+[50.875] Idle -> Up rest=False sit=False hipY=0.173 pos=(12.094, -0.002, 7.573) requestAge=0.074
+[51.239] Live-Up normalized=0.4532 rest=False
+[51.758] Up -> other rest=False sit=False hipY=0.942 pos=(12.094, -0.002, 7.573) requestAge=0.957
+[87.502] request sit=True
+[87.824] other -> Down rest=False sit=True hipY=1.002 pos=(12.001, 0.000, 7.550) requestAge=0.322
+[88.651] Down -> Idle rest=False sit=True hipY=0.175 pos=(12.001, 0.000, 7.550) requestAge=1.149
+[88.959] Idle -> Idle rest=True sit=True hipY=0.175 pos=(12.001, 0.000, 7.550) requestAge=1.457

@@ -1,0 +1,165 @@
+2026-12-30T01:20:55.7763790+01:00 | Unity 6000.0.63f1 | Woman | XR Device Simulator 1x | continuous from courtyard spawn to ExperienceComplete
+[24.080] Warning The tree Grass_02 must use the Nature/Soft Occlusion shader. Otherwise billboarding/lighting will not work correctly.
+[24.080] Warning The tree FlowerMeadow_Orange must use the Nature/Soft Occlusion shader. Otherwise billboarding/lighting will not work correctly.
+[24.080] Warning The tree Flower_Blue_02 must use the Nature/Soft Occlusion shader. Otherwise billboarding/lighting will not work correctly.
+[24.080] Warning The tree Flower_Blue_01 must use the Nature/Soft Occlusion shader. Otherwise billboarding/lighting will not work correctly.
+[24.108] Warning The referenced script on this Behaviour (Game Object '') is missing!
+[24.108] Warning The referenced script on this Behaviour (Game Object 'Light prefab') is missing!
+[24.108] Warning The referenced script on this Behaviour (Game Object '') is missing!
+[24.108] Warning The referenced script on this Behaviour (Game Object 'Light prefab') is missing!
+[24.108] Warning The referenced script on this Behaviour (Game Object '') is missing!
+[24.108] Warning The referenced script on this Behaviour (Game Object 'Light prefab') is missing!
+[24.108] Warning The referenced script on this Behaviour (Game Object '') is missing!
+[24.108] Warning The referenced script on this Behaviour (Game Object 'Light prefab') is missing!
+[24.108] Warning The referenced script on this Behaviour (Game Object '') is missing!
+[24.108] Warning The referenced script on this Behaviour (Game Object 'Light prefab') is missing!
+[24.108] Warning [ButterflySpawn] 未找到父物体的ButterflySpawnArea组件，禁用脚本: Butterfly_03
+[24.108] Warning [ButterflySpawn] 未找到父物体的ButterflySpawnArea组件，禁用脚本: Butterfly_02
+[101.935] Phase 6.1 handoff pass=True through first greeting
+[101.935] Host AlbatrossMan_Refined avatar=AlbatrossMan_RefinedAvatar controller=Npc_男 rendererCount=30
+[101.935] Host AlbatrossWoman_Refined avatar=AlbatrossWoman_RefinedAvatar controller=Host_R2 rendererCount=16
+[101.935] Wash/Conversation2 male=(11.941, 0.001, 8.562) female=(12.001, 0.000, 7.550) clip=Woman_CrossSeat_Idle pose=Crouch
+[102.488] Captured 01-seated-hosts.png from Wash/Conversation2
+[104.936] Wash host=0.000 dry=0.000 handError=0.000 participant=0.000
+[104.936] Wash/CollectBasin male=(11.941, 0.001, 8.562) female=(12.001, 0.000, 7.550) clip=Woman_CrossSeat_Idle pose=Crouch
+[107.937] Wash host=0.000 dry=0.000 handError=0.000 participant=0.000
+[110.938] Wash host=0.000 dry=0.000 handError=0.000 participant=0.000
+[113.849] Wash/HostWashing male=(11.941, 0.001, 8.562) female=(11.355, 0.011, 8.732) clip=walk.com pose=Crouch
+[114.743] Captured 02-wash.png from Wash/HostWashing
+[116.856] Wash host=2.718 dry=0.000 handError=0.005 participant=0.000
+[117.140] Wash/HostDrying male=(11.941, 0.001, 8.562) female=(11.355, 0.011, 8.732) clip=mixamo.com pose=Crouch
+[118.491] Captured 03-towel.png from Wash/HostDrying
+[120.142] Wash host=3.001 dry=2.003 handError=0.226 participant=0.000
+[120.603] Wash/ReturnBasin male=(11.941, 0.001, 8.562) female=(11.355, 0.011, 8.732) clip=mixamo.com pose=Crouch
+[123.604] Wash host=3.001 dry=2.003 handError=0.055 participant=0.000
+[125.729] Bow1/Preparing male=(11.941, 0.001, 8.562) female=(12.612, -0.007, 7.824) clip=mixamo.com pose=Crouch
+[127.795] Bow1/Kneeling male=(11.941, 0.001, 8.562) female=(11.897, 0.002, 7.975) clip=walk.com pose=Crouch
+[131.998] Bow1/Bow1 male=(11.941, 0.001, 8.562) female=(11.897, 0.002, 7.975) clip=walk.com pose=Crouch
+[134.701] Captured 05-first-bow.png from Bow1/Bow1
+[136.202] Bow1/Recover1 male=(11.941, 0.001, 8.562) female=(11.897, 0.002, 7.975) clip=walk.com pose=Crouch
+[140.611] Bow1/Bow2 male=(11.941, 0.001, 8.562) female=(11.897, 0.002, 7.975) clip=walk.com pose=Crouch
+[144.816] Bow1/Recover2 male=(11.941, 0.001, 8.562) female=(11.897, 0.002, 7.975) clip=walk.com pose=Crouch
+[149.228] Bow1/Bow3 male=(11.941, 0.001, 8.562) female=(11.897, 0.002, 7.975) clip=walk.com pose=Crouch
+[153.433] Bow1/Recover3 male=(11.941, 0.001, 8.562) female=(11.897, 0.002, 7.975) clip=walk.com pose=Crouch
+[157.838] Bow1/StandingUp male=(11.941, 0.001, 8.562) female=(11.897, 0.002, 7.975) clip=walk.com pose=Crouch
+[160.840] Meal/WaitingForFirstRitual male=(11.941, 0.001, 8.562) female=(11.897, 0.002, 7.975) clip=walk.com pose=Crouch
+[160.847] Meal/CollectFood male=(11.941, 0.001, 8.562) female=(11.897, 0.002, 7.975) clip=walk.com pose=Crouch
+[162.909] Meal/ReachForFood male=(11.941, 0.001, 8.562) female=(12.608, -0.008, 8.135) clip=walk.com pose=Crouch
+[163.191] Captured 06-table-bowl.png from Meal/ReachForFood
+[163.782] Meal/LiftFood male=(11.941, 0.001, 8.562) female=(12.608, -0.008, 8.135) clip=mixamo.com pose=Crouch
+[166.783] Meal nut=0 crunch=0 handError=0.076 answer= fallback=False
+[169.540] Meal/OfferingFood male=(11.941, 0.001, 8.562) female=(11.347, 0.011, 8.736) clip=walk.com pose=Crouch
+[171.898] Meal/HostEating male=(11.941, 0.001, 8.562) female=(11.347, 0.011, 8.736) clip=mixamo.com pose=Crouch
+[172.039] Captured 07-host-meal.png from Meal/HostEating
+[174.038] Meal/HostResponse male=(11.941, 0.001, 8.562) female=(11.347, 0.011, 8.736) clip=mixamo.com pose=Crouch
+[177.039] Meal nut=1 crunch=1 handError=0.002 answer= fallback=False
+[180.045] Meal nut=1 crunch=1 handError=0.001 answer= fallback=False
+[180.804] Meal/RetractingHand male=(11.941, 0.001, 8.562) female=(11.347, 0.011, 8.736) clip=mixamo.com pose=Crouch
+[182.124] Meal/ReadyForParticipant male=(11.941, 0.001, 8.562) female=(11.347, 0.011, 8.736) clip=mixamo.com pose=Crouch
+[182.136] Meal/HostessReturnToSeat male=(11.941, 0.001, 8.562) female=(11.347, 0.011, 8.736) clip=mixamo.com pose=Crouch
+[185.144] Meal nut=1 crunch=1 handError=0.027 answer= fallback=False
+[188.135] Meal/HostessEating male=(11.941, 0.001, 8.562) female=(12.015, 0.000, 7.582) clip=Woman_CrossSeat_Idle pose=Crouch
+[188.543] Captured 08-seated-serving.png from Meal/HostessEating
+[190.511] Meal/HostessChewing male=(11.941, 0.001, 8.562) female=(12.015, 0.000, 7.582) clip=Woman_CrossSeat_Idle pose=Crouch
+[190.636] Captured 09-seated-meal.png from Meal/HostessChewing
+[192.654] Meal/HostessResponse male=(11.941, 0.001, 8.562) female=(12.015, 0.000, 7.582) clip=Woman_CrossSeat_Idle pose=Crouch
+[195.659] Meal nut=2 crunch=2 handError=0.000 answer= fallback=False
+[195.904] Meal/HostessRetracting male=(11.941, 0.001, 8.562) female=(12.015, 0.000, 7.582) clip=Woman_CrossSeat_Idle pose=Crouch
+[198.421] Meal/PlayerApproach male=(11.941, 0.001, 8.562) female=(12.015, 0.000, 7.582) clip=mixamo.com pose=Crouch
+[201.424] Meal nut=2 crunch=2 handError=0.017 answer= fallback=False
+[203.139] Meal/AwaitFoodReceive male=(11.941, 0.001, 8.562) female=(10.894, 0.069, 8.061) clip=DunXia pose=Crouch
+[203.779] Captured 10-guest-walnut.png from Meal/AwaitFoodReceive
+[204.648] Meal/AwaitPieceAtMouth male=(11.941, 0.001, 8.562) female=(10.894, 0.069, 8.061) clip=DunXia pose=Crouch
+[205.643] Meal/PlayerChewing male=(11.941, 0.001, 8.562) female=(10.894, 0.069, 8.061) clip=DunXia pose=Crouch
+[207.795] Meal/AwaitPlayerResponse male=(11.941, 0.001, 8.562) female=(10.894, 0.069, 8.061) clip=DunXia pose=Crouch
+[209.715] Meal/PlayerAcknowledged male=(11.941, 0.001, 8.562) female=(10.894, 0.069, 8.061) clip=DunXia pose=Crouch
+[211.632] Meal/ReturnFood male=(11.941, 0.001, 8.562) female=(10.894, 0.069, 8.061) clip=mixamo.com pose=Crouch
+[214.639] Meal nut=3 crunch=3 handError=0.042 answer=Nod fallback=False
+[215.255] Meal/LowerFood male=(11.941, 0.001, 8.562) female=(12.612, -0.008, 8.136) clip=walk.com pose=Crouch
+[218.262] Meal nut=3 crunch=3 handError=0.016 answer=Nod fallback=False
+[220.114] Bow2/WaitingForMeal male=(11.941, 0.001, 8.562) female=(12.082, -0.001, 7.583) clip=Woman_CrossSeat_Down pose=Crouch
+[220.114] Meal nuts=3 crunch=3 responses=1 via=Nod left=False docked=True
+[220.123] Bow2/Preparing male=(11.941, 0.001, 8.562) female=(12.082, -0.001, 7.583) clip=Woman_CrossSeat_Down pose=Crouch
+[223.314] Bow2/Kneeling male=(11.941, 0.001, 8.562) female=(11.883, 0.002, 7.976) clip=walk.com pose=Crouch
+[227.526] Bow2/Bow1 male=(11.941, 0.001, 8.562) female=(11.883, 0.002, 7.976) clip=walk.com pose=Crouch
+[230.230] Captured 11-second-bow.png from Bow2/Bow1
+[231.745] Bow2/Recover1 male=(11.941, 0.001, 8.562) female=(11.883, 0.002, 7.976) clip=walk.com pose=Crouch
+[236.151] Bow2/Bow2 male=(11.941, 0.001, 8.562) female=(11.883, 0.002, 7.976) clip=walk.com pose=Crouch
+[240.371] Bow2/Recover2 male=(11.941, 0.001, 8.562) female=(11.883, 0.002, 7.976) clip=walk.com pose=Crouch
+[244.772] Bow2/Bow3 male=(11.941, 0.001, 8.562) female=(11.883, 0.002, 7.976) clip=walk.com pose=Crouch
+[248.975] Bow2/Recover3 male=(11.941, 0.001, 8.562) female=(11.883, 0.002, 7.976) clip=walk.com pose=Crouch
+[253.395] Bow2/StandingUp male=(11.941, 0.001, 8.562) female=(11.883, 0.002, 7.976) clip=walk.com pose=Crouch
+[256.396] Warning [SecondRitual] Long crown release (2.82s). Review seat and bow spacing.
+[256.396] Drink/WaitingForSecondRitual male=(11.941, 0.001, 8.562) female=(11.883, 0.002, 7.976) clip=walk.com pose=Crouch
+[256.406] Drink/CollectCup male=(11.941, 0.001, 8.562) female=(11.883, 0.002, 7.976) clip=walk.com pose=Crouch
+[258.416] Drink/GraspTableCup male=(11.941, 0.001, 8.562) female=(12.609, -0.008, 8.135) clip=walk.com pose=Crouch
+[259.848] Drink/CarryingCup male=(11.941, 0.001, 8.562) female=(12.609, -0.008, 8.135) clip=mixamo.com pose=Crouch
+[262.860] Cup center=(11.436, 0.991, 8.920) handError=0.002 rimError=0.000 sip=0.000 lower=0.000
+[265.204] Drink/HostOffering male=(11.941, 0.001, 8.562) female=(11.349, 0.011, 8.737) clip=walk.com pose=Crouch
+[267.611] Drink/HostDrinking male=(11.941, 0.001, 8.562) female=(11.349, 0.011, 8.737) clip=mixamo.com pose=Crouch
+[268.116] Captured 12-host-cup.png from Drink/HostDrinking
+[269.629] Drink/HostRetracting male=(11.941, 0.001, 8.562) female=(11.349, 0.011, 8.737) clip=mixamo.com pose=Crouch
+[271.228] Drink/PlayerApproach male=(11.941, 0.001, 8.562) female=(11.349, 0.011, 8.737) clip=mixamo.com pose=Crouch
+[274.234] Cup center=(10.502, 1.049, 8.304) handError=0.005 rimError=0.007 sip=0.000 lower=0.000
+[274.560] Drink/PresentPlayerCup male=(11.941, 0.001, 8.562) female=(10.877, 0.068, 8.120) clip=DunXia pose=Crouch
+[275.011] Drink/AwaitCupReceive male=(11.941, 0.001, 8.562) female=(10.877, 0.068, 8.120) clip=DunXia pose=Crouch
+[275.301] Captured 13-guest-cup.png from Drink/AwaitCupReceive
+[275.844] Drink/PlayerHoldingCup male=(11.941, 0.001, 8.562) female=(10.877, 0.068, 8.120) clip=DunXia pose=Crouch
+[278.483] Drink/AwaitCupAtMouth male=(11.941, 0.001, 8.562) female=(11.107, 0.071, 8.101) clip=walk.com pose=Crouch
+[279.926] Drink/AwaitCupLowered male=(11.941, 0.001, 8.562) female=(11.107, 0.071, 8.101) clip=mixamo.com pose=Crouch
+[279.926] SipHold=0.603
+[281.333] Drink/ReturningForPlayerCup male=(11.941, 0.001, 8.562) female=(11.107, 0.071, 8.101) clip=mixamo.com pose=Crouch
+[282.368] Drink/AwaitCupReturnPose male=(11.941, 0.001, 8.562) female=(10.916, 0.069, 8.085) clip=walk.com pose=Crouch
+[282.380] Drink/TakingCupBack male=(11.941, 0.001, 8.562) female=(10.916, 0.069, 8.085) clip=walk.com pose=Crouch
+[282.380] LowerHold=0.355
+[282.444] Captured 14-cup-return.png from Drink/TakingCupBack
+[283.103] Drink/PlayerFinished male=(11.941, 0.001, 8.562) female=(10.916, 0.069, 8.085) clip=DunXia pose=Crouch
+[283.510] Drink/PlayerRetracting male=(11.941, 0.001, 8.562) female=(10.916, 0.069, 8.085) clip=DunXia pose=Crouch
+[285.879] Drink/ReturnCup male=(11.941, 0.001, 8.562) female=(10.916, 0.069, 8.085) clip=mixamo.com pose=Crouch
+[288.884] Cup center=(12.881, 0.972, 7.949) handError=0.000 rimError=0.007 sip=0.603 lower=0.355
+[289.451] Drink/LowerCup male=(11.941, 0.001, 8.562) female=(12.612, -0.008, 8.136) clip=walk.com pose=Crouch
+[292.454] Cup center=(13.062, 0.985, 8.162) handError=0.002 rimError=0.007 sip=0.603 lower=0.355
+[294.293] Talk/WaitingForDrink male=(11.941, 0.001, 8.562) female=(12.083, -0.001, 7.584) clip=Woman_CrossSeat_Down pose=Crouch
+[294.300] Talk/Conversation3 male=(11.941, 0.001, 8.562) female=(12.083, -0.001, 7.584) clip=Woman_CrossSeat_Down pose=Crouch
+[294.906] Captured 15-conversation-three.png from Talk/Conversation3
+[297.305] Bow3/Preparing male=(11.941, 0.001, 8.562) female=(12.083, -0.001, 7.584) clip=Woman_CrossSeat_Idle pose=Crouch
+[300.484] Bow3/Kneeling male=(11.941, 0.001, 8.562) female=(11.883, 0.002, 7.976) clip=walk.com pose=Crouch
+[304.693] Bow3/Bow1 male=(11.941, 0.001, 8.562) female=(11.883, 0.002, 7.976) clip=walk.com pose=Crouch
+[307.394] Captured 16-third-bow.png from Bow3/Bow1
+[308.899] Bow3/Recover1 male=(11.941, 0.001, 8.562) female=(11.883, 0.002, 7.976) clip=walk.com pose=Crouch
+[313.308] Bow3/Bow2 male=(11.941, 0.001, 8.562) female=(11.883, 0.002, 7.976) clip=walk.com pose=Crouch
+[317.517] Bow3/Recover2 male=(11.941, 0.001, 8.562) female=(11.883, 0.002, 7.976) clip=walk.com pose=Crouch
+[321.924] Bow3/Bow3 male=(11.941, 0.001, 8.562) female=(11.883, 0.002, 7.976) clip=walk.com pose=Crouch
+[326.137] Bow3/Recover3 male=(11.941, 0.001, 8.562) female=(11.883, 0.002, 7.976) clip=walk.com pose=Crouch
+[330.549] Bow3/StandingUp male=(11.941, 0.001, 8.562) female=(11.883, 0.002, 7.976) clip=walk.com pose=Crouch
+[333.560] Warning [ThirdRitual] Long crown release (2.82s). Review seat and bow spacing.
+[333.560] Bow3/Returning male=(11.941, 0.001, 8.562) female=(11.883, 0.002, 7.976) clip=walk.com pose=Crouch
+[337.430] Farewell/WaitingForThirdRitual male=(11.941, 0.001, 8.562) female=(12.028, 0.000, 7.602) clip=Woman_CrossSeat_Idle pose=Crouch
+[337.459] Farewell/HostApproach male=(11.941, 0.001, 8.562) female=(12.028, 0.000, 7.602) clip=Woman_CrossSeat_Idle pose=Crouch
+[340.459] Farewell reach= feet=0.000/0.000
+[341.051] Farewell/AwaitStanding male=(11.941, 0.001, 8.562) female=(11.013, 0.069, 8.054) clip=walk.com pose=Crouch
+[341.671] Captured 17-farewell.png from Farewell/AwaitStanding
+[343.498] Farewell/StandingConfirmed male=(11.941, 0.001, 8.562) female=(11.013, 0.069, 8.054) clip=mixamo.com pose=Stand
+[345.164] Farewell/FootGreeting male=(11.941, 0.001, 8.562) female=(11.013, 0.069, 8.054) clip=mixamo.com pose=Stand
+[348.167] Farewell reach= feet=0.000/0.000
+[351.172] Farewell reach= feet=0.024/0.198
+[354.173] Farewell reach= feet=0.110/0.274
+[355.708] Farewell/MakingRoomForPlayer male=(11.941, 0.001, 8.562) female=(10.418, 0.064, 7.525) clip=mixamo.com pose=Stand
+[358.708] Farewell reach= feet=0.110/0.274
+[358.883] Farewell/AwaitSitting male=(11.941, 0.001, 8.562) female=(10.932, 0.069, 8.039) clip=walk.com pose=Stand
+[361.886] Farewell reach= feet=0.110/0.274
+[362.095] Departure/WaitingForFarewell male=(11.941, 0.001, 8.562) female=(10.932, 0.069, 8.039) clip=mixamo.com pose=Crouch
+[362.103] Departure/HostsStanding male=(11.941, 0.001, 8.562) female=(10.932, 0.069, 8.039) clip=mixamo.com pose=Crouch
+[363.307] Departure/CollectItems male=(11.941, 0.001, 8.562) female=(10.932, 0.069, 8.039) clip=mixamo.com pose=Crouch
+[363.911] Captured 18-departure.png from Departure/CollectItems
+[369.648] Departure/FemaleLeaving male=(12.292, -0.005, 12.122) female=(12.613, -0.008, 8.157) clip=mixamo.com pose=Crouch
+[375.981] Departure/EndingPause male=(12.292, -0.005, 12.122) female=(13.184, -0.006, 12.123) clip=- pose=Crouch
+[376.587] Captured 19-after-exits.png from Departure/EndingPause
+[378.983] Departure/ExperienceComplete male=(12.292, -0.005, 12.122) female=(13.184, -0.006, 12.123) clip=- pose=Crouch
+[378.983] Ending wash=False observed=True hostWash=3.00s dry=2.00s
+[378.983] Bows=3/3/3 contacts=3/3/3 restored=True/True/True
+[378.983] Meal fallbackSent=False nodInput=True drink=1 skipped=False completed=1 packed=True
+[378.983] Greeting=1 farewell=1 contact=2.008s maleExit=374.693 femaleExit=381.594 complete=1
+[378.983] Measured during host serving phases incl. hand approach, peak deviations (m): washing=0.353 cupHand=0.072 rim=0.007
+[378.983] Editor elapsed frame ms after first greeting, incl. captures: N=32444 median=7.93 p95=12.06. Not GPU or headset timing.
+[378.983] RESULT: PASS | Woman errors=0 warnings=18 elapsed=380.4s stage=Departure/ExperienceComplete Continuous XR Simulator 1x from spawn through ordered host exits

@@ -1,0 +1,23 @@
+[+0.00s | sim=0.00s] === Phase 5 Acceptance Run: boy_1x | timeScale=1 | captureFPS=0 ===
+[+0.03s | sim=0.00s] Spawn verified: rig=(20.00, 1.70, 0.00) guide=(-6.78, 0.21, 1.45) dist=26.86m
+[+0.03s | sim=0.00s] STATE -> SelectRole
+[+1.13s | sim=0.31s] Role selected via XR ray (hit=True): Male
+[+1.18s | sim=0.31s] STATE -> CalibrateStanding
+[+1.83s | sim=1.01s] Calibration confirmed via XR ray (hit=True): standingHeight=1.700m
+[+1.83s | sim=1.01s] STATE -> WalkToMirror
+[+16.52s | sim=15.66s] STATE -> ObserveMirror
+[+18.67s | sim=17.86s] STATE -> ReengageGuide
+[+19.03s | sim=18.21s] Guide re-engaged via Facing -> Demonstrate
+[+19.03s | sim=18.21s] STATE -> WatchDemoAndTouch
+[+22.00s | sim=21.18s] Contact hand=right
+[+23.65s | sim=22.78s] STATE -> EnterPortalByStick
+[+24.40s | sim=23.59s] Stick neutral for 0.803s, pushing forward from depth=0.610m
+[+24.42s | sim=23.60s] Virtual stick entry triggered Step.Loading cleanly! depth=0.548m
+[+24.42s | sim=23.60s] STATE -> WaitRitualScene
+[+26.25s | sim=24.42s] SceneLoaded: Assets/Scenes/Diagnostics/OpeningRitualPreview.unity (loadCount=1) role=Male standingHeight=1.700 calibrated=True
+[+28.46s | sim=26.28s] Ritual Arrival fade-in complete! Stage=AwaitHostSeat Role=Male Calibrated=True Height=1.700m
+[+29.42s | sim=27.29s] RESULT: PASS | Continuous Male Spawn->Ritual complete! walk=27.4m loads=1 errors=0
+[+29.42s | sim=27.29s] Metrics: walkDist=27.41m rayRole=True rayCalib=True loadCount=1 consoleErrors=0
+[+29.42s | sim=27.29s] GuidePhases: Notice=True Look=True Lead=True Check=True Aside=True Watch=True
+[+29.42s | sim=27.29s] MirrorFlow: Observe=True Demo=True AwaitTouch=True Opening=True Open=True Loading=True
+[+29.42s | sim=27.29s] MirrorVFX: maxBlend=1.000 maxGlow=1.000 motesPlayed=True minBlendAfterLeave=1.000 motesStopped=False

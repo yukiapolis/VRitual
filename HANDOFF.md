@@ -1,19 +1,26 @@
 <!-- HANDOFF_STATE
 TURN: YUKI
-SEQ: 35
-PHASE: 5.1
-STATUS: EDITOR_ACCEPTANCE_PASSED
-BATCH: Continuous Boy, Girl and courtyard edge tests passed. Physical headset validation pending.
+SEQ: 37
+PHASE: 6.1
+STATUS: ART37_R3_FOCUSED
+BATCH: Moonlit dunes, B/R2 hosts, cross-seat and R3 host clothes. Focused XR checks only for the latest revision. Stargazer kept original. Headset and full batch pending.
 UNITY_LOCK: FREE
 UPDATED_BY: CODEX
-UPDATED_AT: 2026-12-29 23:25
+UPDATED_AT: 2026-12-30 01:57
 -->
 
 # VRitual Multi-Agent Handoff Log
 
-> **Active SSD root** `/Users/yuki/Projects/VRitual-Animation-new-` · `phase5-mirror-vfx-v1`
+> **Active SSD root** `/Users/yuki/Projects/VRitual-Animation-new-` · `phase6-1-first-greeting`
 >
 > **Unity 6000.0.63f1** · Built-in Render Pipeline · OpeningCourtyardPreview → OpeningRitualPreview
+
+## SEQ 37 · 月光沙丘、R2 盘坐与 Contact R3
+
+- [接入与验收](Docs/Phase5/Art37_Integration.md) · [Unity 原图](Docs/Phase5/Art37/index.html) · [会话 B 其余 13 项](Docs/Phase5/OtherAssets.md) · [短测和完整回归](Tools/Art37/README.md)
+- 正式场景和庭院的序列化文件未改。编辑态仍显示原资源。加载时按场景路径替换庭院沙丘和正式主人可见网格。男用 B，女用 R2 身体和 CrossSeat 动作。两位主人各使用两件 R3 衣裤。只校准男主人休息手势，保留原业务目标优先级。观星者试穿露肤，未启用 S。
+- Yuki 要求按修改项复测，多项合批后再走完整流程。本轮新版范围为 173 条逻辑断言、庭院边界与共同观星、女线 1× 至首次问候、男线 1× 至洗手擦手。完整女线首版及旧主人对照见报告。下一批补两线至 ExperienceComplete 和头显 72/90 Hz。保持现有缺脚本、材质和俯身警告可见。
+- 关闭 Play Mode 后可在 Assets/Resources/Art37/Hosts.asset 按角色关掉 R3 或恢复原动画。现场留在 OpeningCourtyardPreview，未占用 Unity。接手前已有 Phase 5／6.1 和离线资产改动另存于当前工作区，不包含在本次提交。
 
 ## SEQ 35 · 庭院连续验收
 

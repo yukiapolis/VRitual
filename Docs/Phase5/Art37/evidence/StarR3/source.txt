@@ -1,0 +1,36 @@
+Independent preview Assets/Scenes/Diagnostics/OpeningCourtyardPreview.unity / Villager_Stargazer, R3=True, avatar=AlbatrossMan_RefinedAvatar
+Scene controller=Villager_Idle, idle=mixamo.com, rise=Stargazer_Rise 30fps, 4.40000s
+F001..F133 = Contact_R3/Checks/S_test.csv numbering; Unity clip frame = F - 1.
+Rise and Reverse are standalone Humanoid Playable stress tests using the SAME Rise clip. Reverse is not a Return state.
+Views track pelvis/chest; non-actor renderers hidden. No runtime IK, pointing, open-palm, floor, or state transition claims.
+Body Body v=3178 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+clothePadme S_clothePadme v=2215 Assets/Art37/ContactR3/S_clothePadme.asset
+Drape Man Drape Man v=5006 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Eye_L Eye_L v=2661 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Eye_R Eye_R v=2661 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+eyelashes.002 eyelashes.002 v=28 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+eyelashes.004 eyelashes.004 v=28 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_2 Object_2 v=2644 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_3 Object_3 v=8 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_3.001 Object_3.001 v=8 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_3.002 Object_3.002 v=31 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_3.003 Object_3.003 v=31 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_3.004 Object_3.004 v=18018 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_3.005 Object_3.005 v=201 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_3.006 Object_3.006 v=201 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_3.007 Object_3.007 v=119 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_3.008 Object_3.008 v=10 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_3.009 Object_3.009 v=10 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_3.010 Object_3.010 v=60 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_3.011 Object_3.011 v=60 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_3.012 Object_3.012 v=77 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_3.013 Object_3.013 v=77 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_3.014 Object_3.014 v=73 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_3.015 Object_3.015 v=168 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_3.016 Object_3.016 v=60 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_3.020 Object_3.020 v=132 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_3.021 Object_3.021 v=140 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_11.124 Object_11.124 v=114 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+Object_11.126 Object_11.126 v=114 Assets/albatross/Refined/AlbatrossMan_Refined.fbx
+pants.001 S_pants.001 v=3255 Assets/Art37/ContactR3/S_pants.001.asset
+Captures/Art37/StarR3/ Rise 133 + Reverse 133 samples; 54 PNGs; scene controller Villager_Idle

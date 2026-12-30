@@ -1,0 +1,15 @@
+Samples=133
+Actor Villager_Stargazer; Body vs pants.001 and clothePadme; hem triangles=494/2919; shoe parts=2
+pants.001 vertex samples=251 mean error (m) rotation+translation=0.000000 scaled=0.085917
+clothePadme vertex samples=171 mean error (m) rotation+translation=0.000000 scaled=0.058135
+Body vertex samples=245 mean error (m) rotation+translation=0.000000 scaled=0.080253
+Object_11.124 vertex samples=9 mean error (m) rotation+translation=0.000000 scaled=0.115435
+Object_11.126 vertex samples=9 mean error (m) rotation+translation=0.000000 scaled=0.111301
+Strict transverse triangle pairs, 2 micrometre tolerance, not visible holes or depth. First eight categories partition body_pants by summed weights. Pelvis core = trunk/thigh within 18 cm of Hips. Foot/ankle includes shin within 14 cm of ankle.
+Arm/palm/finger diagnostics overlap, any vertex dominant weight. Arms include shoulder, palm and fingers. Hem = all three bind vertices below female 1.1455 or male 1.18637 metres using inferred upright axis. Check nonzero hem count before interpreting hem subsets.
+Metres. Root/hips/sole/seat heights in world Y. Sole minimum of foot/toe vertices and enabled shoes. Seat minimum of hips-dominant trousers vertices. Ground and seat gaps require explicit FloorY and SeatY. Object_67 vertex centroid to wrists, identity not assumed.
+L/R coordinates relative to hips in world axes. Palm = midpoint index/little proximal. Vertical surface projections take topmost ipsilateral thigh-weighted trousers, topmost hem and bottom hand skin within 65 mm of palm. Signed gap + above, NaN unavailable. Thigh fraction along top leg XZ from hip joint to knee, axis distance to segment in XZ.
+pelvisCore	otherTrunkThigh	footAnkle	shin	arm	palm	finger	other	body_pants	robe_pants	hem_pants	arms_robe	arms_hem	fingers_robe	palms_robe	arms_pants	fingers_pants	palms_pants
+Affected frames: 59,65,0,74,42,26,67,0,121,133,133,133,100,51,22,97,68,27
+Peak pair counts: 313,287,0,214,172,100,192,0,784,972,374,393,230,211,68,302,198,142
+Total pair counts: 11683,7462,0,10448,2710,1125,6775,0,40203,44263,19404,20379,8375,5097,446,10633,6978,1589

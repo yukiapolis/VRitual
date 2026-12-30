@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>月光沙丘与仪式初见 · VRitual 37</title>
+<style>
+:root{color-scheme:dark;--base:#081416;--paper:#eef3ed;--muted:#acbfbd;--jade:#95d3c4;--gold:#e5c28a;--hair:#294144;--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--paper);background:radial-gradient(ellipse at 82% 0%,#13413f60,transparent 58rem),linear-gradient(180deg,#0b1924,transparent 54rem),var(--base);font:16px/1.7 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+a:focus-visible,input:focus-visible+span{outline:2px solid var(--gold);outline-offset:3px}
+a:hover{color:var(--gold)}
+h1,h2,h3,p,figure,fieldset{margin:0}
+h1,h2{font-family:var(--serif);font-weight:600;line-height:1.28}
+h1{font-size:clamp(1.86rem,4.4vw,4.35rem);letter-spacing:.045em}
+h2{font-size:clamp(1.55rem,2.4vw,2.4rem);letter-spacing:.04em}
+h3{font-size:1.06rem;font-weight:550;letter-spacing:.02em}
+.wrap{width:min(92%,1456px);margin-inline:auto}
+header{padding:clamp(32px,5vw,68px) 0 clamp(22px,3vw,40px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+header .emblem{width:clamp(125px,18%,230px);color:var(--gold);flex:none}
+.eyebrow,.kind,.num,.meta,.tag{font:500 12px/1.6 ui-monospace,"SFMono-Regular",Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.eyebrow{display:flex;gap:1em;align-items:center;color:var(--gold);letter-spacing:.18em;margin-bottom:17px}
+.eyebrow::before{content:"";width:2.6em;height:1px;background:currentColor}
+header p,.intro,.note{color:var(--muted);max-width:57em;text-wrap:pretty}
+header p{margin-top:15px}
+.bar{position:sticky;z-index:2;top:0;background:#081618f7;border-block:1px solid var(--hair)}
+.tools,nav,.view{display:flex;align-items:center}
+.tools{justify-content:space-between;gap:20px;min-height:62px}
+nav{gap:clamp(16px,2vw,32px);max-width:100%;overflow:auto;white-space:nowrap;scrollbar-width:thin}
+nav a{font-size:.92rem;padding:13px 0}
+nav .num{color:var(--jade);font-size:11px;margin-right:6px}
+.view{display:none;border:1px solid #3b5758;padding:3px;border-radius:6px;gap:2px;white-space:nowrap;flex-shrink:0}
+.view label{cursor:pointer;position:relative}
+.view input,.sr{position:absolute;width:1px;height:1px;opacity:0}
+.view span{display:block;color:var(--muted);font-size:.8rem;padding:5px 13px;border-radius:3px}
+.view label:hover span{color:white;background:#1a3033}
+.view input:checked+span{background:#aedbce;color:#0b2524;font-weight:600}
+@supports selector(body:has(input:checked)){
+ .view{display:flex}
+ body:has(#old:checked) .pair .after,body:has(#new:checked) .pair .before{display:none}
+ body:has(#old:checked) .pair,body:has(#new:checked) .pair{grid-template-columns:1fr}
+ body:has(#old:checked) .pair figure,body:has(#new:checked) .pair figure{max-width:var(--wide);width:100%;margin-inline:auto}
+}
+section{padding:clamp(32px,4vw,65px) 0 clamp(50px,5vw,80px);scroll-margin-top:58px}
+section+section{border-top:1px solid var(--hair)}
+.title{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.kind{font-size:13px;color:var(--jade);letter-spacing:.06em}
+.title .num{color:var(--gold);font-size:1.02rem;align-self:center}
+.intro{margin:12px 0 0;font-size:.96rem}
+.group{margin-top:clamp(22px,2.5vw,40px)}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:11px}
+.meta{color:#91aba9;letter-spacing:.04em;flex:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px clamp(14px,1.8vw,26px)}
+.triptych{grid-template-columns:repeat(3,minmax(0,1fr))}
+figure{min-width:0}
+figure a{display:block;position:relative;cursor:zoom-in;background:#0d2224;border-radius:6px}
+figure a::after{position:absolute;inset:0;content:"";border:1px solid #f1e2c32e;border-radius:inherit;pointer-events:none}
+figure a:hover::after{border-color:var(--gold)}
+img{display:block;width:100%;height:auto;border-radius:inherit}
+figcaption{display:flex;gap:10px;justify-content:space-between;align-items:baseline;margin-top:8px;font-size:.91rem;color:#c3d0cc}
+figcaption::after{content:"原图 ↗";font-size:.76rem;color:#94aba9;white-space:nowrap}
+.tag{color:var(--jade)}
+.after .tag{color:var(--gold)}
+.note{margin-top:16px;font-size:.91rem;padding-left:14px;border-left:2px solid #b19363}
+footer{padding:22px 0 42px;border-top:1px solid var(--hair);display:flex;justify-content:space-between;gap:16px;color:var(--muted);font-size:.86rem}
+footer a{color:var(--gold);white-space:nowrap}
+@media(max-width:980px){
+ .tools{flex-wrap:wrap;gap:0;justify-content:center;padding-bottom:8px}
+ nav{width:100%;justify-content:space-between}
+ nav a{padding:10px 0}
+ section{scroll-margin-top:94px}
+ .triptych{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .view span{padding:4px 20px}
+}
+@media(max-width:680px){
+ header .emblem{display:none}
+ .title{gap:6px 12px}
+ .kind{flex-basis:100%}
+ .intro,header p{font-size:.91rem}
+ .grid{grid-template-columns:minmax(0,1fr);gap:16px}
+ .row h3{font-size:1rem}
+ .meta{font-size:11px}
+ .num{font-size:11px}
+ nav .num{display:none}
+ .tag{font-size:11px}
+ figure a{border-radius:4px}
+ figcaption{margin-top:5px}
+ nav{gap:18px}
+}
+@media print{
+ body{background:white;color:#162120}
+ header .emblem,.bar,footer a,figcaption::after{display:none}
+ .wrap{width:100%}
+ .group,figure{break-inside:avoid}
+ header p,.intro,.note,.meta,.kind,.num,.tag,.after .tag,figcaption{color:#364541}
+ section{padding-block:20px}
+ .pair{grid-template-columns:1fr 1fr!important}
+ .pair figure{display:block!important}
+}
+</style>
+</head>
+<body id="top">
+<header class="wrap">
+ <div><div class="eyebrow">VRITUAL &nbsp; / &nbsp; ART 37</div>
+ <h1>月光沙丘与仪式初见</h1>
+ <p>从庭院出生点到男女主人同框，共 77 张 Unity 原图。点击画面可在新标签页查看原始尺寸。</p></div>
+ <svg class="emblem" viewBox="0 0 210 150" fill="none" stroke="currentColor" aria-hidden="true">
+ <circle cx="105" cy="74" r="67" opacity=".32"/><circle cx="105" cy="74" r="60" opacity=".15"/>
+ <path d="M75 77V58a30 30 0 1 1 60 0v41M82 81V58a23 23 0 1 1 46 0v39" stroke-width="1.25"/>
+ <path d="M14 85Q50 64 105 93T198 89M25 92Q60 77 103 100T186 98M39 99Q70 89 101 106T175 107M57 107Q74 99 100 113T158 116" stroke="#8ac4b9"/>
+ <path d="M105 43Q106 56 115 56Q106 57 105 70Q104 57 95 56Q104 55 105 43Z" fill="currentColor"/>
+ <path d="M54 50h10m-5-5v10m88 11h10m-5-5v10m35-41v14m-7-7h14m-183 21h9m-4.5-4.5v9"/>
+ </svg>
+</header>
+<div class="bar"><div class="wrap tools">
+<nav aria-label="图册章节"><a href="#courtyard"><span class="num">01</span>庭院</a><a href="#mirror"><span class="num">02</span>星空与玉镜</a><a href="#hosts"><span class="num">03</span>主人</a><a href="#seat"><span class="num">04</span>盘坐</a><a href="#fabric"><span class="num">05</span>衣物</a><a href="#ritual"><span class="num">06</span>正式仪式</a></nav>
+<fieldset class="view"><legend class="sr">切换前后对照图的显示方式，独立预览保持不变</legend>
+<label><input name="display" type="radio" id="both" checked><span>前后对照</span></label>
+<label><input name="display" type="radio" id="old"><span>只看原版</span></label>
+<label><input name="display" type="radio" id="new"><span>只看新版</span></label>
+</fieldset></div></div>
+<main class="wrap">
+<section id="courtyard" aria-labelledby="heading-courtyard"><div class="title"><span class="num">01</span><h2 id="heading-courtyard">月光下的庭院</h2><span class="kind">Unity 场景取景 · 编辑模式</span></div><p class="intro">在庭院现场用固定机位拍摄。出生点眼高 1.70 米，两版沿同一方向望向引导员。接着看地平线和三组村民身后的沙丘轮廓。</p>
+<div class="group"><div class="row"><h3>出生点 · 面向引导员</h3><span class="meta">1440 × 810</span></div><div class="grid pair" style="--wide:1440px">
+<figure class="before"><a href="Before/Dunes-01-Spawn.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，庭院原景，原版"><img width="1440" height="810" src="Before/Dunes-01-Spawn.png" decoding="async" alt="出生点 · 面向引导员，原版"></a><figcaption><span><span class="tag">原版</span>　庭院原景</span></figcaption></figure>
+<figure class="after"><a href="After/Dunes-01-Spawn.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，月光沙丘，新版"><img width="1440" height="810" src="After/Dunes-01-Spawn.png" decoding="async" alt="出生点 · 面向引导员，新版"></a><figcaption><span><span class="tag">新版</span>　月光沙丘</span></figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>出生点 · 地平线</h3><span class="meta">1440 × 810</span></div><div class="grid pair" style="--wide:1440px">
+<figure class="before"><a href="Before/Dunes-06-Horizon.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，庭院原景，原版"><img width="1440" height="810" src="Before/Dunes-06-Horizon.png" loading="lazy" decoding="async" alt="出生点 · 地平线，原版"></a><figcaption><span><span class="tag">原版</span>　庭院原景</span></figcaption></figure>
+<figure class="after"><a href="After/Dunes-06-Horizon.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，月光沙丘，新版"><img width="1440" height="810" src="After/Dunes-06-Horizon.png" loading="lazy" decoding="async" alt="出生点 · 地平线，新版"></a><figcaption><span><span class="tag">新版</span>　月光沙丘</span></figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>聊天村民</h3><span class="meta">1440 × 810</span></div><div class="grid pair" style="--wide:1440px">
+<figure class="before"><a href="Before/Dunes-02-Chat.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，庭院原景，原版"><img width="1440" height="810" src="Before/Dunes-02-Chat.png" loading="lazy" decoding="async" alt="聊天村民，原版"></a><figcaption><span><span class="tag">原版</span>　庭院原景</span></figcaption></figure>
+<figure class="after"><a href="After/Dunes-02-Chat.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，月光沙丘，新版"><img width="1440" height="810" src="After/Dunes-02-Chat.png" loading="lazy" decoding="async" alt="聊天村民，新版"></a><figcaption><span><span class="tag">新版</span>　月光沙丘</span></figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>冥想的长者</h3><span class="meta">1440 × 810</span></div><div class="grid pair" style="--wide:1440px">
+<figure class="before"><a href="Before/Dunes-03-Elder.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，庭院原景，原版"><img width="1440" height="810" src="Before/Dunes-03-Elder.png" loading="lazy" decoding="async" alt="冥想的长者，原版"></a><figcaption><span><span class="tag">原版</span>　庭院原景</span></figcaption></figure>
+<figure class="after"><a href="After/Dunes-03-Elder.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，月光沙丘，新版"><img width="1440" height="810" src="After/Dunes-03-Elder.png" loading="lazy" decoding="async" alt="冥想的长者，新版"></a><figcaption><span><span class="tag">新版</span>　月光沙丘</span></figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>观星者</h3><span class="meta">1440 × 810</span></div><div class="grid pair" style="--wide:1440px">
+<figure class="before"><a href="Before/Dunes-04-Stargazer.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，庭院原景，原版"><img width="1440" height="810" src="Before/Dunes-04-Stargazer.png" loading="lazy" decoding="async" alt="观星者，原版"></a><figcaption><span><span class="tag">原版</span>　庭院原景</span></figcaption></figure>
+<figure class="after"><a href="After/Dunes-04-Stargazer.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，月光沙丘，新版"><img width="1440" height="810" src="After/Dunes-04-Stargazer.png" loading="lazy" decoding="async" alt="观星者，新版"></a><figcaption><span><span class="tag">新版</span>　月光沙丘</span></figcaption></figure>
+</div></div>
+</section>
+
+<section id="mirror" aria-labelledby="heading-mirror"><div class="title"><span class="num">02</span><h2 id="heading-mirror">星空与玉镜</h2><span class="kind">Unity 场景取景 / Play Mode</span></div><p class="intro">静态预览中的镜面未启动反射，白色镜面以运行实拍为准。先从观星者附近依次看向三个星空目标，再从左、中、右三个机位看向玉镜。前六组在庭院场景中取景，最后两组记录运行时的游戏画面和镜面反射。</p>
+<div class="group"><div class="row"><h3>观星目标 01 · 东北</h3><span class="meta">1440 × 810</span></div><div class="grid pair" style="--wide:1440px">
+<figure class="before"><a href="Before/Dunes-04-StarTarget_1_NE.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，庭院原景，原版"><img width="1440" height="810" src="Before/Dunes-04-StarTarget_1_NE.png" loading="lazy" decoding="async" alt="观星目标 01 · 东北，原版"></a><figcaption><span><span class="tag">原版</span>　庭院原景</span></figcaption></figure>
+<figure class="after"><a href="After/Dunes-04-StarTarget_1_NE.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，月光沙丘，新版"><img width="1440" height="810" src="After/Dunes-04-StarTarget_1_NE.png" loading="lazy" decoding="async" alt="观星目标 01 · 东北，新版"></a><figcaption><span><span class="tag">新版</span>　月光沙丘</span></figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>观星目标 02 · 南偏西</h3><span class="meta">1440 × 810</span></div><div class="grid pair" style="--wide:1440px">
+<figure class="before"><a href="Before/Dunes-04-StarTarget_2_SSW.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，庭院原景，原版"><img width="1440" height="810" src="Before/Dunes-04-StarTarget_2_SSW.png" loading="lazy" decoding="async" alt="观星目标 02 · 南偏西，原版"></a><figcaption><span><span class="tag">原版</span>　庭院原景</span></figcaption></figure>
+<figure class="after"><a href="After/Dunes-04-StarTarget_2_SSW.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，月光沙丘，新版"><img width="1440" height="810" src="After/Dunes-04-StarTarget_2_SSW.png" loading="lazy" decoding="async" alt="观星目标 02 · 南偏西，新版"></a><figcaption><span><span class="tag">新版</span>　月光沙丘</span></figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>观星目标 03 · 东偏北</h3><span class="meta">1440 × 810</span></div><div class="grid pair" style="--wide:1440px">
+<figure class="before"><a href="Before/Dunes-04-StarTarget_3_ENE.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，庭院原景，原版"><img width="1440" height="810" src="Before/Dunes-04-StarTarget_3_ENE.png" loading="lazy" decoding="async" alt="观星目标 03 · 东偏北，原版"></a><figcaption><span><span class="tag">原版</span>　庭院原景</span></figcaption></figure>
+<figure class="after"><a href="After/Dunes-04-StarTarget_3_ENE.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，月光沙丘，新版"><img width="1440" height="810" src="After/Dunes-04-StarTarget_3_ENE.png" loading="lazy" decoding="async" alt="观星目标 03 · 东偏北，新版"></a><figcaption><span><span class="tag">新版</span>　月光沙丘</span></figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>玉镜 · 左侧</h3><span class="meta">1440 × 810</span></div><div class="grid pair" style="--wide:1440px">
+<figure class="before"><a href="Before/Dunes-05-MirrorLeft.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，庭院原景，原版"><img width="1440" height="810" src="Before/Dunes-05-MirrorLeft.png" loading="lazy" decoding="async" alt="玉镜 · 左侧，原版"></a><figcaption><span><span class="tag">原版</span>　庭院原景</span></figcaption></figure>
+<figure class="after"><a href="After/Dunes-05-MirrorLeft.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，月光沙丘，新版"><img width="1440" height="810" src="After/Dunes-05-MirrorLeft.png" loading="lazy" decoding="async" alt="玉镜 · 左侧，新版"></a><figcaption><span><span class="tag">新版</span>　月光沙丘</span></figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>玉镜 · 正面</h3><span class="meta">1440 × 810</span></div><div class="grid pair" style="--wide:1440px">
+<figure class="before"><a href="Before/Dunes-05-Mirror.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，庭院原景，原版"><img width="1440" height="810" src="Before/Dunes-05-Mirror.png" loading="lazy" decoding="async" alt="玉镜 · 正面，原版"></a><figcaption><span><span class="tag">原版</span>　庭院原景</span></figcaption></figure>
+<figure class="after"><a href="After/Dunes-05-Mirror.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，月光沙丘，新版"><img width="1440" height="810" src="After/Dunes-05-Mirror.png" loading="lazy" decoding="async" alt="玉镜 · 正面，新版"></a><figcaption><span><span class="tag">新版</span>　月光沙丘</span></figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>玉镜 · 右侧</h3><span class="meta">1440 × 810</span></div><div class="grid pair" style="--wide:1440px">
+<figure class="before"><a href="Before/Dunes-05-MirrorRight.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，庭院原景，原版"><img width="1440" height="810" src="Before/Dunes-05-MirrorRight.png" loading="lazy" decoding="async" alt="玉镜 · 右侧，原版"></a><figcaption><span><span class="tag">原版</span>　庭院原景</span></figcaption></figure>
+<figure class="after"><a href="After/Dunes-05-MirrorRight.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，月光沙丘，新版"><img width="1440" height="810" src="After/Dunes-05-MirrorRight.png" loading="lazy" decoding="async" alt="玉镜 · 右侧，新版"></a><figcaption><span><span class="tag">新版</span>　月光沙丘</span></figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>等待触镜 · 游戏画面</h3><span class="meta">1280 × 720</span></div><div class="grid pair" style="--wide:1280px">
+<figure class="before"><a href="Before/Mirror.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，庭院运行画面，原版"><img width="1280" height="720" src="Before/Mirror.png" loading="lazy" decoding="async" alt="等待触镜 · 游戏画面，原版"></a><figcaption><span><span class="tag">原版</span>　庭院运行画面</span></figcaption></figure>
+<figure class="after"><a href="After/Mirror.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，庭院运行画面，新版"><img width="1280" height="720" src="After/Mirror.png" loading="lazy" decoding="async" alt="等待触镜 · 游戏画面，新版"></a><figcaption><span><span class="tag">新版</span>　庭院运行画面</span></figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>等待触镜 · 镜面反射纹理</h3><span class="meta">1024 × 1024</span></div><div class="grid pair" style="--wide:1024px">
+<figure class="before"><a href="Before/Dunes-07-Reflection.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，运行时反射 RT，原版"><img width="1024" height="1024" src="Before/Dunes-07-Reflection.png" loading="lazy" decoding="async" alt="等待触镜 · 镜面反射纹理，原版"></a><figcaption><span><span class="tag">原版</span>　运行时反射 RT</span></figcaption></figure>
+<figure class="after"><a href="After/Dunes-07-Reflection.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，运行时反射 RT，新版"><img width="1024" height="1024" src="After/Dunes-07-Reflection.png" loading="lazy" decoding="async" alt="等待触镜 · 镜面反射纹理，新版"></a><figcaption><span><span class="tag">新版</span>　运行时反射 RT</span></figcaption></figure>
+</div><p class="note">反射纹理中的人物为玩家与引导员。正式仪式的两位主人见第 06 节。检查反射方向、接缝和遮挡时，请将这两张原始纹理与上方游戏画面对照。</p></div>
+</section>
+
+<section id="hosts" aria-labelledby="heading-hosts"><div class="title"><span class="num">03</span><h2 id="heading-hosts">男女主人</h2><span class="kind">Unity 独立预览 · 编辑模式</span></div><p class="intro">男主人采用 B 版，女主人采用 R2 版。以下三节在 Unity 临时场景中单独预览模型和动画。为避免前景遮挡，取景排除了其他角色的蒙皮，每位主人的服装和身体均保留，未进入 Play Mode。正式仪式中的光照、取景与运行姿态见第 06 节。</p>
+<div class="group"><div class="row"><h3>面部</h3><span class="meta">1440 × 1080</span></div><div class="grid">
+<figure class="preview"><a href="Preview/Man-Face.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，面部近景，男主人"><img width="1440" height="1080" src="Preview/Man-Face.png" loading="lazy" decoding="async" alt="面部，男主人，面部近景"></a><figcaption><span><span class="tag">男主人</span>　面部近景</span></figcaption></figure>
+<figure class="preview"><a href="Preview/Woman-Face.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，面部近景，女主人"><img width="1440" height="1080" src="Preview/Woman-Face.png" loading="lazy" decoding="async" alt="面部，女主人，面部近景"></a><figcaption><span><span class="tag">女主人</span>　面部近景</span></figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>全身</h3><span class="meta">1440 × 1080</span></div><div class="grid">
+<figure class="preview"><a href="Preview/Man-Full.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，站姿与服装，男主人"><img width="1440" height="1080" src="Preview/Man-Full.png" loading="lazy" decoding="async" alt="全身，男主人，站姿与服装"></a><figcaption><span><span class="tag">男主人</span>　站姿与服装</span></figcaption></figure>
+<figure class="preview"><a href="Preview/Woman-Full.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，站姿与服装，女主人"><img width="1440" height="1080" src="Preview/Woman-Full.png" loading="lazy" decoding="async" alt="全身，女主人，站姿与服装"></a><figcaption><span><span class="tag">女主人</span>　站姿与服装</span></figcaption></figure>
+</div></div>
+</section>
+
+<section id="seat" aria-labelledby="heading-seat"><div class="title"><span class="num">04</span><h2 id="heading-seat">从屈膝到起身</h2><span class="kind">Unity 独立预览 · 编辑模式</span></div><p class="intro">按每秒 30 帧采样女主人的盘坐动画。帧号按照入座、保持和起身的连续顺序标记，方便对照下一节的衣物特写。</p>
+<div class="group"><div class="row"><h3>屈膝与收腿</h3><span class="meta">1440 × 1080</span></div><div class="grid triptych">
+<figure class="preview"><a href="Preview/Seat-46.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，屈膝下沉，第 46 帧"><img width="1440" height="1080" src="Preview/Seat-46.png" loading="lazy" decoding="async" alt="屈膝与收腿，第 46 帧，屈膝下沉"></a><figcaption><span><span class="tag">第 46 帧</span>　屈膝下沉</span></figcaption></figure>
+<figure class="preview"><a href="Preview/Seat-67.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，双腿收拢，第 67 帧"><img width="1440" height="1080" src="Preview/Seat-67.png" loading="lazy" decoding="async" alt="屈膝与收腿，第 67 帧，双腿收拢"></a><figcaption><span><span class="tag">第 67 帧</span>　双腿收拢</span></figcaption></figure>
+<figure class="preview"><a href="Preview/Seat-85.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，接近坐稳，第 85 帧"><img width="1440" height="1080" src="Preview/Seat-85.png" loading="lazy" decoding="async" alt="屈膝与收腿，第 85 帧，接近坐稳"></a><figcaption><span><span class="tag">第 85 帧</span>　接近坐稳</span></figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>盘坐与起身</h3><span class="meta">1440 × 1080</span></div><div class="grid triptych">
+<figure class="preview"><a href="Preview/Seat-130.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，保持盘坐，第 130 帧"><img width="1440" height="1080" src="Preview/Seat-130.png" loading="lazy" decoding="async" alt="盘坐与起身，第 130 帧，保持盘坐"></a><figcaption><span><span class="tag">第 130 帧</span>　保持盘坐</span></figcaption></figure>
+<figure class="preview"><a href="Preview/Seat-208.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，起身途中，第 208 帧"><img width="1440" height="1080" src="Preview/Seat-208.png" loading="lazy" decoding="async" alt="盘坐与起身，第 208 帧，起身途中"></a><figcaption><span><span class="tag">第 208 帧</span>　起身途中</span></figcaption></figure>
+<figure class="preview"><a href="Preview/Seat-264.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，回到站姿，第 264 帧"><img width="1440" height="1080" src="Preview/Seat-264.png" loading="lazy" decoding="async" alt="盘坐与起身，第 264 帧，回到站姿"></a><figcaption><span><span class="tag">第 264 帧</span>　回到站姿</span></figcaption></figure>
+</div></div>
+</section>
+
+<section id="fabric" aria-labelledby="heading-fabric"><div class="title"><span class="num">05</span><h2 id="heading-fabric">衣物与关节细节</h2><span class="kind">Unity 独立预览 · 编辑模式</span></div><p class="intro">第 46、67 帧重点查看裤裆是否露出青色皮肤。盘坐时再看手臂与膝盖的接触、脚踝和裤口的边界。单帧特写只覆盖所示时刻。</p>
+<div class="group"><div class="row"><h3>盘坐时的接触位置</h3><span class="meta">1440 × 1080</span></div><div class="grid triptych">
+<figure class="preview"><a href="Preview/Arms.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，手臂与膝盖，第 130 帧"><img width="1440" height="1080" src="Preview/Arms.png" loading="lazy" decoding="async" alt="盘坐时的接触位置，第 130 帧，手臂与膝盖"></a><figcaption><span><span class="tag">第 130 帧</span>　手臂与膝盖</span></figcaption></figure>
+<figure class="preview"><a href="Preview/Ankles.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，脚踝与裤口，第 130 帧"><img width="1440" height="1080" src="Preview/Ankles.png" loading="lazy" decoding="async" alt="盘坐时的接触位置，第 130 帧，脚踝与裤口"></a><figcaption><span><span class="tag">第 130 帧</span>　脚踝与裤口</span></figcaption></figure>
+<figure class="preview"><a href="Preview/Side.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，坐姿侧面，第 130 帧"><img width="1440" height="1080" src="Preview/Side.png" loading="lazy" decoding="async" alt="盘坐时的接触位置，第 130 帧，坐姿侧面"></a><figcaption><span><span class="tag">第 130 帧</span>　坐姿侧面</span></figcaption></figure>
+</div></div>
+<p class="note">同一动作的身体网格对照使用原场景的女主人和 R2，角色姿势、镜位、灯光相同。原场景对照组也在播放新片段。裸足和踝部在两组中都保留。</p><div class="group"><div class="row"><h3>第 46 帧 · 正面</h3><span class="meta">Unity · PNG</span></div><div class="grid pair">
+<figure class="before"><a href="Original/Fabric-46.png" target="_blank" rel="noopener" aria-label="原场景身体 · 同一动作"><img width="1440" height="1080" src="Original/Fabric-46.png" loading="lazy" decoding="async" alt="原场景身体 · 同一动作"></a><figcaption>原场景身体 · 同一动作</figcaption></figure>
+<figure class="after"><a href="Preview/Fabric-46.png" target="_blank" rel="noopener" aria-label="R2 身体 · 同一动作"><img width="1440" height="1080" src="Preview/Fabric-46.png" loading="lazy" decoding="async" alt="R2 身体 · 同一动作"></a><figcaption>R2 身体 · 同一动作</figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>第 46 帧 · 侧上方</h3><span class="meta">Unity · PNG</span></div><div class="grid pair">
+<figure class="before"><a href="Original/High-46.png" target="_blank" rel="noopener" aria-label="原场景身体 · 同一动作"><img width="1440" height="1080" src="Original/High-46.png" loading="lazy" decoding="async" alt="原场景身体 · 同一动作"></a><figcaption>原场景身体 · 同一动作</figcaption></figure>
+<figure class="after"><a href="Preview/High-46.png" target="_blank" rel="noopener" aria-label="R2 身体 · 同一动作"><img width="1440" height="1080" src="Preview/High-46.png" loading="lazy" decoding="async" alt="R2 身体 · 同一动作"></a><figcaption>R2 身体 · 同一动作</figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>第 67 帧 · 正面</h3><span class="meta">Unity · PNG</span></div><div class="grid pair">
+<figure class="before"><a href="Original/Fabric-67.png" target="_blank" rel="noopener" aria-label="原场景身体 · 同一动作"><img width="1440" height="1080" src="Original/Fabric-67.png" loading="lazy" decoding="async" alt="原场景身体 · 同一动作"></a><figcaption>原场景身体 · 同一动作</figcaption></figure>
+<figure class="after"><a href="Preview/Fabric-67.png" target="_blank" rel="noopener" aria-label="R2 身体 · 同一动作"><img width="1440" height="1080" src="Preview/Fabric-67.png" loading="lazy" decoding="async" alt="R2 身体 · 同一动作"></a><figcaption>R2 身体 · 同一动作</figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>第 67 帧 · 侧上方</h3><span class="meta">Unity · PNG</span></div><div class="grid pair">
+<figure class="before"><a href="Original/High-67.png" target="_blank" rel="noopener" aria-label="原场景身体 · 同一动作"><img width="1440" height="1080" src="Original/High-67.png" loading="lazy" decoding="async" alt="原场景身体 · 同一动作"></a><figcaption>原场景身体 · 同一动作</figcaption></figure>
+<figure class="after"><a href="Preview/High-67.png" target="_blank" rel="noopener" aria-label="R2 身体 · 同一动作"><img width="1440" height="1080" src="Preview/High-67.png" loading="lazy" decoding="async" alt="R2 身体 · 同一动作"></a><figcaption>R2 身体 · 同一动作</figcaption></figure>
+</div></div>
+</section>
+
+<section id="ritual" aria-labelledby="heading-ritual"><div class="title"><span class="num">06</span><h2 id="heading-ritual">正式仪式中的两位主人</h2><span class="kind">Unity Play Mode · 正式仪式场景</span></div><p class="intro">两组画面都取自正式仪式开场的对话阶段。第一组由运行时的独立观察机位拍摄，便于比较两位主人的姿态。第二组保留游戏视角。</p>
+<div class="group"><div class="row"><h3>男女主人同框 · 观察机位</h3><span class="meta">1440 × 1080</span></div><div class="grid pair" style="--wide:1440px">
+<figure class="before"><a href="Before/HostsTogether.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，原模型与坐姿，原版"><img width="1440" height="1080" src="Before/HostsTogether.png" loading="lazy" decoding="async" alt="男女主人同框 · 观察机位，原版"></a><figcaption><span><span class="tag">原版</span>　原模型与坐姿</span></figcaption></figure>
+<figure class="after"><a href="Focused/Male/Pair-Angle.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，精修模型与盘坐，新版"><img width="1440" height="1080" src="Focused/Male/Pair-Angle.png" loading="lazy" decoding="async" alt="男女主人同框 · 观察机位，新版"></a><figcaption><span><span class="tag">新版</span>　精修模型与盘坐</span></figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>仪式开场 · 游戏视角</h3><span class="meta">1280 × 720</span></div><div class="grid pair" style="--wide:1280px">
+<figure class="before"><a href="Before/RitualPair.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，运行时画面，原版"><img width="1280" height="720" src="Before/RitualPair.png" loading="lazy" decoding="async" alt="仪式开场 · 游戏视角，原版"></a><figcaption><span><span class="tag">原版</span>　运行时画面</span></figcaption></figure>
+<figure class="after"><a href="After/RitualPair.png" target="_blank" rel="noopener" aria-label="在新标签页查看原图，运行时画面，新版"><img width="1280" height="720" src="After/RitualPair.png" loading="lazy" decoding="async" alt="仪式开场 · 游戏视角，新版"></a><figcaption><span><span class="tag">新版</span>　运行时画面</span></figcaption></figure>
+</div></div>
+<p class="note">以下画面出自 R3 运行时定向测试。第 03–05 节的女主人为 Art37 原版 R2 服装，下面单列增量试穿。</p><div class="group"><div class="row"><h3>运行中的落座与起身</h3><span class="meta">Unity · PNG</span></div><div class="grid">
+<figure class="preview"><a href="After/Live-Down.png" target="_blank" rel="noopener" aria-label="屈膝"><img width="1440" height="1080" src="After/Live-Down.png" loading="lazy" decoding="async" alt="屈膝"></a><figcaption>屈膝</figcaption></figure>
+<figure class="preview"><a href="After/Live-Fold.png" target="_blank" rel="noopener" aria-label="收腿"><img width="1440" height="1080" src="After/Live-Fold.png" loading="lazy" decoding="async" alt="收腿"></a><figcaption>收腿</figcaption></figure>
+<figure class="preview"><a href="After/Live-Sit.png" target="_blank" rel="noopener" aria-label="坐稳后双手搭膝"><img width="1440" height="1080" src="After/Live-Sit.png" loading="lazy" decoding="async" alt="坐稳后双手搭膝"></a><figcaption>坐稳后双手搭膝</figcaption></figure>
+<figure class="preview"><a href="After/Live-Up.png" target="_blank" rel="noopener" aria-label="起身"><img width="1440" height="1080" src="After/Live-Up.png" loading="lazy" decoding="async" alt="起身"></a><figcaption>起身</figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>男主人掌心与衣面</h3><span class="meta">Unity · PNG</span></div><div class="grid pair">
+<figure class="before"><a href="MaleTrial/Knees.png" target="_blank" rel="noopener" aria-label="原来固定的 23.3 cm 偏移"><img width="1440" height="1080" src="MaleTrial/Knees.png" loading="lazy" decoding="async" alt="原来固定的 23.3 cm 偏移"></a><figcaption>原来固定的 23.3 cm 偏移</figcaption></figure>
+<figure class="after"><a href="Focused/Male/Knees.png" target="_blank" rel="noopener" aria-label="按衣面校准后"><img width="1440" height="1080" src="Focused/Male/Knees.png" loading="lazy" decoding="async" alt="按衣面校准后"></a><figcaption>按衣面校准后</figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>侧面核对手指</h3><span class="meta">Unity · PNG</span></div><div class="grid pair">
+<figure class="before"><a href="MaleTrial/Knees-Side.png" target="_blank" rel="noopener" aria-label="原掌心目标"><img width="1440" height="1080" src="MaleTrial/Knees-Side.png" loading="lazy" decoding="async" alt="原掌心目标"></a><figcaption>原掌心目标</figcaption></figure>
+<figure class="after"><a href="Focused/Male/Knees-Side.png" target="_blank" rel="noopener" aria-label="按衣面校准后"><img width="1440" height="1080" src="Focused/Male/Knees-Side.png" loading="lazy" decoding="async" alt="按衣面校准后"></a><figcaption>按衣面校准后</figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>洗手和擦手</h3><span class="meta">Unity · PNG</span></div><div class="grid">
+<figure class="preview"><a href="Focused/Male/02-wash.png" target="_blank" rel="noopener" aria-label="洗手"><img width="1440" height="1080" src="Focused/Male/02-wash.png" loading="lazy" decoding="async" alt="洗手"></a><figcaption>洗手</figcaption></figure>
+<figure class="preview"><a href="Focused/Male/03-towel.png" target="_blank" rel="noopener" aria-label="擦手"><img width="1440" height="1080" src="Focused/Male/03-towel.png" loading="lazy" decoding="async" alt="擦手"></a><figcaption>擦手</figcaption></figure>
+</div></div>
+<p class="note">以下试穿使用独立 Humanoid 预览。女主人按源动作 0–264 帧编号。观星者按交接表 1–133 帧编号，仅作试穿，正式庭院继续沿用原版。</p><div class="group"><div class="row"><h3>女主人 · F55</h3><span class="meta">Unity · PNG</span></div><div class="grid pair">
+<figure class="before"><a href="Preview/Front-55.png" target="_blank" rel="noopener" aria-label="R2 原衣裤"><img width="1440" height="1080" src="Preview/Front-55.png" loading="lazy" decoding="async" alt="R2 原衣裤"></a><figcaption>R2 原衣裤</figcaption></figure>
+<figure class="after"><a href="FemaleR3/Front-55.png" target="_blank" rel="noopener" aria-label="R3 衣裤"><img width="1440" height="1080" src="FemaleR3/Front-55.png" loading="lazy" decoding="async" alt="R3 衣裤"></a><figcaption>R3 衣裤</figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>女主人 · F67</h3><span class="meta">Unity · PNG</span></div><div class="grid pair">
+<figure class="before"><a href="Preview/Front-67.png" target="_blank" rel="noopener" aria-label="R2 原衣裤"><img width="1440" height="1080" src="Preview/Front-67.png" loading="lazy" decoding="async" alt="R2 原衣裤"></a><figcaption>R2 原衣裤</figcaption></figure>
+<figure class="after"><a href="FemaleR3/Front-67.png" target="_blank" rel="noopener" aria-label="R3 衣裤"><img width="1440" height="1080" src="FemaleR3/Front-67.png" loading="lazy" decoding="async" alt="R3 衣裤"></a><figcaption>R3 衣裤</figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>女主人 · F73</h3><span class="meta">Unity · PNG</span></div><div class="grid pair">
+<figure class="before"><a href="Preview/Profile-73.png" target="_blank" rel="noopener" aria-label="R2 原衣裤"><img width="1440" height="1080" src="Preview/Profile-73.png" loading="lazy" decoding="async" alt="R2 原衣裤"></a><figcaption>R2 原衣裤</figcaption></figure>
+<figure class="after"><a href="FemaleR3/Profile-73.png" target="_blank" rel="noopener" aria-label="R3 衣裤"><img width="1440" height="1080" src="FemaleR3/Profile-73.png" loading="lazy" decoding="async" alt="R3 衣裤"></a><figcaption>R3 衣裤</figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>女主人 · F109</h3><span class="meta">Unity · PNG</span></div><div class="grid pair">
+<figure class="before"><a href="Preview/Front-109.png" target="_blank" rel="noopener" aria-label="R2 原衣裤"><img width="1440" height="1080" src="Preview/Front-109.png" loading="lazy" decoding="async" alt="R2 原衣裤"></a><figcaption>R2 原衣裤</figcaption></figure>
+<figure class="after"><a href="FemaleR3/Front-109.png" target="_blank" rel="noopener" aria-label="R3 衣裤"><img width="1440" height="1080" src="FemaleR3/Front-109.png" loading="lazy" decoding="async" alt="R3 衣裤"></a><figcaption>R3 衣裤</figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>女主人 · F109</h3><span class="meta">Unity · PNG</span></div><div class="grid pair">
+<figure class="before"><a href="Preview/Rear-109.png" target="_blank" rel="noopener" aria-label="R2 原衣裤"><img width="1440" height="1080" src="Preview/Rear-109.png" loading="lazy" decoding="async" alt="R2 原衣裤"></a><figcaption>R2 原衣裤</figcaption></figure>
+<figure class="after"><a href="FemaleR3/Rear-109.png" target="_blank" rel="noopener" aria-label="R3 衣裤"><img width="1440" height="1080" src="FemaleR3/Rear-109.png" loading="lazy" decoding="async" alt="R3 衣裤"></a><figcaption>R3 衣裤</figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>女主人 · F211</h3><span class="meta">Unity · PNG</span></div><div class="grid pair">
+<figure class="before"><a href="Preview/Profile-211.png" target="_blank" rel="noopener" aria-label="R2 原衣裤"><img width="1440" height="1080" src="Preview/Profile-211.png" loading="lazy" decoding="async" alt="R2 原衣裤"></a><figcaption>R2 原衣裤</figcaption></figure>
+<figure class="after"><a href="FemaleR3/Profile-211.png" target="_blank" rel="noopener" aria-label="R3 衣裤"><img width="1440" height="1080" src="FemaleR3/Profile-211.png" loading="lazy" decoding="async" alt="R3 衣裤"></a><figcaption>R3 衣裤</figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>观星者 · F041</h3><span class="meta">Unity · PNG</span></div><div class="grid pair">
+<figure class="before"><a href="StarBase/Rise-F041-Front.png" target="_blank" rel="noopener" aria-label="原版 · 保留"><img width="1440" height="1080" src="StarBase/Rise-F041-Front.png" loading="lazy" decoding="async" alt="原版 · 保留"></a><figcaption>原版 · 保留</figcaption></figure>
+<figure class="after"><a href="StarR3/Rise-F041-Front.png" target="_blank" rel="noopener" aria-label="R3 · 未采用"><img width="1440" height="1080" src="StarR3/Rise-F041-Front.png" loading="lazy" decoding="async" alt="R3 · 未采用"></a><figcaption>R3 · 未采用</figcaption></figure>
+</div></div>
+<div class="group"><div class="row"><h3>观星者 · F053</h3><span class="meta">Unity · PNG</span></div><div class="grid pair">
+<figure class="before"><a href="StarBase/Rise-F053-Side.png" target="_blank" rel="noopener" aria-label="原版 · 保留"><img width="1440" height="1080" src="StarBase/Rise-F053-Side.png" loading="lazy" decoding="async" alt="原版 · 保留"></a><figcaption>原版 · 保留</figcaption></figure>
+<figure class="after"><a href="StarR3/Rise-F053-Side.png" target="_blank" rel="noopener" aria-label="R3 · 未采用"><img width="1440" height="1080" src="StarR3/Rise-F053-Side.png" loading="lazy" decoding="async" alt="R3 · 未采用"></a><figcaption>R3 · 未采用</figcaption></figure>
+</div></div>
+</section>
+</main>
+<footer class="wrap"><span>VRitual　/　Unity 6000.0.63f1　/　77 张 PNG 原图</span><a href="#top">回到顶部 ↑</a></footer>
+</body>
+</html>

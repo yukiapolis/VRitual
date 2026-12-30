@@ -1,0 +1,31 @@
+[+0.00s | sim=0.00s] === Phase 5 Acceptance Run: edge_cases | timeScale=1 | captureFPS=0 ===
+[+0.03s | sim=0.00s] Spawn verified: rig=(20.00, 1.70, 0.00) guide=(-6.78, 0.21, 1.45) dist=26.86m
+[+0.03s | sim=0.00s] STATE -> SelectRole
+[+1.58s | sim=0.60s] Role selected via XR ray (hit=True): Male
+[+1.65s | sim=0.60s] STATE -> CalibrateStanding
+[+2.29s | sim=1.32s] Calibration confirmed via XR ray (hit=True): standingHeight=1.700m
+[+2.29s | sim=1.32s] STATE -> Edge_VisitVillagers
+[+9.89s | sim=8.40s] Villagers check: engaged=True owner=Villager_CompanionA
+[+9.89s | sim=8.40s] STATE -> Edge_VisitElder
+[+13.13s | sim=11.64s] Elder check: behaviorAttached=True owner=Villager_Elder
+[+13.13s | sim=11.64s] STATE -> Edge_VisitStargazer
+[+19.68s | sim=18.19s] Star hand=left target=StarTarget_1_NE
+[+19.72s | sim=18.24s] Star hand=left target=StarTarget_1_NE
+[+20.88s | sim=19.39s] SharedStar confirmed count=1
+[+20.88s | sim=19.39s] Stargazer check: trialActive=True owner=Villager_Stargazer
+[+20.88s | sim=19.39s] STATE -> Edge_WalkToMirror
+[+23.41s | sim=21.92s] STATE -> Edge_PreInviteTouchReject
+[+25.21s | sim=23.72s] Pre-invite touch rejected cleanly: True (stage=Observe)
+[+25.21s | sim=23.72s] STATE -> Edge_InviteAndOpen
+[+28.74s | sim=27.25s] Contact hand=right
+[+30.34s | sim=28.86s] Portal opened cleanly: blend=1.000 glow=1.000 motesPlaying=True
+[+30.34s | sim=28.86s] STATE -> Edge_LeaveAndRecover
+[+32.55s | sim=31.06s] Reversible recovery verified: blend=0.000 glow=0.000 motesStopped=True stage=AwaitTouch
+[+32.55s | sim=31.06s] STATE -> Edge_ReturnAndReopenLeft
+[+37.56s | sim=36.07s] Contact hand=left
+[+39.17s | sim=37.68s] Left-hand re-activation verified cleanly!
+[+39.17s | sim=37.68s] RESULT: PASS | EdgeCases: villager=True elder=True gazer=True preReject=True open=True recover=True reopenLeft=True
+[+39.17s | sim=37.68s] Metrics: walkDist=40.01m rayRole=True rayCalib=True loadCount=0 consoleErrors=0
+[+39.17s | sim=37.68s] GuidePhases: Notice=True Look=False Lead=False Check=False Aside=True Watch=True
+[+39.17s | sim=37.68s] MirrorFlow: Observe=True Demo=True AwaitTouch=True Opening=True Open=True Loading=False
+[+39.17s | sim=37.68s] MirrorVFX: maxBlend=1.000 maxGlow=1.000 motesPlayed=True minBlendAfterLeave=0.000 motesStopped=True

@@ -1,0 +1,45 @@
+6000.0.63f1 After Assets/Scenes/Diagnostics/OpeningCourtyardPreview.unity mesh=Assets/Resources/Art37/Dunes/Dunes_Moonlight.fbx localScale=(1.000, 1.000, 1.000) pos=(-115.164, -1.339, -103.000) localSize=(200.000, 33.394, 200.000) center=(-15.164, 15.358, -3.000)
+Dunes-01-Spawn eye=(20.000, 1.700, 0.000) focus=(-6.781, 4.714, 1.450)
+  StarTarget_1_NE duneBlocked=False
+  StarTarget_2_SSW duneBlocked=False
+  StarTarget_3_ENE duneBlocked=False
+Dunes-02-Chat eye=(4.450, 1.700, 2.650) focus=(4.050, 1.941, 4.300)
+  StarTarget_1_NE duneBlocked=False
+  StarTarget_2_SSW duneBlocked=False
+  StarTarget_3_ENE duneBlocked=False
+Dunes-03-Elder eye=(1.147, 1.700, -2.575) focus=(1.818, 1.864, -4.082)
+  StarTarget_1_NE duneBlocked=False
+  StarTarget_2_SSW duneBlocked=False
+  StarTarget_3_ENE duneBlocked=False
+Dunes-04-Stargazer eye=(-1.262, 1.700, 3.567) focus=(-3.000, 1.834, 4.200)
+  StarTarget_1_NE duneBlocked=False
+  StarTarget_2_SSW duneBlocked=False
+  StarTarget_3_ENE duneBlocked=False
+Dunes-04-StarTarget_1_NE eye=(-1.262, 1.700, 3.567) focus=(15.561, 25.294, 30.708)
+  StarTarget_1_NE duneBlocked=False
+  StarTarget_2_SSW duneBlocked=False
+  StarTarget_3_ENE duneBlocked=False
+Dunes-04-StarTarget_2_SSW eye=(-1.262, 1.700, 3.567) focus=(-11.158, 26.409, -26.246)
+  StarTarget_1_NE duneBlocked=False
+  StarTarget_2_SSW duneBlocked=False
+  StarTarget_3_ENE duneBlocked=False
+Dunes-04-StarTarget_3_ENE eye=(-1.262, 1.700, 3.567) focus=(25.567, 26.409, 17.521)
+  StarTarget_1_NE duneBlocked=False
+  StarTarget_2_SSW duneBlocked=False
+  StarTarget_3_ENE duneBlocked=False
+Dunes-05-MirrorLeft eye=(-4.269, 1.700, 0.460) focus=(-6.969, 1.727, -0.640)
+  StarTarget_1_NE duneBlocked=False
+  StarTarget_2_SSW duneBlocked=False
+  StarTarget_3_ENE duneBlocked=False
+Dunes-05-Mirror eye=(-4.269, 1.700, -0.640) focus=(-6.969, 1.727, -0.640)
+  StarTarget_1_NE duneBlocked=False
+  StarTarget_2_SSW duneBlocked=False
+  StarTarget_3_ENE duneBlocked=False
+Dunes-05-MirrorRight eye=(-4.269, 1.700, -1.740) focus=(-6.969, 1.727, -0.640)
+  StarTarget_1_NE duneBlocked=False
+  StarTarget_2_SSW duneBlocked=False
+  StarTarget_3_ENE duneBlocked=False
+Dunes-06-Horizon eye=(20.000, 1.700, 0.000) focus=(30.000, 3.400, 0.000)
+  StarTarget_1_NE duneBlocked=False
+  StarTarget_2_SSW duneBlocked=False
+  StarTarget_3_ENE duneBlocked=False

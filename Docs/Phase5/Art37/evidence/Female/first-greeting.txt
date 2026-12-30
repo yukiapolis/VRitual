@@ -1,0 +1,39 @@
+2026-12-30T01:44:51.8452490+01:00 6000.0.63f1 Female XR Simulator 1x continuous from courtyard spawn
+[27.342] Phase 5: Continuous Woman Spawn->Ritual complete! walk=27.7m loads=1 errors=0
+[27.342] Arrival role=Woman standing=1.700
+[27.342] Arrival/AwaitInitialSitting pose=Stand chairMoved=False skip=
+[30.391] Opening/Preparing pose=Crouch chairMoved=False skip=
+[30.391] First seat Crouch eyeY=0.792 alignment=0.080 chairSide=-0.750 chairForward=-0.450
+[30.391] Floor pose local hip=(0.036, 0.152, -0.083) thigh=(-0.048, 0.075, -0.072) knee=(-0.292, 0.190, 0.314) ankle=(0.162, 0.090, 0.228) toes=(0.296, 0.038, 0.258)
+[30.704] Opening/Entering pose=Crouch chairMoved=False skip=
+[48.293] Opening/Conversation pose=Crouch chairMoved=False skip=
+[48.293] Floor 02-floor-player cross=0.245 stagger=0.160 hipY=0.079 anklesY=0.090/0.093
+[48.293] Floor 02-floor-host cross=0.089 stagger=0.288 hipY=0.135 anklesY=0.170/0.195
+[50.801] HostApproach pose=Crouch chairMoved=False skip=
+[53.759] AwaitStanding pose=Crouch chairMoved=False skip=
+[53.759] Invitation lifts=1 gazeRaised=False shoulderCues=0
+[55.308] Invitation lifts=2 gazeRaised=False shoulderCues=0
+[56.392] StandingConfirmed pose=Stand chairMoved=False skip=
+[58.046] MovingChair pose=Stand chairMoved=False skip=
+[72.954] Spare stool displacement=3.940
+[73.608] FootGreeting pose=Stand chairMoved=True skip=
+[79.235] Foot L/R error=0.000/0.000 hold=0.010
+[79.328] Foot view eye=(10.240, 1.700, 8.073) chest=(10.014, 1.230, 8.087) room=0.226
+[79.328] Head to nearest knee bone=0.229 head=(10.195, 0.536, 7.731) knees=(10.226, 0.531, 8.148)/(10.254, 0.530, 7.953)
+[79.328] Feet anchors (10.147, 0.073, 8.058)/(10.157, 0.068, 7.923) palms=(10.217, 0.118, 7.923)/(10.207, 0.123, 8.058) shoulders=(10.107, 0.566, 7.622)/(10.333, 0.529, 7.707) root=(10.255, 0.062, 7.565)
+[79.615] Foot L/R error=0.000/0.000 hold=0.103
+[79.871] Foot L/R error=0.000/0.000 hold=0.634
+[80.122] Foot L/R error=0.000/0.000 hold=0.892
+[82.440] HostDemonstratesSitting pose=Stand chairMoved=True skip=
+[89.006] AwaitSitting pose=Stand chairMoved=True skip=
+[92.161] HostsReturning pose=Crouch chairMoved=True skip=
+[102.398] Complete pose=Crouch chairMoved=True skip=
+[102.406] Handoff Conversation2
+[102.406] Return pose=Crouch eyeChange=0.000 alignment=0.080 chairShift=3.940 demonstratedSeat=True
+[102.406] Glance=True attention=True duration=2.403 reminders=0 ring=False markers=False
+[102.406] Click=True hum=False pauses=0 invitations=2 cues=0 gazeRaised=False approaches=0
+[102.406] Greeting count=1 contact=1.005 skip= rise=True return=True singleHand=False trackingGap=False
+[102.406] Lift palm verticals min=0.98/0.98 samples=65
+[102.406] Floor 07-floor-return cross=0.245 stagger=0.160 hipY=0.079 anklesY=0.090/0.093
+[102.406] Female floor seat SitDown=True DunXia=False
+[102.406] RESULT: PASS | Female errors=0 warnings=16 through first greeting

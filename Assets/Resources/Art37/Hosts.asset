@@ -1,0 +1,252 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f09013efc48c240e1bfa1c31a4f19162, type: 3}
+  m_Name: Hosts
+  m_EditorClassIdentifier: 
+  man:
+  - rendererName: Body
+    expected: {fileID: 2959467708922500008, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: 01a85258f504045c882c5389a51daf05, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: b410364493fa540aaa4c8b396bfb74eb, type: 2}
+  - rendererName: clothePadme
+    expected: {fileID: -6565011098083472304, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: 4fdc2aeed3ea6404c8c97a20717abbfc, type: 2}
+    garmentR3: {fileID: 4300000, guid: 390257c47283f4d309652a9de77f40b2, type: 2}
+    material: {fileID: 2100000, guid: d13918151e74b4f019a5b7c410431951, type: 2}
+  - rendererName: Drape Man
+    expected: {fileID: -1303352345804941767, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: bb55b1432d99f4bb68a3914648d1da0f, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: fc8d44a20c258487fa7abbdde8c0d4fa, type: 2}
+  - rendererName: Eye_L
+    expected: {fileID: -6204564150123431352, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: 4a1f4a8eada144a4da73e983e9d5010c, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: c4fe466d7ad1a41f8b93ec345068cc93, type: 2}
+  - rendererName: Eye_R
+    expected: {fileID: 7378947710722030645, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: bd6f8a3a3b20245089dfee193e2e74c6, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: c4fe466d7ad1a41f8b93ec345068cc93, type: 2}
+  - rendererName: eyelashes.002
+    expected: {fileID: 8029523820728269558, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: 286c489f14c644fdfa6ab4028ff982e1, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: 66aa5678c598846bd8b64a1121a6c230, type: 2}
+  - rendererName: eyelashes.004
+    expected: {fileID: 3423124224974474515, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: 137e56415ecf945eda75e1d71c624d70, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: 66aa5678c598846bd8b64a1121a6c230, type: 2}
+  - rendererName: Object_2
+    expected: {fileID: 4787136918717088048, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: 4694bd426ff0246b7bfaeda5f999b271, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: ee555c4a6817647ebb4576eacd231a4f, type: 2}
+  - rendererName: Object_3
+    expected: {fileID: -3335442511603561631, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: f0042abcdd0004b72a50499180c60181, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: -6939607698789702702, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  - rendererName: Object_3.001
+    expected: {fileID: 7945641365953834741, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: efd5d82c984254007afa8f35c7fd88f1, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: -6939607698789702702, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  - rendererName: Object_3.002
+    expected: {fileID: 3724375024012906321, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: f143793e68bf040c3acd762cabaf3139, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: -6939607698789702702, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  - rendererName: Object_3.003
+    expected: {fileID: 6561855358637227747, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: 3f901a3660b344e95bcfc87bd02bc19a, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: -6939607698789702702, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  - rendererName: Object_3.004
+    expected: {fileID: -2356655302143712380, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: 264610ce4a384486296ff9cb35920b26, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: c955037a304a442e181b81f1551546cf, type: 2}
+  - rendererName: Object_3.005
+    expected: {fileID: 6776079615193292205, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: 7b0f5e268fae845bb8c8506e434e19ff, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: 66aa5678c598846bd8b64a1121a6c230, type: 2}
+  - rendererName: Object_3.006
+    expected: {fileID: 728882335461475968, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: a62b9b5e76c14470495902666cc426b1, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: 66aa5678c598846bd8b64a1121a6c230, type: 2}
+  - rendererName: Object_3.007
+    expected: {fileID: -6196112082826958954, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: e830895c2467745eebaeec9653b6b682, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: -6939607698789702702, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  - rendererName: Object_3.008
+    expected: {fileID: -3372812543948636610, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: aacf403d9f1bd4ff68ac04e0ec588f3f, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: -6939607698789702702, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  - rendererName: Object_3.009
+    expected: {fileID: -784450257438016193, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: a62f5fe2290154a57af1d72f388612db, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: -6939607698789702702, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  - rendererName: Object_3.010
+    expected: {fileID: 6454061572677005416, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: 9224bb6775f114f64b4d2a5f838abadd, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: -6939607698789702702, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  - rendererName: Object_3.011
+    expected: {fileID: -3405358467325397288, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: 0d2dd6795142a4fecae64303179d9eca, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: -6939607698789702702, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  - rendererName: Object_3.012
+    expected: {fileID: -6588251722788985590, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: c6ac692943038466885cceeb039d91d4, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: -6939607698789702702, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  - rendererName: Object_3.013
+    expected: {fileID: -1625079965649023030, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: e2750b93109d14b34a8517188f932a03, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: -6939607698789702702, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  - rendererName: Object_3.014
+    expected: {fileID: 8401155230970902609, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: 4bce324700af445168252687a9e38557, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: -6939607698789702702, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  - rendererName: Object_3.015
+    expected: {fileID: -186167827278347201, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: 4742bd064b99d49dab072d44306bc642, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: -6939607698789702702, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  - rendererName: Object_3.016
+    expected: {fileID: -3978907314612847336, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: bdc626603eae84befb0c477875e22d67, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: -4131244159821011814, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  - rendererName: Object_3.020
+    expected: {fileID: 559363600833047685, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: 291e845469ffe4e6fab0355f56052dc0, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: -6939607698789702702, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  - rendererName: Object_3.021
+    expected: {fileID: -4483766410494318945, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: e2ef4638f716342dd99f8f251737ab0d, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: -6939607698789702702, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  - rendererName: Object_11.124
+    expected: {fileID: 267529042873096728, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: e9fec6d19e9194a0c84b5d57545ca3c0, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: -1428290115912097952, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  - rendererName: Object_11.126
+    expected: {fileID: -3448466344481098561, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: c3e8a46cc445d432f9ca778295f67a0f, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: -1428290115912097952, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+  - rendererName: pants.001
+    expected: {fileID: -1714976424517123986, guid: 02819b6cab9314d7cbd2024f9a5dd7f5, type: 3}
+    replacement: {fileID: 4300000, guid: eba771ddd631b4cb6820ff390903e648, type: 2}
+    garmentR3: {fileID: 4300000, guid: 3474b5438fceb456f8d896a39c7044ad, type: 2}
+    material: {fileID: 2100000, guid: be6c5bfbab971491e82e2dafa4b8d8f9, type: 2}
+  woman:
+  - rendererName: BezierCurve_CURVE_BezierCurve_CURVE_0
+    expected: {fileID: -7922699107394279952, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+    replacement: {fileID: 4300000, guid: fa44b221bfc1145549cce38f06d5af77, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: c230891c04fe24373b198693eb6f9e41, type: 2}
+  - rendererName: BezierCurve_CURVE_BezierCurve_CURVE_0.001
+    expected: {fileID: -8378801611936695612, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+    replacement: {fileID: 4300000, guid: f59bf17269ebc4ed783c27dce32815f1, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: c230891c04fe24373b198693eb6f9e41, type: 2}
+  - rendererName: bod
+    expected: {fileID: 4449865557837872347, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+    replacement: {fileID: 4300000, guid: cf21d03e269944c27895b02fbdaaed2d, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: e97cc3e8afa8e4de788ebde5df3c8069, type: 2}
+  - rendererName: brows
+    expected: {fileID: 4424895213141883957, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+    replacement: {fileID: 4300000, guid: 2225f089d1f2149cdbd0113b8f05ce24, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: c230891c04fe24373b198693eb6f9e41, type: 2}
+  - rendererName: clothePadme
+    expected: {fileID: -6565011098083472304, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+    replacement: {fileID: 4300000, guid: 59226a181937d4608bf68064bdff4110, type: 2}
+    garmentR3: {fileID: 4300000, guid: feabfe30bb34e49cdb3d5325db0c680a, type: 2}
+    material: {fileID: 2100000, guid: d13918151e74b4f019a5b7c410431951, type: 2}
+  - rendererName: Drape Woman
+    expected: {fileID: -4901593170243859595, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+    replacement: {fileID: 4300000, guid: 83c4aa06d58b5427d8bb4495b0a6970a, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: a1df0e7b200224e218ba44859fdecbf7, type: 2}
+  - rendererName: Extract1_Extract1_0
+    expected: {fileID: 2872751367799249069, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+    replacement: {fileID: 4300000, guid: c904a085c1307458bacd2eef6f453977, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: c230891c04fe24373b198693eb6f9e41, type: 2}
+  - rendererName: Extract9_Extract9_0
+    expected: {fileID: -6884064406105031573, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+    replacement: {fileID: 4300000, guid: 1423ce098f22b4eb6aff8294bde158a0, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: c230891c04fe24373b198693eb6f9e41, type: 2}
+  - rendererName: Eye_L
+    expected: {fileID: -6204564150123431352, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+    replacement: {fileID: 4300000, guid: 46c5d5df940864b08956287cfa36df9b, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: 45744bad31fd24e62b072d6970721900, type: 2}
+  - rendererName: Eye_R
+    expected: {fileID: 7378947710722030645, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+    replacement: {fileID: 4300000, guid: cf4e0bdcb69774890968c9f49aabea11, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: 45744bad31fd24e62b072d6970721900, type: 2}
+  - rendererName: eyelashes.001
+    expected: {fileID: 71535588487289884, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+    replacement: {fileID: 4300000, guid: db3897853fe2c455abd6e4f50f1a7d73, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: c230891c04fe24373b198693eb6f9e41, type: 2}
+  - rendererName: gums
+    expected: {fileID: -143315854079399027, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+    replacement: {fileID: 4300000, guid: d78ea959065794ded8a94d9821a104b9, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 7420331253886010339, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+  - rendererName: Lisa - Woman Head with BlendShapes.001_Material.001_0.008
+    expected: {fileID: -7622373363201054036, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+    replacement: {fileID: 4300000, guid: 8a7c4553022044ad68ab49626143cae9, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: 2100000, guid: 93158cfa7ba234134907a815635e0891, type: 2}
+  - rendererName: Object_29
+    expected: {fileID: 3429465085225885052, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+    replacement: {fileID: 4300000, guid: fd20b5cc670904d9c8fdbbd80f08cc58, type: 2}
+    garmentR3: {fileID: 4300000, guid: 853a7c02b04ae4d788db1a0241652dca, type: 2}
+    material: {fileID: 2100000, guid: be6c5bfbab971491e82e2dafa4b8d8f9, type: 2}
+  - rendererName: Object_67
+    expected: {fileID: -8333694691430888635, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+    replacement: {fileID: 4300000, guid: 1387b6f4627ad463aa9be177addf168a, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: -5086219734849097847, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+  - rendererName: teeth
+    expected: {fileID: 3335567623772733428, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+    replacement: {fileID: 4300000, guid: 33f1b4ad6142a447699e80fae7f66461, type: 2}
+    garmentR3: {fileID: 0}
+    material: {fileID: -6083782345664591421, guid: 8762d0f9472714f769985656efcdb065, type: 3}
+  original: {fileID: 9100000, guid: ea0669f1bc3d6fe4f97b051c032d30c0, type: 2}
+  crossSeat: {fileID: 9100000, guid: 601ee529b74944db0a68676fbe2950bd, type: 2}
+  applyHosts: 1
+  applySeat: 1
+  manClothesR3: 1
+  womanClothesR3: 1

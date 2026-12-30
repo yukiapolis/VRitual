@@ -1,0 +1,1 @@
+PASS 173 checks at 30/72/90/120 Hz
