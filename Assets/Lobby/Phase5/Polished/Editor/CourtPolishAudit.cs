@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.Profiling;
 using Unity.Profiling;
@@ -41,17 +42,17 @@ public static class CourtPolishAudit
             bench=path.EndsWith("Bench");frame=view=0;lastFrame=-1;
             Application.logMessageReceived+=Log;
             EditorApplication.update+=Tick;
-            if(!bench)Camera.onPostRender+=RecordLayout;
+            if(!bench)RenderPipelineManager.endCameraRendering+=RecordLayout;
             if(bench){
                 main=ProfilerRecorder.StartNew(ProfilerCategory.Internal,"Main Thread",1);
                 File.WriteAllText(path+"/frames.csv","view,triangles,draw,batches,passes,deltaMs,mainMs,cpuMs,gpuMs,textureBytes,instanced,screen\n");
-                Camera.onPreCull+=Before; Camera.onPostRender+=After;
+                RenderPipelineManager.beginCameraRendering+=Before; RenderPipelineManager.endCameraRendering+=After;
             }
         }
         if(state==PlayModeStateChange.ExitingPlayMode){
             EditorApplication.update-=Tick;
-            Camera.onPostRender-=RecordLayout;
-            Camera.onPreCull-=Before; Camera.onPostRender-=After;Application.logMessageReceived-=Log;
+            RenderPipelineManager.endCameraRendering-=RecordLayout;
+            RenderPipelineManager.beginCameraRendering-=Before; RenderPipelineManager.endCameraRendering-=After;Application.logMessageReceived-=Log;
             if(main.Valid)main.Dispose(); path="";
         }
     }
@@ -68,7 +69,7 @@ public static class CourtPolishAudit
     }
     static void Note(string s){if(!string.IsNullOrEmpty(path)) File.AppendAllText(path+"/audit.txt",Time.time.ToString("F3")+" "+s+"\n");}
     static void Log(string msg,string trace,LogType t){if(t!=LogType.Log || msg.Contains("CourtyardAudio")||msg.Contains("Polish") || msg.Contains("Phase5Accept"))Note(t+" "+msg);}
-    static void RecordLayout(Camera c){
+    static void RecordLayout(ScriptableRenderContext _, Camera c){
         if(!cam || c!=cam || rendering || !lobby || !lobby.CanChoose || !lobby.rolePanel)return;
         if(!saved.Add(Time.time<.12f?"SpawnPose":"TrackedPose"))return;
         var panel=lobby.rolePanel.GetComponentInChildren<SelectPanel>(true);
@@ -77,7 +78,7 @@ public static class CourtPolishAudit
         var lo=c.WorldToViewportPoint(corners[0]); var hi=c.WorldToViewportPoint(corners[2]);
         Note($"Role render eye={c.transform.position:F3} target={panel.transform.position:F3} viewport={lo:F3} to {hi:F3}");
     }
-    static void Before(Camera c){
+    static void Before(ScriptableRenderContext _, Camera c){
         if(!cam || c!=cam || rendering || !mirror || view>=3 || mirror.Front.sqrMagnitude<.5f)return;
         oldPos=c.transform.position;oldRot=c.transform.rotation;
         var center=mirror.Center;
@@ -86,7 +87,7 @@ public static class CourtPolishAudit
         Vector3 target=view==0?new Vector3(0,1.65f,0):view==1?center+Vector3.up*.29f:new Vector3(14,2.4f,0);
         c.transform.SetPositionAndRotation(p,Quaternion.LookRotation(target-p));
     }
-    static void After(Camera c){
+    static void After(ScriptableRenderContext _, Camera c){
         if(!cam || c!=cam || rendering || !mirror || view>=3 || mirror.Front.sqrMagnitude<.5f)return;
         c.transform.SetPositionAndRotation(oldPos,oldRot);
     }

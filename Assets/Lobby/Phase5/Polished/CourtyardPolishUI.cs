@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 // LobbyOrientation creates a single, reusable panel in Start. Dress that instance
@@ -57,15 +58,15 @@ public sealed class CourtyardPolishUI : MonoBehaviour
 
     // The XR provider can replace the default camera height after LateUpdate.
     // Correct only the first substantial change at startup. Never follow the head.
-    void OnEnable() => Camera.onPreCull += SetInitialHeight;
-    void OnDisable() => Camera.onPreCull -= SetInitialHeight;
+    void OnEnable() => RenderPipelineManager.beginCameraRendering += SetInitialHeight;
+    void OnDisable() => RenderPipelineManager.beginCameraRendering -= SetInitialHeight;
 
-    void SetInitialHeight(Camera camera)
+    void SetInitialHeight(ScriptableRenderContext _, Camera camera)
     {
         if (!lobby || camera != lobby.viewer || !lobby.rolePanel) return;
         if (firstPoseTime >= 0f && (!lobby.CanChoose || Time.unscaledTime - firstPoseTime > .6f))
         {
-            Camera.onPreCull -= SetInitialHeight;
+            RenderPipelineManager.beginCameraRendering -= SetInitialHeight;
             return;
         }
         if (!lobby.CanChoose) return;
@@ -76,7 +77,7 @@ public sealed class CourtyardPolishUI : MonoBehaviour
         if (Mathf.Abs(center.y - target) < .10f) return;
         center.y = target;
         panel.position = center;
-        Camera.onPreCull -= SetInitialHeight;
+        RenderPipelineManager.beginCameraRendering -= SetInitialHeight;
     }
 
     void Reflow(bool withAction)

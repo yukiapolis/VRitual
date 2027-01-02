@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 /// <summary>
 /// Perspective-accurate real-time planar mirror for the Starry Courtyard waiting room.
@@ -220,6 +222,11 @@ public sealed class LobbyPlanarMirror : MonoBehaviour
         mirrorCam = camGo.AddComponent<Camera>();
         mirrorCam.enabled = false;
         mirrorCam.targetTexture = reflectionRT;
+        var camData = camGo.GetComponent<UniversalAdditionalCameraData>() ?? camGo.AddComponent<UniversalAdditionalCameraData>();
+        camData.renderPostProcessing = false;
+        camData.renderShadows = true;
+        camData.requiresDepthOption = CameraOverrideOption.Off;
+        camData.requiresColorOption = CameraOverrideOption.Off;
     }
 
     private void RefreshHiddenPlayerHeads()
@@ -290,8 +297,11 @@ public sealed class LobbyPlanarMirror : MonoBehaviour
             mirrorCam.enabled = false;
             mirrorCam.targetTexture = reflectionRT;
             mirrorCam.stereoTargetEye = StereoTargetEyeMask.None;
-            // Exclude UI layer (5) to avoid recursive Canvas rebuild warnings during LateUpdate
+            // Exclude UI layer (5) to avoid recursive Canvas rebuild warnings during LateUpdate,
+            // and re-include VRitualFirstPersonEyes so the player sees their own full head in the mirror!
             mirrorCam.cullingMask = mainCam.cullingMask & ~(1 << 5);
+            int fpEyesLayer = LayerMask.NameToLayer("VRitualFirstPersonEyes");
+            if (fpEyesLayer >= 0) mirrorCam.cullingMask |= (1 << fpEyesLayer);
 
             float d = -Vector3.Dot(normal, planePos) - clipPlaneOffset;
             Vector4 reflectionPlane = new Vector4(normal.x, normal.y, normal.z, d);
@@ -313,10 +323,13 @@ public sealed class LobbyPlanarMirror : MonoBehaviour
             for (int i = 0; i < hiddenPlayerHeads.Count; i++)
                 if (hiddenPlayerHeads[i]) hiddenPlayerHeads[i].enabled = true;
 
+            // URP automatically inverts culling for negative-determinant reflection matrices;
+            // only invert manually when running without an active ScriptableRenderPipeline.
+            bool isSrp = GraphicsSettings.currentRenderPipeline != null;
             bool oldInvert = GL.invertCulling;
-            GL.invertCulling = true;
+            if (!isSrp) GL.invertCulling = true;
             mirrorCam.Render();
-            GL.invertCulling = oldInvert;
+            if (!isSrp) GL.invertCulling = oldInvert;
 
             if (playerHeadBone)
                 playerHeadBone.localScale = savedHeadScale;

@@ -8,25 +8,25 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Grass_02
-  m_Shader: {fileID: 46, guid: 0000000000000000f000000000000000, type: 0}
+  m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
-  - _GLOSSYREFLECTIONS_OFF
+  - _SPECULAR_SETUP
   m_InvalidKeywords:
   - _BEND_WIND_OVERLAY_VERTEX_POSITION
   - _COLOR_OVERLAY_UV
+  - _GLOSSYREFLECTIONS_OFF
   - _OVERLAY_B
   - _OVERLAY_UV
-  - _SPECULAR_SETUP
   - _WIND_OVERLAY_UV
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
-  m_DoubleSidedGI: 1
+  m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
-  stringTagMap: {}
+  stringTagMap:
+    RenderType: Opaque
   disabledShaderPasses:
-  - SHADOWCASTER
   - MOTIONVECTORS
   m_LockedProperties: 
   m_SavedProperties:
@@ -109,10 +109,11 @@ Material:
     - BACKFACE_NORMAL_MODE: 1
     - EFFECT_BILLBOARD: 0
     - EFFECT_EXTRA_TEX: 0
-    - _AlphaClip: 1
+    - _AddPrecomputedVelocity: 0
+    - _AlphaClip: 0
     - _AlphaClipThreshold: 0.33
     - _AlphaCutoff: 0.5
-    - _AlphaToMask: 1
+    - _AlphaToMask: 0
     - _Alpha_Cutoff: 0.5
     - _BEND_WIND_OVERLAY: 0
     - _BOOLEAN_1: 0
@@ -132,13 +133,14 @@ Material:
     - _CastShadows: 0
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
-    - _Cull: 0
+    - _Cull: 2
     - _CustomColor: 1
     - _Custom_Color: 1
     - _Cutoff: 0.5
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
+    - _DstBlendAlpha: 0
     - _EnableTopColor: 0
     - _Enable_Top_Color: 1
     - _EnvironmentReflections: 1
@@ -172,6 +174,7 @@ Material:
     - _SpecSource: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1
+    - _SrcBlendAlpha: 1
     - _Start_Bend_Range: 0.508
     - _Start_To_Bend_Range: 1
     - _Start_to_bend_range: 1
@@ -200,10 +203,10 @@ Material:
     - _ZWriteControl: 0
     m_Colors:
     - _Ambient: {r: 0.8301887, g: 0.8301887, b: 0.8301887, a: 0}
-    - _BaseColor: {r: 0.13960227, g: 0.3773585, b: 0.12281951, a: 1}
+    - _BaseColor: {r: 0.13960224, g: 0.37735847, b: 0.12281949, a: 1}
     - _BottomColor: {r: 0.3207547, g: 0.31122735, b: 0, a: 0}
     - _Bottom_Color: {r: 0.3398192, g: 0.3584906, b: 0, a: 0}
-    - _Color: {r: 0.13960227, g: 0.3773585, b: 0.12281951, a: 1}
+    - _Color: {r: 0.13960221, g: 0.37735844, b: 0.12281946, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _HueVariation: {r: 1, g: 0.5, b: 0, a: 0.1}
     - _HueVariationColor: {r: 0.764151, g: 0.45278004, b: 0.05406728, a: 0.1}

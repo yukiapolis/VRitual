@@ -26,92 +26,251 @@ Shader "VRitual/LobbyPhase5JadeFrame"
         _ProjMin ("Local Bounds Min (X, Up)", Vector) = (-0.86, 0.08, 0, 0)
         _ProjSize ("Local Bounds Size (W, H)", Vector) = (1.72, 2.30, 1, 1)
     }
+
     SubShader
     {
-        Tags { "RenderType"="Opaque" }
+        Tags
+        {
+            "RenderType"="Opaque"
+            "RenderPipeline"="UniversalPipeline"
+            "Queue"="Geometry"
+        }
         LOD 200
 
-        CGPROGRAM
-        #pragma surface surf Standard fullforwardshadows vertex:vert
-        #pragma target 3.0
-
-        fixed4 _Color;
-        half _Glossiness;
-        half _Metallic;
-
-        float _FrameGlow;
-        sampler2D _VeinMask;
-        sampler2D _VeinNormal;
-        float _NormalStrength;
-
-        fixed4 _GlowColor;
-        fixed4 _GlowCoreColor;
-        float _GlowIntensity;
-        float _RimWarmth;
-
-        float _UpAxisIsZ;
-        float4 _ProjMin;
-        float4 _ProjSize;
-
-        struct Input
+        Pass
         {
-            float3 localPos;
-            float3 localNormal;
-        };
+            Name "ForwardLit"
+            Tags { "LightMode"="UniversalForward" }
 
-        void vert(inout appdata_full v, out Input o)
-        {
-            UNITY_INITIALIZE_OUTPUT(Input, o);
-            o.localPos = v.vertex.xyz;
-            o.localNormal = v.normal;
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile _ _FORWARD_PLUS
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #pragma multi_compile_fog
+            #pragma multi_compile_instancing
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            TEXTURE2D(_VeinMask);
+            SAMPLER(sampler_VeinMask);
+            TEXTURE2D(_VeinNormal);
+            SAMPLER(sampler_VeinNormal);
+
+            CBUFFER_START(UnityPerMaterial)
+                half4 _Color;
+                half _Glossiness;
+                half _Metallic;
+                float _FrameGlow;
+                float _NormalStrength;
+                half4 _GlowColor;
+                half4 _GlowCoreColor;
+                float _GlowIntensity;
+                float _RimWarmth;
+                float _UpAxisIsZ;
+                float4 _ProjMin;
+                float4 _ProjSize;
+            CBUFFER_END
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                float4 tangentOS : TANGENT;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+                float3 normalWS : TEXCOORD1;
+                float4 tangentWS : TEXCOORD2;
+                float3 localPos : TEXCOORD3;
+                float fogCoord : TEXCOORD4;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+                UNITY_VERTEX_OUTPUT_STEREO
+            };
+
+            Varyings vert(Attributes IN)
+            {
+                Varyings OUT;
+                UNITY_SETUP_INSTANCE_ID(IN);
+                UNITY_TRANSFER_INSTANCE_ID(IN, OUT);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(OUT);
+
+                VertexPositionInputs posInputs = GetVertexPositionInputs(IN.positionOS.xyz);
+                VertexNormalInputs normInputs = GetVertexNormalInputs(IN.normalOS, IN.tangentOS);
+
+                OUT.positionCS = posInputs.positionCS;
+                OUT.positionWS = posInputs.positionWS;
+                OUT.normalWS = normInputs.normalWS;
+                real sign = IN.tangentOS.w * GetOddNegativeScale();
+                OUT.tangentWS = float4(normInputs.tangentWS, sign);
+                OUT.localPos = IN.positionOS.xyz;
+                OUT.fogCoord = ComputeFogFactor(posInputs.positionCS.z);
+                return OUT;
+            }
+
+            half4 frag(Varyings IN) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(IN);
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(IN);
+
+                float localX = IN.localPos.x;
+                float localUp = lerp(IN.localPos.y, IN.localPos.z, step(0.5, _UpAxisIsZ));
+                float2 projUV = float2(
+                    (localX - _ProjMin.x) / max(_ProjSize.x, 0.001),
+                    (localUp - _ProjMin.y) / max(_ProjSize.y, 0.001)
+                );
+                float2 clampedUV = saturate(projUV);
+
+                float vein = SAMPLE_TEXTURE2D(_VeinMask, sampler_VeinMask, clampedUV).r;
+                float stoneVar = 0.94 + 0.06 * sin(localX * 19.0 + localUp * 11.0) * cos(localUp * 23.0 - localX * 7.0);
+                float grooveAO = lerp(1.0, 0.80, vein * (1.0 - saturate(_FrameGlow)));
+
+                half3 normalTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_VeinNormal, sampler_VeinNormal, clampedUV), _NormalStrength);
+                float3 bitangentWS = cross(IN.normalWS, IN.tangentWS.xyz) * IN.tangentWS.w;
+                float3 normalWS = normalize(mul(normalTS, float3x3(IN.tangentWS.xyz, bitangentWS, IN.normalWS)));
+
+                float glow = saturate(_FrameGlow);
+                float2 ovalCoord = (clampedUV - 0.5) * 2.0;
+                float ovalDist = length(ovalCoord);
+                float radialNorm = saturate((ovalDist - 0.55) / 0.65);
+
+                float spread = smoothstep(radialNorm * 0.65 - 0.15, radialNorm * 0.65 + 0.25, glow * 1.15);
+                spread *= smoothstep(0.0, 0.03, glow);
+
+                float breath = 0.92 + 0.08 * sin(_Time.y * 2.2 + localUp * 3.5 - ovalDist * 2.2);
+                float veinCrisp = smoothstep(0.18, 0.88, vein);
+                half3 veinCol = lerp(_GlowColor.rgb, _GlowCoreColor.rgb, pow(veinCrisp, 1.8) * 0.72 * glow);
+                float innerWash = exp(-pow(max(0.0, ovalDist - 0.78) / 0.24, 2.0)) * _RimWarmth * glow * glow;
+                half3 emission = (veinCol * veinCrisp * _GlowIntensity + _GlowColor.rgb * innerWash) * spread * breath;
+
+                SurfaceData surfaceData = (SurfaceData)0;
+                surfaceData.albedo = _Color.rgb * stoneVar * grooveAO;
+                surfaceData.metallic = _Metallic;
+                surfaceData.smoothness = lerp(_Glossiness, min(0.82h, _Glossiness + 0.22h), vein * glow);
+                surfaceData.normalTS = normalTS;
+                surfaceData.occlusion = 1.0h;
+                surfaceData.emission = emission;
+                surfaceData.alpha = 1.0h;
+
+                InputData inputData = (InputData)0;
+                inputData.positionWS = IN.positionWS;
+                inputData.normalWS = normalWS;
+                inputData.viewDirectionWS = GetWorldSpaceNormalizeViewDir(IN.positionWS);
+                inputData.shadowCoord = TransformWorldToShadowCoord(IN.positionWS);
+                inputData.fogCoord = IN.fogCoord;
+                inputData.bakedGI = SampleSH(normalWS);
+                inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(IN.positionCS);
+
+                half4 col = UniversalFragmentPBR(inputData, surfaceData);
+                col.rgb = MixFog(col.rgb, IN.fogCoord);
+                return col;
+            }
+            ENDHLSL
         }
 
-        void surf(Input IN, inout SurfaceOutputStandard o)
+        Pass
         {
-            float localX = IN.localPos.x;
-            float localUp = lerp(IN.localPos.y, IN.localPos.z, step(0.5, _UpAxisIsZ));
-            float2 projUV = float2(
-                (localX - _ProjMin.x) / max(_ProjSize.x, 0.001),
-                (localUp - _ProjMin.y) / max(_ProjSize.y, 0.001)
-            );
-            float2 clampedUV = saturate(projUV);
+            Name "ShadowCaster"
+            Tags { "LightMode"="ShadowCaster" }
+            ZWrite On ZTest LEqual ColorMask 0
 
-            float vein = tex2D(_VeinMask, clampedUV).r;
+            HLSLPROGRAM
+            #pragma vertex ShadowVert
+            #pragma fragment ShadowFrag
+            #pragma multi_compile_instancing
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
-            // Natural jade slate grain + subtle recessed carved groove darkening when unlit
-            float stoneVar = 0.94 + 0.06 * sin(localX * 19.0 + localUp * 11.0) * cos(localUp * 23.0 - localX * 7.0);
-            float grooveAO = lerp(1.0, 0.80, vein * (1.0 - saturate(_FrameGlow)));
+            float3 _LightDirection;
 
-            o.Albedo = _Color.rgb * stoneVar * grooveAO;
-            o.Metallic = _Metallic;
-            o.Smoothness = lerp(_Glossiness, min(0.82, _Glossiness + 0.22), vein * saturate(_FrameGlow));
-            o.Normal = UnpackScaleNormal(tex2D(_VeinNormal, clampedUV), _NormalStrength);
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct Varyings { float4 positionCS : SV_POSITION; UNITY_VERTEX_OUTPUT_STEREO };
 
-            // Progressive warm-gold illumination spreading smoothly from inner mirror edge outward across ALL slabs
-            float glow = saturate(_FrameGlow);
-            float2 ovalCoord = (clampedUV - 0.5) * 2.0;
-            float ovalDist = length(ovalCoord);
-            float radialNorm = saturate((ovalDist - 0.55) / 0.65);
-
-            // Balanced radial bloom so left, right, top & bottom slabs all ignite warmly without over-blowing crown
-            float spread = smoothstep(radialNorm * 0.65 - 0.15, radialNorm * 0.65 + 0.25, glow * 1.15);
-            spread *= smoothstep(0.0, 0.03, glow);
-
-            // Living warm temple-fire pulse
-            float breath = 0.92 + 0.08 * sin(_Time.y * 2.2 + localUp * 3.5 - ovalDist * 2.2);
-
-            // Crisp molten-gold inlay along carved lines while stone stays dark jade
-            float veinCrisp = smoothstep(0.18, 0.88, vein);
-            float3 veinCol = lerp(_GlowColor.rgb, _GlowCoreColor.rgb, pow(veinCrisp, 1.8) * 0.72 * glow);
-
-            // Subtle warm golden inner-edge rim glow where slabs meet the mirror glass
-            float innerWash = exp(-pow(max(0.0, ovalDist - 0.78) / 0.24, 2.0)) * _RimWarmth * glow * glow;
-            float3 emission = (veinCol * veinCrisp * _GlowIntensity + _GlowColor.rgb * innerWash) * spread * breath;
-
-            o.Emission = emission;
-            o.Alpha = 1.0;
+            Varyings ShadowVert(Attributes IN)
+            {
+                Varyings OUT;
+                UNITY_SETUP_INSTANCE_ID(IN);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(OUT);
+                float3 posWS = TransformObjectToWorld(IN.positionOS.xyz);
+                float3 normWS = TransformObjectToWorldNormal(IN.normalOS);
+                OUT.positionCS = TransformWorldToHClip(ApplyShadowBias(posWS, normWS, _LightDirection));
+                #if UNITY_REVERSED_Z
+                    OUT.positionCS.z = min(OUT.positionCS.z, UNITY_NEAR_CLIP_VALUE);
+                #else
+                    OUT.positionCS.z = max(OUT.positionCS.z, UNITY_NEAR_CLIP_VALUE);
+                #endif
+                return OUT;
+            }
+            half4 ShadowFrag(Varyings IN) : SV_Target { return 0; }
+            ENDHLSL
         }
-        ENDCG
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode"="DepthOnly" }
+            ZWrite On ColorMask R
+
+            HLSLPROGRAM
+            #pragma vertex DepthVert
+            #pragma fragment DepthFrag
+            #pragma multi_compile_instancing
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            struct Attributes { float4 positionOS : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct Varyings { float4 positionCS : SV_POSITION; UNITY_VERTEX_OUTPUT_STEREO };
+
+            Varyings DepthVert(Attributes IN)
+            {
+                Varyings OUT;
+                UNITY_SETUP_INSTANCE_ID(IN);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(OUT);
+                OUT.positionCS = TransformObjectToHClip(IN.positionOS.xyz);
+                return OUT;
+            }
+            half4 DepthFrag(Varyings IN) : SV_Target { return 0; }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode"="DepthNormals" }
+            ZWrite On
+
+            HLSLPROGRAM
+            #pragma vertex DepthNormVert
+            #pragma fragment DepthNormFrag
+            #pragma multi_compile_instancing
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; UNITY_VERTEX_OUTPUT_STEREO };
+
+            Varyings DepthNormVert(Attributes IN)
+            {
+                Varyings OUT;
+                UNITY_SETUP_INSTANCE_ID(IN);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(OUT);
+                OUT.positionCS = TransformObjectToHClip(IN.positionOS.xyz);
+                OUT.normalWS = TransformObjectToWorldNormal(IN.normalOS);
+                return OUT;
+            }
+            half4 DepthNormFrag(Varyings IN) : SV_Target
+            {
+                return half4(NormalizeNormalPerPixel(IN.normalWS), 0.0);
+            }
+            ENDHLSL
+        }
     }
-    FallBack "Standard"
+    FallBack "Universal Render Pipeline/Lit"
 }

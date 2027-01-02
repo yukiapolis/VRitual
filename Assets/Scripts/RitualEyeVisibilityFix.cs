@@ -70,7 +70,11 @@ public sealed class RitualEyeVisibilityFix : MonoBehaviour
         var g=GameObject.CreatePrimitive(PrimitiveType.Sphere);g.name=label;g.layer=source.gameObject.layer;
         var collider=g.GetComponent<Collider>();collider.enabled=false;Destroy(collider);
         g.transform.SetParent(parent,false);g.transform.localPosition=position;g.transform.localRotation=Quaternion.identity;g.transform.localScale=size;
-        var mat=new Material(Shader.Find("Standard"));mat.name=label;mat.color=color;mat.SetFloat("_Glossiness",.35f);
+        var shader=Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+        var mat=new Material(shader);mat.name=label;
+        if(mat.HasProperty("_BaseColor"))mat.SetColor("_BaseColor",color);else mat.color=color;
+        if(mat.HasProperty("_Smoothness"))mat.SetFloat("_Smoothness",.35f);
+        if(mat.HasProperty("_Glossiness"))mat.SetFloat("_Glossiness",.35f);
         g.GetComponent<Renderer>().sharedMaterial=mat;additions.Add(g);sources.Add(source);materials.Add(mat);
     }
     void LateUpdate(){for(int i=0;i<additions.Count;i++)if(additions[i])additions[i].SetActive(sources[i]&&sources[i].enabled&&sources[i].gameObject.activeInHierarchy);}

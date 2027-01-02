@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: TunnelingVignette
-  m_Shader: {fileID: 4800000, guid: e51b4af1e50be764e8de46e07d4e3f3f, type: 3}
+  m_Shader: {fileID: -6465566751694194690, guid: c109fab5d2bf5f64598ed69d2c16ceb3, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -19,7 +19,8 @@ Material:
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap: {}
-  disabledShaderPasses: []
+  disabledShaderPasses:
+  - MOTIONVECTORS
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
@@ -131,6 +132,8 @@ Material:
     - _Metallic3: 0
     - _NormalMapKwToggle: 0
     - _NumLayersCount: 1
+    - _QueueControl: 0
+    - _QueueOffset: 0
     - _Smoothness0: 0.5
     - _Smoothness1: 0.5
     - _Smoothness2: 0.5
@@ -157,6 +160,7 @@ Material:
     - _VignetteColor: {r: 0, g: 0, b: 0, a: 1}
     - _VignetteColorBlend: {r: 0, g: 0, b: 0, a: 1}
   m_BuildTextureStacks: []
+  m_AllowLocking: 1
 --- !u!114 &8502541265190943013
 MonoBehaviour:
   m_ObjectHideFlags: 11
@@ -169,4 +173,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  version: 4
+  version: 10

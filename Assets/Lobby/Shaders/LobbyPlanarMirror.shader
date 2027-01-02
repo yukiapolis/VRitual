@@ -27,79 +27,92 @@ Shader "VRitual/LobbyPlanarMirror"
         _ParallaxStrength ("Portal Depth Parallax", Range(0.0, 0.12)) = 0.032
         _PortalExposure ("Portal Brightness", Range(0.5, 1.6)) = 1.08
     }
+
     SubShader
     {
-        Tags { "RenderType"="Opaque" "Queue"="Geometry" }
+        Tags
+        {
+            "RenderType"="Opaque"
+            "RenderPipeline"="UniversalPipeline"
+            "Queue"="Geometry"
+        }
         LOD 200
         Cull Off
 
         Pass
         {
-            CGPROGRAM
+            Name "UniversalForward"
+            Tags { "LightMode"="UniversalForward" }
+
+            HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing
-            #include "UnityCG.cginc"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
-            sampler2D _ReflectionTex;
-            sampler2D _PortalTex;
-            float4 _PortalTex_ST;
+            TEXTURE2D(_ReflectionTex);
+            SAMPLER(sampler_ReflectionTex);
+            TEXTURE2D(_PortalTex);
+            SAMPLER(sampler_PortalTex);
 
-            fixed4 _Tint;
-            fixed4 _EdgeGlow;
-            float _RimStrength;
-            float _Shimmer;
+            CBUFFER_START(UnityPerMaterial)
+                float4 _PortalTex_ST;
+                half4 _Tint;
+                half4 _EdgeGlow;
+                float _RimStrength;
+                float _Shimmer;
+                float4 _RippleCenter;
+                float _RippleStrength;
+                float _RippleAge;
+                float _FrameGlow;
+                float _PortalBlend;
+                float _SurfaceAspect;
+                float _RippleSpeed;
+                float _RippleDistortion;
+                half4 _RippleColor;
+                half4 _PortalRimColor;
+                half4 _PortalGoldColor;
+                float _ParallaxStrength;
+                float _PortalExposure;
+            CBUFFER_END
 
-            float4 _RippleCenter;
-            float _RippleStrength;
-            float _RippleAge;
-            float _FrameGlow;
-            float _PortalBlend;
-
-            float _SurfaceAspect;
-            float _RippleSpeed;
-            float _RippleDistortion;
-            fixed4 _RippleColor;
-            fixed4 _PortalRimColor;
-            fixed4 _PortalGoldColor;
-            float _ParallaxStrength;
-            float _PortalExposure;
-
-            struct appdata
+            struct Attributes
             {
-                float4 vertex : POSITION;
-                float3 normal : NORMAL;
-                float4 tangent : TANGENT;
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
                 float2 uv : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
-            struct v2f
+            struct Varyings
             {
-                float4 pos : SV_POSITION;
+                float4 positionCS : SV_POSITION;
                 float4 screenPos : TEXCOORD0;
-                float3 worldNormal : TEXCOORD1;
-                float3 worldPos : TEXCOORD2;
+                float3 normalWS : TEXCOORD1;
+                float3 positionWS : TEXCOORD2;
                 float2 uv : TEXCOORD3;
                 float3 viewLocal : TEXCOORD4;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
-            v2f vert(appdata v)
+            Varyings vert(Attributes IN)
             {
-                v2f o;
-                UNITY_SETUP_INSTANCE_ID(v);
-                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+                Varyings OUT;
+                UNITY_SETUP_INSTANCE_ID(IN);
+                UNITY_TRANSFER_INSTANCE_ID(IN, OUT);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(OUT);
 
-                o.pos = UnityObjectToClipPos(v.vertex);
-                o.screenPos = ComputeScreenPos(o.pos);
-                o.worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
-                o.worldNormal = UnityObjectToWorldNormal(v.normal);
-                o.uv = v.uv;
+                VertexPositionInputs posInputs = GetVertexPositionInputs(IN.positionOS.xyz);
+                OUT.positionCS = posInputs.positionCS;
+                OUT.screenPos = ComputeScreenPos(posInputs.positionCS);
+                OUT.positionWS = posInputs.positionWS;
+                OUT.normalWS = TransformObjectToWorldNormal(IN.normalOS);
+                OUT.uv = IN.uv;
 
-                float3 objCam = mul(unity_WorldToObject, float4(_WorldSpaceCameraPos, 1.0)).xyz;
-                o.viewLocal = objCam - v.vertex.xyz;
-                return o;
+                float3 objCam = TransformWorldToObject(GetCameraPositionWS());
+                OUT.viewLocal = objCam - IN.positionOS.xyz;
+                return OUT;
             }
 
             float FluidSwirl(float2 uv, float t)
@@ -110,20 +123,17 @@ Shader "VRitual/LobbyPlanarMirror"
                 return (n1 + n2 + n3) * 0.55;
             }
 
-            fixed4 frag(v2f i) : SV_Target
+            half4 frag(Varyings IN) : SV_Target
             {
-                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+                UNITY_SETUP_INSTANCE_ID(IN);
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(IN);
 
-                float2 uv = i.uv;
-                float2 reflUV = i.screenPos.xy / max(i.screenPos.w, 0.0001);
-                float3 N = normalize(i.worldNormal);
-                float3 V = normalize(_WorldSpaceCameraPos - i.worldPos);
+                float2 uv = IN.uv;
+                float2 reflUV = IN.screenPos.xy / max(IN.screenPos.w, 0.0001);
+                float3 N = normalize(IN.normalWS);
+                float3 V = GetWorldSpaceNormalizeViewDir(IN.positionWS);
                 float ndv = saturate(abs(dot(N, V)));
 
-                // ------------------------------------------------------------
-                // 1. Delicate physical liquid-glass water ripples from _RippleCenter.xy
-                //    (Refraction-led with razor-thin silver/jade crest glints — never opaque bullseye bands)
-                // ------------------------------------------------------------
                 float2 centerUV = _RippleCenter.xy;
                 float2 aspect = float2(max(_SurfaceAspect, 0.2), 1.0);
                 float2 delta = (uv - centerUV) * aspect;
@@ -133,7 +143,6 @@ Shader "VRitual/LobbyPlanarMirror"
                 float age = max(0.0, _RippleAge);
                 float rStr = saturate(_RippleStrength);
 
-                // Tight, realistic concentric water wave packet expanding cleanly from touch point
                 float front1 = age * _RippleSpeed;
                 float front2 = max(0.0, age - 0.20) * (_RippleSpeed * 0.78);
                 float front3 = max(0.0, age - 0.42) * (_RippleSpeed * 0.58);
@@ -149,41 +158,30 @@ Shader "VRitual/LobbyPlanarMirror"
 
                 float waveSlope = (cos(ph1) * env1 + cos(ph2) * env2 * 0.58 + cos(ph3) * env3 * 0.32) * rStr;
 
-                // Razor-thin glass-water crest glints (keeps reflection crystal clear between rings)
                 float crest1 = pow(saturate(sin(ph1)), 6.5) * env1;
                 float crest2 = pow(saturate(sin(ph2)), 7.0) * env2 * 0.60;
                 float crest3 = pow(saturate(sin(ph3)), 7.5) * env3 * 0.35;
                 float sharpCrest = saturate(crest1 + crest2 + crest3) * rStr;
 
-                // Subtle dark trough shadow right beside each bright crest for real 3D liquid depth
                 float trough = saturate(pow(saturate(-sin(ph1)), 3.2) * env1 * 0.50 + pow(saturate(-sin(ph2)), 3.2) * env2 * 0.28) * rStr;
-
-                // Delicate fingertip touch-contact ring during first 0.35s
                 float contactRing = exp(-pow((dist - 0.025 - age * 0.10) / 0.015, 2.0))
                                   * smoothstep(0.0, 0.03, age) * exp(-age * 3.0) * rStr;
 
-                // Calm ambient moon-water shimmer (preserved from baseline)
                 float baseWaveX = sin(uv.y * 28.0 + _Time.y * 1.4) * _Shimmer;
                 float baseWaveY = cos(uv.x * 22.0 + _Time.y * 1.1) * _Shimmer * 0.6;
 
                 float2 refractOffset = dir * (waveSlope * _RippleDistortion);
                 float2 finalReflUV = saturate(reflUV + float2(baseWaveX, baseWaveY) + refractOffset);
 
-                fixed3 reflCol = tex2D(_ReflectionTex, finalReflUV).rgb * _Tint.rgb;
-
-                // Subtle 3D water shading: dark trough + refined luminous silver-jade crest + airy aqua tint
+                half3 reflCol = SAMPLE_TEXTURE2D(_ReflectionTex, sampler_ReflectionTex, finalReflUV).rgb * _Tint.rgb;
                 reflCol *= (1.0 - trough * 0.22);
                 float subtleAura = saturate(env1 * 0.38 + env2 * 0.22) * rStr;
                 reflCol += _RippleColor.rgb * (subtleAura * 0.085 + sharpCrest * 0.26 + contactRing * 0.42);
-                reflCol += fixed3(0.92, 0.98, 1.0) * (sharpCrest * 0.30 + contactRing * 0.38);
+                reflCol += half3(0.92, 0.98, 1.0) * (sharpCrest * 0.30 + contactRing * 0.38);
 
-                // Soft pearlescent Fresnel edge sheen (preserved from baseline)
                 float fresnel = pow(1.0 - ndv, 3.0) * _RimStrength;
                 reflCol += _EdgeGlow.rgb * fresnel;
 
-                // ------------------------------------------------------------
-                // 2. Organic Reflection -> Ritual Courtyard Portal Transition
-                // ------------------------------------------------------------
                 float pBlend = saturate(_PortalBlend);
                 float swirl = FluidSwirl(uv, _Time.y);
 
@@ -192,37 +190,30 @@ Shader "VRitual/LobbyPlanarMirror"
                 portalMask *= smoothstep(0.0, 0.02, pBlend);
                 portalMask = lerp(portalMask, 1.0, smoothstep(0.95, 1.0, pBlend));
 
-                // Physically recessed window parallax into the ritual courtyard preview
-                float3 vLoc = normalize(i.viewLocal);
+                float3 vLoc = normalize(IN.viewLocal);
                 float2 parallaxShift = -float2(vLoc.x, vLoc.z) * (_ParallaxStrength * pBlend);
                 float2 portalUV = TRANSFORM_TEX(uv, _PortalTex) + parallaxShift + refractOffset * (1.0 - pBlend * 0.65);
                 float openBreath = sin(uv.y * 16.0 + _Time.y * 1.8) * 0.0012 * pBlend * (1.0 - 0.4 * ndv);
                 portalUV = saturate(portalUV + float2(openBreath, openBreath * 0.6));
 
-                fixed3 portalCol = tex2D(_PortalTex, portalUV).rgb * _PortalExposure;
+                half3 portalCol = SAMPLE_TEXTURE2D(_PortalTex, sampler_PortalTex, portalUV).rgb * _PortalExposure;
 
-                // Subtle recessed depth vignette near frame border
                 float2 ovalCoord = (uv - 0.5) * 2.0;
                 float ovalR = length(ovalCoord);
                 float depthVig = lerp(1.0, 0.84, smoothstep(0.70, 1.04, ovalR));
                 portalCol *= depthVig;
 
-                // Shimmering aqua-gold liquid dissolution edge while portal opens/closes
                 float dissolveBand = 4.0 * portalMask * (1.0 - portalMask);
                 float dissolveSpark = dissolveBand * (0.72 + 0.28 * sin(dist * 38.0 - _Time.y * 4.2 + swirl * 5.0));
-                fixed3 dissolveGlow = lerp(_RippleColor.rgb, _PortalGoldColor.rgb, 0.35) * dissolveSpark * 0.55;
+                half3 dissolveGlow = lerp(_RippleColor.rgb, _PortalGoldColor.rgb, 0.35) * dissolveSpark * 0.55;
 
-                fixed3 col = lerp(reflCol, portalCol, portalMask) + dissolveGlow;
+                half3 col = lerp(reflCol, portalCol, portalMask) + dissolveGlow;
 
-                // ------------------------------------------------------------
-                // 3. Crisp, Slender Luminous Silver-Aqua Liquid Portal Rim (Storyboard 05)
-                // ------------------------------------------------------------
                 float rimAngle = atan2(ovalCoord.y, ovalCoord.x);
                 float wisp1 = 0.72 + 0.28 * sin(rimAngle * 8.0 + _Time.y * 2.0 + swirl * 3.5);
                 float wisp2 = 0.70 + 0.30 * cos(rimAngle * 14.0 - _Time.y * 2.8 - swirl * 4.5);
                 float rimActivity = smoothstep(0.18, 0.85, pBlend);
 
-                // Tight slender energy contour hugging the perimeter — keeps courtyard portal crystal clear!
                 float innerVeil = smoothstep(0.82, 0.99, ovalR) * wisp1 * rimActivity;
                 float liquidEdge = smoothstep(0.90, 0.995, ovalR) * wisp2 * rimActivity;
                 float rippleRimBoost = smoothstep(0.86, 1.0, ovalR) * rStr * exp(-age * 0.45) * 0.28;
@@ -230,14 +221,40 @@ Shader "VRitual/LobbyPlanarMirror"
                 col += _PortalRimColor.rgb * (innerVeil * 0.22 + liquidEdge * 0.72);
                 col += _RippleColor.rgb * rippleRimBoost;
 
-                // Subtle warm golden inner rim kiss synchronized with carved frame glow
                 float goldKiss = smoothstep(0.88, 1.0, ovalR) * saturate(_FrameGlow) * (0.75 + 0.25 * wisp1);
                 col += _PortalGoldColor.rgb * goldKiss * 0.28;
 
-                return fixed4(col, 1.0);
+                return half4(col, 1.0);
             }
-            ENDCG
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode"="DepthOnly" }
+            ZWrite On ColorMask R Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex DepthVert
+            #pragma fragment DepthFrag
+            #pragma multi_compile_instancing
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            struct Attributes { float4 positionOS : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct Varyings { float4 positionCS : SV_POSITION; UNITY_VERTEX_OUTPUT_STEREO };
+
+            Varyings DepthVert(Attributes IN)
+            {
+                Varyings OUT;
+                UNITY_SETUP_INSTANCE_ID(IN);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(OUT);
+                OUT.positionCS = TransformObjectToHClip(IN.positionOS.xyz);
+                return OUT;
+            }
+            half4 DepthFrag(Varyings IN) : SV_Target { return 0; }
+            ENDHLSL
         }
     }
-    Fallback "Unlit/Texture"
+    Fallback "Universal Render Pipeline/Unlit"
 }
