@@ -65,7 +65,7 @@ public sealed class RitualDeparturePreview : MonoBehaviour
         SetStage("HostsStanding");
         bool maleRising = RitualHostMotion.BeginStanding(opening.male);
         bool femaleRising = RitualHostMotion.BeginStanding(opening.female);
-        if (maleRising || femaleRising) yield return new WaitForSeconds(1.2f);
+        if (maleRising || femaleRising) yield return StandClearOfStool(maleRising);
         else yield return null;
         SetStage("CollectItems");
         StartCoroutine(MaleDeparture());
@@ -90,6 +90,37 @@ public sealed class RitualDeparturePreview : MonoBehaviour
         SetStage("EndingPause");yield return new WaitForSeconds(3);
         CompletionCount++;SetStage("ExperienceComplete");experienceEnded.Invoke();
     }
+    IEnumerator StandClearOfStool(bool rising)
+    {
+        // Transfer weight over the feet during the rise. The seat anchor
+        // is at the cushion centre and is unsafe as a pivot for the exit.
+        var seat = opening.maleSeat;
+        var agent = opening.male.GetComponent<NavMeshAgent>();
+        if (!rising || !seat || !agent || !agent.isOnNavMesh ||
+            Vector3.Distance(agent.transform.position, seat.position) > .25f)
+        {
+            yield return new WaitForSeconds(1.2f);
+            yield break;
+        }
+        var start = agent.nextPosition;
+        var exit = opening.Space.Anchor("HostMaleExit").position;
+        float side = Mathf.Sign(Vector3.Dot(exit - start, seat.right));
+        var goal = seat.position + seat.forward * .46f + seat.right * (side * .26f);
+        var filter = new NavMeshQueryFilter {agentTypeID=agent.agentTypeID, areaMask=agent.areaMask};
+        if (!NavMesh.SamplePosition(goal, out var hit, .18f, filter) ||
+            NavMesh.Raycast(start, hit.position, out _, filter))
+        {
+            yield return new WaitForSeconds(1.2f);
+            yield break;
+        }
+        for (float t = 0; t < 1.2f; t += Time.deltaTime)
+        {
+            float u = Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.15f,1.08f,t));
+            agent.Move(Vector3.Lerp(start,hit.position,u) - agent.nextPosition);
+            yield return null;
+        }
+    }
+
     IEnumerator MaleDeparture()
     {
         yield return Move(opening.male, opening.Space.Anchor("HostMaleExit").position);

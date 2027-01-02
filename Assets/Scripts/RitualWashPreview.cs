@@ -33,7 +33,6 @@ public partial class RitualWashPreview : MonoBehaviour
     Vector3 wipePoint;
     bool maleMode, ownsBasin, hostHands, drying, towelReady;
     float idle, signalTime;
-    public bool ReturnedToSeat { get; private set; }
     public int ClickCount { get; private set; }
     public bool AttentionObserved { get; private set; }
     public string SkipSource { get; private set; } = "None";
@@ -116,7 +115,7 @@ public partial class RitualWashPreview : MonoBehaviour
 
         SetStage("CollectBasin");
         Seat(opening.female,false);
-        yield return AwaitHostPosture(false);
+        yield return AwaitStanding();
         if (Failure!=null) yield break;
         yield return Move(opening.BasinTablePosition);
         if (Failure != null) yield break;
@@ -129,7 +128,9 @@ public partial class RitualWashPreview : MonoBehaviour
         ownsBasin = true;
         UpdateDrape();
         var hostPoint = opening.male.position + opening.male.forward * .38f;
-        yield return Move(opening.Space.HostServicePoint);
+        var seat = opening.maleSeat;
+        yield return RitualNavigationClearance.MoveSafe(opening, opening.female, seat.position + seat.forward*.455f - seat.right*.405f,
+            Block, () => Failure != null, serviceFocus: hostPoint);
         if (Failure!=null) yield break;
         yield return Face(hostPoint);
         yield return Demonstrate();
@@ -139,7 +140,7 @@ public partial class RitualWashPreview : MonoBehaviour
             SetStage("PlayerApproach");
             var p=RitualArrivalPlacement.SeatPosition(player);
             var dir=Vector3.ProjectOnPlane((opening.maleSeat.position+opening.femaleSeat.position)*.5f-p,Vector3.up).normalized;
-            yield return Move(opening.Space.ServePlayer.position);
+            yield return RitualNavigationClearance.MoveSafe(opening, opening.female, opening.Space.ServePlayer.position, Block, () => Failure != null, serviceFocus: p+dir*.40f);
             if (Failure!=null) yield break;
             yield return Face(p+dir*.40f);
             yield return PlayerWashAndDry();
@@ -158,27 +159,12 @@ public partial class RitualWashPreview : MonoBehaviour
         drape.gameObject.SetActive(false);
         if (!opening.Space.Props.BasinDocked) { Block("Basin not docked after washing"); yield break; }
 
-        SetStage("ReturnSeat");
-        yield return Move(opening.femaleSeat.position);
-        if (Failure != null) yield break;
-        yield return RitualHostMotion.TurnTowards(opening.female, opening.femaleSeat.forward);
-        // TurnTowards can play a walking step. Finish that motion before sitting down.
-        yield return AwaitHostPosture(false);
-        if (Failure != null) yield break;
-        SetStage("Reseat");
-        Seat(opening.female, true);
-        RitualFloorSeat.Begin(opening.femaleVisible);
-        yield return AwaitHostPosture(true);
-        if (Failure != null) yield break;
-
-        SetStage("SeatedPause");
-        yield return new WaitForSeconds(1.2f);
-        if (!opening.maleVisible.GetBool("Sit") || !opening.femaleVisible.GetBool("SitDown"))
+        // The next bow starts directly at the dock with the hostess standing.
+        if (!opening.maleVisible.GetBool("Sit") || opening.femaleVisible.GetBool("SitDown"))
         {
-            Block("Hosts left their seats before the wash handoff");
+            Block("Unexpected host posture after docking the basin");
             yield break;
         }
-        ReturnedToSeat=true;
         CompletionCount++;
         SetStage("Complete");
 
@@ -186,10 +172,10 @@ public partial class RitualWashPreview : MonoBehaviour
 
     // Wait for the settled pose, not just the animation parameter.
     // Host_R2 passes through CrossSeat_Up/Down and two transition blends.
-    IEnumerator AwaitHostPosture(bool seated)
+    IEnumerator AwaitStanding()
     {
         Animator body = opening.femaleVisible;
-        int target = Animator.StringToHash(seated ? "SitDown" : "idle");
+        int target = Animator.StringToHash("idle");
         float until = Time.time + 4f;
         yield return null;
         while (body && body.isActiveAndEnabled && Time.time < until)
@@ -198,7 +184,7 @@ public partial class RitualWashPreview : MonoBehaviour
                 yield break;
             yield return null;
         }
-        Block(seated ? "Female host did not settle on the floor" : "Female host did not return to standing idle");
+        Block("Female host did not return to standing idle");
     }
 
     public Transform FocusFor(bool male)
@@ -264,15 +250,16 @@ public partial class RitualWashPreview : MonoBehaviour
         // First make room for the guest to lift their hands, then turn the left forearm forward.
         yield return RitualTableTransfer.Blend(.45f, weight => opening.TowelOffer=weight);
         yield return RitualTableTransfer.Blend(.58f, weight =>
-            opening.female.rotation=Quaternion.AngleAxis(30f*weight, Vector3.up)*serveRotation);
+            opening.female.rotation=Quaternion.AngleAxis((hostHands ? 101f : 30f)*weight, Vector3.up)*serveRotation);
         towelReady=true;
     }
 
     IEnumerator StowTowel()
     {
         towelReady=false;
+        var presented = opening.female.rotation;
         yield return RitualTableTransfer.Blend(.56f, weight =>
-            opening.female.rotation=Quaternion.AngleAxis(30f*(1-weight),Vector3.up)*serveRotation);
+            opening.female.rotation=Quaternion.Slerp(presented,serveRotation,weight));
         yield return RitualTableTransfer.Blend(.42f, weight => opening.TowelOffer=1f-weight);
         drying=false;
     }

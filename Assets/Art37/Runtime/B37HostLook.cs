@@ -111,7 +111,12 @@ public sealed class B37HostLook : ScriptableObject
         if (useAnimation)
         {
             opening.femaleVisible.runtimeAnimatorController = crossSeat;
-            if (Application.isPlaying) opening.femaleVisible.gameObject.AddComponent<B37SeatVisual>();
+            if (Application.isPlaying)
+            {
+                opening.femaleVisible.gameObject.AddComponent<B37SeatVisual>();
+                if (dressM) B37SeatedWardrobe.Install(opening.maleVisible, false);
+                if (dressF) B37SeatedWardrobe.Install(opening.femaleVisible, true);
+            }
         }
         Debug.Log($"[Art37] Host skins {male.Length}/{female.Length}, R2 animation {useAnimation}.", opening);
     }

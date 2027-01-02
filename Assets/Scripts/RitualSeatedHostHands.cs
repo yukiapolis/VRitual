@@ -22,9 +22,23 @@ public sealed class RitualSeatedHostHands : MonoBehaviour
         if (value) Release(0);
     }
     public bool LeftResting=>owned[0];public bool RightResting=>owned[1];
+    B37SeatedWardrobe wardrobe;
+    public bool Resting(bool left) => isActiveAndEnabled && ik && ik.enabled && ik.enableIK &&
+        owned[left ? 0 : 1] && (left ? ik.leftHandTarget : ik.rightHandTarget) == targets[left ? 0 : 1];
+
+    // During the final descent the rest targets are intentionally paused.
+    // The fitted pose can lower idle hands without taking ownership of IK.
+    internal bool FreeForLanding(bool left)
+    {
+        if (!floorSeated || !ik || !ik.enabled || !ik.enableIK || stable >= .3f) return false;
+        if (left && assisting) return false;
+        return left ? !ik.enableLeftHandIK : !ik.enableRightHandIK;
+    }
+
     public void Configure(Animator visible, bool isFloorSeated = false)
     {
         if(animator)return;animator=visible;ik=visible.GetComponent<UniversalIKController>();
+        wardrobe = visible.GetComponent<B37SeatedWardrobe>();
         floorSeated = isFloorSeated;
         for(int i=0;i<2;i++)
         {
@@ -124,6 +138,7 @@ public sealed class RitualSeatedHostHands : MonoBehaviour
     }
     void LateUpdate()
     {
+        if (wardrobe && wardrobe.Seated) return;
         if(!animator||!ik||!ik.enabled||!ik.enableIK||!animator.GetBool(floorSeated ? "SitDown" : "Sit"))return;
         for(int i=0;i<2;i++)if(owned[i]&&(i==0?ik.leftHandTarget:ik.rightHandTarget)==targets[i])
         {

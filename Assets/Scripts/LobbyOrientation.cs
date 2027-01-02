@@ -140,7 +140,8 @@ public sealed class LobbyOrientation : MonoBehaviour
             next.interactable = stable >= .6f;
             body.text = !tracked ? "Head tracking lost. Check your headset and try again." :
                 !valid ? "Check floor tracking and stand upright to try again." :
-                next.interactable ? "Confirm your standing height when ready." : "Stand upright and hold still.";
+                next.interactable ? $"Standing eye height: {h * 100f:F0} cm. Confirm when ready." :
+                $"Standing eye height: {h * 100f:F0} cm. Hold still.";
             bool down = RitualXRInput.AnyPrimaryPressed();
             if (down && !wasButton) Advance();
             wasButton = down;

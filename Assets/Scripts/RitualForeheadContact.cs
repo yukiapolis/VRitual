@@ -58,7 +58,7 @@ public sealed class RitualForeheadContact
         // Keep the host more upright for taller participants. A fixed deep bow
         // puts their forehead above the maximum reachable height.
         float lower = Mathf.InverseLerp(.03f, .175f, HostPoint.y - PlayerPoint.y);
-        float pitch = Mathf.Lerp(9f, 28f, lower);
+        float pitch = Mathf.Lerp(1f, 28f, lower);
         maxLean = Mathf.Lerp(14f, 39f, lower);
         presentation = Quaternion.LookRotation(forward) * Quaternion.Euler(pitch, 0, 0) * Quaternion.Inverse(headBasis);
         limbs = new[] {
@@ -195,6 +195,7 @@ public sealed class RitualForeheadContact
         // A small weight shift and knee flexion accommodate different eye heights.
         // Never stretch the legs or detach the feet to force an unreachable hit.
         Vector3 shift = Vector3.ClampMagnitude(goal - Brow, .29f * blend);
+        for (int i = 0; i < 2; i++) limbs[i].LiftHeel(shift, blend);
         for (int i = 0; i < 2; i++) shift = limbs[i].LimitShift(shift);
         hips.position += shift;
         foreach (var limb in limbs) limb.Pin(blend);

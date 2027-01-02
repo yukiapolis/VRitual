@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.AI;
 
 // Keeps walking animation speed and footstep cues aligned with the host's movement.
+[DefaultExecutionOrder(-75)]
 public sealed class RitualHostMotion : MonoBehaviour
 {
     NavMeshAgent agent;Animator animator;float rate=1;
@@ -20,10 +21,13 @@ public sealed class RitualHostMotion : MonoBehaviour
     int walkSpeed = Animator.StringToHash("WalkPlaybackSpeed");
     const float ClipMetresPerSecond=1.552f;
     public float PlaybackRate=>rate;
-    public void Configure(NavMeshAgent source, Animator visible)
+    public void Configure(NavMeshAgent source, Animator visible, bool male)
     {
         agent = source;
         animator = visible;
+        stride = RitualHostStride.Load(transform,visible,male);
+        previousPosition = transform.position;
+        weight = phase = 0f;
         controlsWalkSpeed = false;
         foreach (var parameter in animator.parameters)
             if (parameter.nameHash == walkSpeed && parameter.type == AnimatorControllerParameterType.Float)
@@ -66,7 +70,90 @@ public sealed class RitualHostMotion : MonoBehaviour
         return source;
     }
 
+    RitualHostStride stride;
+    Vector3 previousPosition;
+    float phase,weight,turnFrame,turnAngle;
+    float yawRate;
+    public bool HasStride => stride != null;
+
+    void ApplyStride()
+    {
+        var delta=transform.position-previousPosition;
+        previousPosition=transform.position;
+        delta.y=0f;
+        bool walking=animator.GetBool(Walk);
+        bool moving=walking && agent && agent.isOnNavMesh && !agent.isStopped;
+        float oldPhase=phase;
+        if (moving && !steppingInTurn && delta.magnitude < .5f)
+        {
+            phase += delta.magnitude / stride.Cycle;
+            // Do not chase the last few centimetres of avoidance steering.
+            Vector3 v = agent.velocity;
+            if (v.x*v.x+v.z*v.z > .025f && agent.remainingDistance > .16f)
+            {
+                float target = Mathf.Atan2(v.x,v.z)*Mathf.Rad2Deg;
+                float yaw = Mathf.SmoothDampAngle(transform.eulerAngles.y,target,ref yawRate,.105f,agent.angularSpeed);
+                transform.rotation = Quaternion.Euler(0,yaw,0);
+            }
+            else yawRate = 0;
+        }
+        else yawRate = 0;
+        weight=Mathf.MoveTowards(weight,steppingInTurn || moving ? 1f : 0f,Time.deltaTime/.16f);
+        if(weight<=0) { stride.ResetBlend(); return; }
+        stride.Pose(phase,Mathf.SmoothStep(0,1,weight),steppingInTurn,turnFrame,turnAngle);
+        if(leftStep && rightStep && !steppingInTurn && Mathf.Floor(oldPhase*2+.45f)<Mathf.Floor(phase*2+.45f))
+            PlayStep(Mathf.Repeat(phase,1)>=.5f);
+    }
+
+    RitualServiceSteps service, planted;
+    Vector3 plantedAt;
+    Quaternion plantedFacing;
+    internal IEnumerator Serve(Vector3 destination,Vector3 focus,float floor,System.Func<bool> abort)
+    {
+        agent.isStopped=true;
+        agent.ResetPath();
+        animator.SetBool(Walk,false);
+        weight=yawRate=0;
+        stride.ResetBlend();
+        service=new RitualServiceSteps(animator,agent,left=>{if(leftStep && rightStep) PlayStep(left);});
+        planted=null;
+        try
+        {
+            yield return service.Walk(destination,focus,floor,abort);
+            if(agent && agent.isOnNavMesh && !(abort?.Invoke()??false))
+            {
+                // Move() can resume the agent, even without an active path.
+                agent.isStopped=true;
+                planted=service;
+                plantedAt=transform.position;
+                plantedFacing=transform.rotation;
+            }
+        }
+        finally { service=null; previousPosition=transform.position; }
+    }
+
     void LateUpdate()
+    {
+        if(service!=null) { service.Apply(stride); return; }
+        // Keep both ankles down through the offer. Release them as soon as
+        // a new motion, kneel, turn, or navigation command takes ownership.
+        if(planted!=null)
+        {
+            if(animator && animator.isActiveAndEnabled && agent && agent.isOnNavMesh && !agent.hasPath &&
+                !steppingInTurn && !animator.GetBool(Walk) && !animator.GetBool("SitDown") &&
+                !animator.GetBool("DunXia") && Quaternion.Angle(transform.rotation,plantedFacing)<.5f &&
+                (transform.position-plantedAt).sqrMagnitude<.0004f)
+            {
+                planted.Apply(stride);
+                return;
+            }
+            planted=null;
+        }
+        if(stride!=null && animator && animator.isActiveAndEnabled) { ApplyStride(); return; }
+        LegacySteps();
+    }
+
+    void LegacySteps()
     {
         if (!leftStep || !rightStep || !animator.isActiveAndEnabled) return;
         if (!animator.GetBool(Walk))
@@ -97,10 +184,44 @@ public sealed class RitualHostMotion : MonoBehaviour
         float right = Mathf.Floor(phase - RightFootContact) + RightFootContact;
         if (Mathf.Max(left, right) <= previous) return;
 
-        var source = left > right ? leftStep : rightStep;
+        PlayStep(left>right);
+    }
+
+    void PlayStep(bool left)
+    {
+        var source = left ? leftStep : rightStep;
         source.pitch = nextStep % 2 == 0 ? .98f : 1.02f;
         source.PlayOneShot(stepClips[nextStep], steppingInTurn ? .6f : 1f);
         nextStep = (nextStep + 1) % stepClips.Length;
+    }
+
+    // Keep the ankles in front of the cushion as the seated pose moves
+    // them forward relative to the hips. Only the clear final half metre
+    // between the standing mark and its own stool uses this transfer.
+    public static IEnumerator SettleOnStool(Transform actor, Animator body, Transform seat, float duration)
+    {
+        var nav = actor.GetComponent<NavMeshAgent>();
+        var left = body.GetBoneTransform(HumanBodyBones.LeftFoot);
+        var right = body.GetBoneTransform(HumanBodyBones.RightFoot);
+        var start = actor.position;
+        var back = Vector3.ProjectOnPlane(seat.position-start, Vector3.up);
+        if (!nav || !nav.isOnNavMesh || !left || !right || back.magnitude > .62f ||
+            nav.Raycast(seat.position, out _))
+        {
+            yield return new WaitForSeconds(duration);
+            yield break;
+        }
+        float progress = 0f;
+        for (float t=0; t<duration; t+=Time.deltaTime)
+        {
+            var ankles = (left.position+right.position)*.5f - actor.position;
+            float bend = Mathf.InverseLerp(.025f,.385f,Vector3.Dot(ankles,seat.forward));
+            float finish = Mathf.SmoothStep(0,1,Mathf.InverseLerp(duration*.55f,duration*.93f,t));
+            float goal = Mathf.Max(progress, Mathf.Max(bend,finish));
+            progress = Mathf.MoveTowards(progress,goal,Time.deltaTime*2.9f);
+            nav.Move(Vector3.ProjectOnPlane(start+back*progress-nav.nextPosition,Vector3.up));
+            yield return null;
+        }
     }
 
     public static bool BeginStanding(Transform actor)
@@ -136,6 +257,16 @@ public sealed class RitualHostMotion : MonoBehaviour
         var motion = actor.GetComponent<RitualHostMotion>();
         bool useSteps = angle >= 55f && motion && motion.controlsWalkSpeed
             && motion.animator && motion.animator.isActiveAndEnabled && !motion.animator.GetBool(Walk);
+        bool authored = useSteps && motion.HasStride;
+        var nav = motion ? motion.agent : null;
+        bool restore = nav && nav.updateRotation;
+        if (nav) nav.updateRotation = false;
+        float signed=Vector3.SignedAngle(start*Vector3.forward,direction,Vector3.up);
+        if(authored)
+        {
+            motion.turnAngle=signed;
+            duration=(motion.stride.TurnEnd-motion.stride.TurnStart)/60f * Mathf.Lerp(.60f,1f,angle/180f);
+        }
         try
         {
             if (useSteps)
@@ -147,13 +278,23 @@ public sealed class RitualHostMotion : MonoBehaviour
             for (float elapsed = 0f; elapsed < duration; elapsed += Time.deltaTime)
             {
                 float eased = Mathf.SmoothStep(0f, 1f, elapsed / duration);
-                actor.rotation = Quaternion.Slerp(start, target, eased);
+                if(authored)
+                {
+                    float t=elapsed/duration;
+                    var clip=motion.stride;
+                    motion.turnFrame=Mathf.Lerp(clip.TurnStart,clip.TurnEnd,t);
+                    float progress=Mathf.Clamp01(clip.Yaw(motion.turnFrame)/clip.Yaw(clip.TurnEnd));
+                    actor.rotation=Quaternion.AngleAxis(signed*progress,Vector3.up)*start;
+                    motion.phase=clip.ExitPhase(signed);
+                }
+                else actor.rotation = Quaternion.Slerp(start, target, eased);
                 yield return null;
             }
             actor.rotation = target;
         }
         finally
         {
+            if (nav) nav.updateRotation = restore;
             if (useSteps && motion && motion.animator)
             {
                 motion.steppingInTurn = false;

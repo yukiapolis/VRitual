@@ -5,7 +5,8 @@ using UnityEngine.AI;
 [DisallowMultipleComponent, RequireComponent(typeof(RitualHostRigBindings))]
 public sealed class RitualSeatedAssist : MonoBehaviour
 {
-    public const float MeasuredArmLength = .5114f;
+    // Upper arm to wrist on the ceremony host at unit scale.
+    public const float MeasuredArmLength = .45684f;
     [Range(5f,15f)] public float maximumLean = 15f;
     [Range(.8f,.92f)] public float reachFraction = .92f;
     [Range(0f,.025f)] public float palmThickness = .019f;
@@ -61,7 +62,7 @@ public sealed class RitualSeatedAssist : MonoBehaviour
         FitCrown();
         // The pad below the thumb is thicker than the knuckles. A small
         // wrist pitch puts that pad against the hair without burying it.
-        pad = Mathf.Max(palmThickness,.026f);
+        pad = Mathf.Max(palmThickness,.031f);
         restWrist = hand.position;
         restRotation = hand.rotation;
         restElbow = elbow.position;
@@ -150,7 +151,7 @@ public sealed class RitualSeatedAssist : MonoBehaviour
         finally { if (baked) Destroy(baked); }
         CrownOffset = highest - nominal;
         // The R2 head and hair span 24.7 cm across the widest ring.
-        skullRadius = Mathf.Clamp(.52f*highest, .10f, .13f);
+        skullRadius = Mathf.Clamp(.60f*highest, .128f, .145f);
     }
 
     // Conservative bevel enclosing the temples, hair and visible top. The
@@ -183,7 +184,7 @@ public sealed class RitualSeatedAssist : MonoBehaviour
         for (int i=0; i<=12; i++)
         {
             float t = i/12f;
-            float radius = Mathf.Lerp(.043f,.022f,t);
+            float radius = Mathf.Lerp(.054f,.027f,t);
             gap = Mathf.Min(gap, Clearance(Vector3.Lerp(a,b,t),radius,out _));
         }
         return gap;
@@ -327,31 +328,32 @@ public sealed class RitualSeatedAssist : MonoBehaviour
         var fingers = Vector3.ProjectOnPlane(Target - shoulder,normal);
         if (fingers.sqrMagnitude < .001f) fingers = Vector3.ProjectOnPlane(root.forward,normal);
         if (fingers.sqrMagnitude < .001f) fingers = Vector3.ProjectOnPlane(root.right,normal);
-        fingers.Normalize();
+        fingers = (fingers.normalized + Vector3.ProjectOnPlane(root.forward,normal)*.38f).normalized;
 
         // Lift beside her head before crossing the hairline, and reverse this
         // path as she stands. Never blend solved joints through her skull.
         float lift = Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.08f,.72f,weight));
         float approach = Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.60f,1f,weight));
-        var rotation = Quaternion.Slerp(restRotation,Quaternion.LookRotation(fingers-normal*.17f,normal)*gripToBone,lift);
+        var rotation = Quaternion.Slerp(restRotation,Quaternion.LookRotation(fingers-normal*.09f,normal)*gripToBone,lift);
         hand.rotation=rotation;
         RelaxFingers(lift);
         SampleHand();
-        var staging = (normal*.052f - fingers*.225f)*(1f-approach);
+        var staging = (normal*.085f - fingers*.245f)*(1f-approach);
         var target = Vector3.Lerp(restWrist,Target-rotation*gripLocal+staging,lift);
         var delta = Reach(target-shoulder,normal,limit);
         for (int pass=0;pass<6;pass++)
         {
             float gap=HandGap(shoulder+delta,out var outward);
-            if (gap>=-.0002f) break;
-            delta=Reach(delta+outward*(.0006f-gap),outward,limit);
+            if (gap>=.001f) break;
+            delta=Reach(delta+outward*(.0018f-gap),outward,limit);
         }
         if (delta.sqrMagnitude < .000001f) return false;
         float d = Mathf.Clamp(delta.magnitude,min,limit);
         var dir = delta.normalized;
         float along = (a*a-b*b+d*d)/(2*d);
-        var pole = Vector3.ProjectOnPlane(Vector3.Lerp(restElbow-shoulder,
-            -root.right - Vector3.up*.85f - root.forward*.32f,lift),dir);
+        // Rest the elbow below the shoulder-wrist line, away from her head.
+        var supportPole = Vector3.down*.68f - root.forward - root.right*.24f;
+        var pole = Vector3.ProjectOnPlane(Vector3.Lerp(restElbow-shoulder,supportPole,lift),dir);
         if (previousBend.sqrMagnitude > 0f)
         {
             var prior = Vector3.ProjectOnPlane(previousBend,dir);

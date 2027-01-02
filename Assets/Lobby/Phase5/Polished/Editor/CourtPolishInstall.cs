@@ -98,6 +98,7 @@ public static class CourtPolishInstall
         var cube=sky.GetTexture("_Tex") as Cubemap;
         Check(cube&&sky&&sky.HasProperty("_Tex"),"missing skybox or cubemap");
         var custom=Copy(sky,"Court_NightGalaxy");
+        custom.shader=AssetDatabase.LoadAssetAtPath<Shader>("Assets/Lobby/Phase5/Polished/Materials/CourtNight.shader");
         custom.SetTexture("_Tex",cube);
         EditorUtility.SetDirty(custom);AssetDatabase.SaveAssetIfDirty(custom);RenderSettings.skybox=custom;
         log.AppendLine("Sky face="+cube.width+" "+cube.graphicsFormat+" exposure="+custom.GetFloat("_Exposure")+" rotation="+custom.GetFloat("_Rotation"));

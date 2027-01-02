@@ -73,8 +73,50 @@ public class PublicAtribuite : MonoBehaviour
             CurrentGender = RitualSession.SelectedGender;
             enableRuntimeSwitch = false;
         }
+        // These two legacy player tops include a leather wristband in the sleeve mesh.
+        // Keep the original rig, weights, materials and host assets intact.
+        HidePlayerWristwear(PlayerMaleModel, false);
+        HidePlayerWristwear(PlayerWomanModel, true);
+        BindFemaleGuestSkin();
         // 初始化玩家模型显示
         UpdatePlayerModelVisibility();
+    }
+
+    // The guest mesh is baked against albatrossWoman's original bind poses
+    // and bone order. Keep the existing renderer, materials and XR hierarchy.
+    void BindFemaleGuestSkin()
+    {
+        if (!PlayerWomanModel) return;
+        foreach (var skin in PlayerWomanModel.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+        {
+            if (skin.name != "bod" || !skin.sharedMesh || skin.sharedMesh.name != "bod") continue;
+            var mesh = Resources.Load<Mesh>("Interaction/FemaleGuestBody");
+            if (mesh && mesh.bindposeCount == skin.bones.Length)
+            {
+                skin.sharedMesh = mesh;
+                var props = new MaterialPropertyBlock();
+                skin.GetPropertyBlock(props);
+                props.SetFloat("_Glossiness", .25f);
+                props.SetFloat("_Metallic", 0f);
+                skin.SetPropertyBlock(props);
+            }
+        }
+    }
+
+    private static void HidePlayerWristwear(GameObject body, bool female)
+    {
+        if (!body) return;
+        string top = female ? "clothePadme" : "clothePadme.001";
+        foreach (var skin in body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+        {
+            if (!skin.sharedMesh) continue;
+            if (female && skin.name == "Object_67" && skin.sharedMesh.name == "Object_67")
+                skin.enabled = false;
+            if (skin.name != top || skin.sharedMesh.name != top) continue;
+            var clean = Resources.Load<Mesh>(female ? "Interaction/FemalePlayerTop" : "Interaction/MalePlayerTop");
+            if (clean && clean.vertexCount == skin.sharedMesh.vertexCount && clean.bindposeCount == skin.sharedMesh.bindposeCount)
+                skin.sharedMesh = clean;
+        }
     }
 
     /// <summary>

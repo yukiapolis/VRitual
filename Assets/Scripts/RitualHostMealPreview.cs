@@ -104,7 +104,8 @@ public partial class RitualHostMealPreview : MonoBehaviour
         yield return PickUpMeal();
         if (Failure != null) yield break;
 
-        yield return Move(opening.Space.HostServicePoint);
+        yield return RitualNavigationClearance.MoveSafe(opening, opening.female, opening.Space.HostServicePoint,
+            Block, () => Failure != null, serviceFocus: opening.male.position);
         if (Failure != null) yield break;
         yield return Face(opening.male.position);
         yield return Demonstrate(false);
@@ -126,7 +127,7 @@ public partial class RitualHostMealPreview : MonoBehaviour
             yield return new WaitForSeconds(1.2f);
         }
         SetStage("PlayerApproach");
-        yield return Move(opening.Space.ServePlayer.position);
+        yield return RitualNavigationClearance.MoveSafe(opening, opening.female, opening.Space.ServePlayer.position, Block, () => Failure != null, sampleRadius: .30f, serviceFocus: RitualArrivalPlacement.SeatPosition(player));
         if (Failure != null) yield break;
         yield return Face(RitualArrivalPlacement.SeatPosition(player));
         participantTarget = true;
@@ -137,11 +138,6 @@ public partial class RitualHostMealPreview : MonoBehaviour
         yield return PutDownMeal();
         if (Failure != null) yield break;
         Cleanup();
-        yield return Move(opening.femaleSeat.position);
-        if (Failure != null) yield break;
-        yield return Face(RitualArrivalPlacement.SeatPosition(player));
-        Bool("SitDown",true);
-        yield return new WaitForSeconds(1f);
         CompletionCount++;
         SetStage("Complete");
         Debug.Log($"[Meal63] role={RitualSession.SelectedGender} click={ClickPlayed} nuts={NutCount} " +
@@ -214,20 +210,86 @@ public partial class RitualHostMealPreview : MonoBehaviour
         yield return RitualTableTransfer.Blend(.4f,w => lean=1-w);
     }
 
-    // In a low offer the regular hand targets leave the elbows behind the knees.
-    // Override the bend only while showing the bowl, never during feeding.
+    // Keep the vessel ahead of the chest as the squat folds the torso.
+    // Arms stay outside the knees and the guest has the whole rim free.
     RitualPoseLimb leftSupport, rightSupport;
+    float supportWeight;
     bool supportWritten;
 
-    void SupportBowl(ref RitualPoseLimb arm, bool left, Transform wrist)
+    Vector3 SupportedCenter(Vector3 carry)
     {
-        var hand = left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand;
-        arm ??= new RitualPoseLimb(hostess,
-            left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm,
-            left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm,hand,actor.forward);
-        arm.Pole = actor.right * (left ? -1f : 1f) + actor.forward*.33f + Vector3.down*.49f;
+        Vector3 Bone(HumanBodyBones id) => hostess.GetBoneTransform(id).position;
+        var shoulders=(Bone(HumanBodyBones.LeftUpperArm)+Bone(HumanBodyBones.RightUpperArm))*.5f;
+        var knee=Mathf.Max(Bone(HumanBodyBones.LeftLowerLeg).y,Bone(HumanBodyBones.RightLowerLeg).y);
+        var center=shoulders+actor.forward*.33f-Vector3.up*.25f;
+        center=Vector3.Lerp(center,offerPosition,presentation);
+        float forward=Vector3.Dot(center-shoulders,actor.forward);
+        center+=actor.forward*Mathf.Max(0,.29f-forward);
+        center.y=Mathf.Max(center.y,knee+.145f);
+        return Vector3.Lerp(carry,center,supportWeight);
+    }
+
+    Vector3 SupportBowl(ref RitualPoseLimb arm, bool left)
+    {
+        var hand=hostess.GetBoneTransform(left?HumanBodyBones.LeftHand:HumanBodyBones.RightHand);
+        var index=hostess.GetBoneTransform(left?HumanBodyBones.LeftIndexProximal:HumanBodyBones.RightIndexProximal);
+        var little=hostess.GetBoneTransform(left?HumanBodyBones.LeftLittleProximal:HumanBodyBones.RightLittleProximal);
+        var upper=hostess.GetBoneTransform(left?HumanBodyBones.LeftUpperArm:HumanBodyBones.RightUpperArm);
+        var lower=hostess.GetBoneTransform(left?HumanBodyBones.LeftLowerArm:HumanBodyBones.RightLowerArm);
+        var side=actor.right*(left?-1:1);
+        var palm=(index.position+little.position)*.5f-hand.position;
+        var normal=Vector3.Cross(index.position-little.position,palm)*(left?1:-1);
+        var bind=Quaternion.Inverse(hand.rotation)*Quaternion.LookRotation(palm,normal);
+        // Contact the sloped wall on each side. The thumb stays above
+        // the fingers and the knuckles clear the 75 mm rim.
+        var aim=actor.forward-side*.08f-Vector3.up*.16f;
+        var rotation=Quaternion.LookRotation(aim,Vector3.up*.63f-side)*Quaternion.Inverse(bind);
+        var grip=bowl.position+side*.081f-actor.forward*.012f+Vector3.up*.024f;
+        var wrist=grip-rotation*(Quaternion.Inverse(hand.rotation)*palm);
+        arm ??= new RitualPoseLimb(upper,lower,hand,side);
+        arm.Pole=side*.82f+actor.forward*.26f-Vector3.up*.78f;
         arm.Capture();
-        arm.Reach(wrist.position,hostess.GetBoneTransform(hand).rotation,Mathf.SmoothStep(0f,1f,presentation));
+        arm.Reach(wrist,rotation,supportWeight);
+        WrapBowl(left);
+        return grip;
+    }
+
+    readonly Quaternion[] savedDigits=new Quaternion[30];
+    readonly Transform[] digits=new Transform[30];
+
+    // Outer radii sampled from CeremonialNutBowl, in metres above BaseContact.
+    static float WallRadius(float y)
+    {
+        if(y<.025f) return Mathf.Lerp(.035f,.064f,y/.025f);
+        if(y<.040f) return Mathf.Lerp(.064f,.071f,(y-.025f)/.015f);
+        return Mathf.Lerp(.071f,.075f,(y-.040f)/.020f);
+    }
+
+    void WrapBowl(bool left)
+    {
+        var first=left?HumanBodyBones.LeftThumbProximal:HumanBodyBones.RightThumbProximal;
+        for(int i=0;i<15;i++)
+        {
+            int k=left?i:i+15;
+            var joint=digits[k]=hostess.GetBoneTransform(first+i);
+            if(!joint) continue;
+            savedDigits[k]=joint.localRotation;
+            if(joint.childCount==0) continue;
+            var bone=joint.GetChild(0).position-joint.position;
+            var local=joint.position-bowl.position;
+            var radial=Vector3.ProjectOnPlane(local,Vector3.up);
+            bool thumb=i<3;
+            // Each finger follows its own ring on the sloped wall, with
+            // the thumb opposing the fingers on the server's side.
+            float y=thumb ? Mathf.Lerp(local.y,.057f,.52f) :
+                Mathf.Lerp(local.y,.049f-.014f*(i/3-1),.6f);
+            float radius=WallRadius(y)+(thumb?.012f:.0105f);
+            float chord=Mathf.Sqrt(Mathf.Max(0,bone.sqrMagnitude-(y-local.y)*(y-local.y)));
+            float arc=2*Mathf.Asin(Mathf.Clamp01(chord/(2*radius)))*Mathf.Rad2Deg;
+            var next=Quaternion.AngleAxis(arc*(left?1:-1)*(thumb?-1:1),Vector3.up)*radial.normalized*radius;
+            var goal=next+Vector3.up*y-local;
+            joint.rotation=Quaternion.Slerp(Quaternion.identity,Quaternion.FromToRotation(bone,goal),supportWeight)*joint.rotation;
+        }
     }
 
     void RestoreBowlPose()
@@ -237,6 +299,8 @@ public partial class RitualHostMealPreview : MonoBehaviour
         if (!hostess) return;
         leftSupport.Restore();
         rightSupport.Restore();
+        for(int i=0;i<digits.Length;i++)
+            if(digits[i]) digits[i].localRotation=savedDigits[i];
     }
 
     void LateUpdate()
@@ -252,7 +316,7 @@ public partial class RitualHostMealPreview : MonoBehaviour
             var slot = props.BowlSlot;
             var hips = hostess.GetBoneTransform(HumanBodyBones.Hips);
             var center = hips.position + actor.forward*.32f + Vector3.up*.14f;
-            center = Vector3.Lerp(center,offerPosition,presentation);
+            if (participantTarget) center=SupportedCenter(center);
             bowl.SetPositionAndRotation(RitualTableTransfer.ClearTable(slot.position,center,lift),
                 Quaternion.Slerp(slot.rotation,actor.rotation,lift));
         }
@@ -264,19 +328,12 @@ public partial class RitualHostMealPreview : MonoBehaviour
             right = Vector3.Lerp(rightStart,right,reach);
         }
         if (demonstrating) right = DemonstrationGrip(right);
-        if (presentation > 0f)
-        {
-            // Support the near underside of the bowl. Neither serving hand
-            // remains over the guest's walnut once the bowl comes to rest.
-            left = Vector3.Lerp(left,bowl.TransformPoint(-.054f,-.016f,-.048f),presentation);
-            right = Vector3.Lerp(right,bowl.TransformPoint(.054f,-.016f,-.048f),presentation);
-        }
         RitualTableTransfer.SetPalm(hostess,ik,leftGoal,true,left,bend);
         RitualTableTransfer.SetPalm(hostess,ik,rightGoal,false,right,bend);
-        if (participantTarget && presentation > 0f && RitualSession.SelectedGender == Gender.Woman)
+        if (participantTarget && supportWeight > 0f)
         {
-            SupportBowl(ref leftSupport,true,leftGoal);
-            SupportBowl(ref rightSupport,false,rightGoal);
+            left=SupportBowl(ref leftSupport,true);
+            right=SupportBowl(ref rightSupport,false);
             supportWritten = true;
         }
         HandError = Mathf.Max(Vector3.Distance(RitualPropGrip.Center(hostess,true),left),
@@ -292,6 +349,7 @@ public partial class RitualHostMealPreview : MonoBehaviour
     void Cleanup()
     {
         RestoreBowlPose();
+        supportWeight=0f;
         if (nut != null) { nut.Dispose(); nut=null; }
         if (carrying && props && bowl) RitualPropSet.Dock(bowl,props.BowlSlot);
         carrying = reaching = demonstrating = participantTarget = false;

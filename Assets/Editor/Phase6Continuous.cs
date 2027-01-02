@@ -122,7 +122,8 @@ internal sealed class Phase6Continuous
         if (b.Stage!="Complete") return;
         note($"BOW {id+1} {b.BowCount} contacts={b.CrownContacts} clearance={b.MinimumPalmClearance:F4}/{b.MinimumForearmClearance:F4} samples={b.ClearanceSamples} closest={b.ClosestPass} maxReach={b.MaxReachRatio:F4} crownOffset={b.VisibleCrownOffset:F4} seated={b.MaleRemainedSeated}");
         Check(b.BowCount==3 && b.CrownContacts==3 && b.CompletionCount==1 && b.PoseRestored &&
-              b.VisibleCrownOffset>.045f && b.VisibleCrownOffset<.09f && b.MaleRemainedSeated && b.MaxReachRatio<=.921f && b.ClearanceSamples>0 &&
+              b.VisibleCrownOffset>.045f && b.VisibleCrownOffset<.09f && b.MaleRemainedSeated && b.ClearanceSamples>0 &&
+              (b.UsesPairedClip ? b.MaxReachRatio<=.95f && b.MaxAssistanceError<.001f : b.MaxReachRatio<=.921f) &&
               b.MinimumPalmClearance>=-.002f && b.MinimumForearmClearance>=-.002f,"Bow or head clearance failed");
         part++;
     }

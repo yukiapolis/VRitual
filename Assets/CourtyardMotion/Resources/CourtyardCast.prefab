@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3488463993287972416
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4189496112432348938}
+  - component: {fileID: 964094679321651578}
+  m_Layer: 0
+  m_Name: CourtyardCast
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4189496112432348938
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3488463993287972416}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &964094679321651578
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3488463993287972416}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 068566a7344c945eb82f246c4db0f98f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  guide: {fileID: 9100000, guid: 8c38dd854a6d34bb68fa76f136a16208, type: 2}
+  female: {fileID: 9100000, guid: ff455302aa17c4368bb7f19519fb71bd, type: 2}
+  male: {fileID: 9100000, guid: 8330cf81db8234991a3f05c9c693e5a2, type: 2}
+  elder: {fileID: 9100000, guid: 335013cb27cd8449fb6c9ee6e9e37e43, type: 2}
+  gazer: {fileID: 9100000, guid: fc13c6e6bf81c4f409e60352d3badec0, type: 2}
+  stool: {fileID: 919132149155446097, guid: 1f529e0083a134b5283f9152f69aa1b0, type: 3}
+  approach: 1.85
+  release: 2.65
+  grassCenter: {x: -3, y: 0.21, z: 4.2}

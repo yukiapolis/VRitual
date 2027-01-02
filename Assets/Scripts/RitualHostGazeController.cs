@@ -16,6 +16,7 @@ public sealed class RitualHostGazeController : MonoBehaviour
     Vector2 leftAngles, rightAngles;
     UniversalIKController ik;
     RitualFirstBowPreview[] bows;
+    RitualGreetingPreview greeting;
     RitualWashPreview wash;
     RitualHostMealPreview meal;
     RitualDrinkPreview drink;
@@ -52,6 +53,7 @@ public sealed class RitualHostGazeController : MonoBehaviour
         headBasis=Quaternion.Inverse(head.rotation)*actor.rotation;
         ik=rig.GetComponent<UniversalIKController>();
         bows=space.opening.GetComponentsInChildren<RitualFirstBowPreview>(true);
+        greeting=space.opening.GetComponent<RitualGreetingPreview>();
         wash=space.opening.GetComponent<RitualWashPreview>();
         meal=space.opening.GetComponent<RitualHostMealPreview>();
         drink=space.opening.GetComponent<RitualDrinkPreview>();
@@ -120,7 +122,29 @@ public sealed class RitualHostGazeController : MonoBehaviour
         if (item!=cue) { cue=item; cueElapsed=0; }
         float pitch=0, yaw=0;
         bool assisting=male && area.assist.Active;
-        if (assisting)
+        bool receiving = male && ((drink && (drink.Stage=="HostOffering" || drink.Stage=="HostDrinking")) ||
+            (meal && (meal.Stage=="OfferingFood" || meal.Stage=="HostEating" || meal.Stage=="HostResponse")));
+        bool approaching = male && greeting && greeting.Stage=="HostApproach" &&
+            RitualSession.SelectedGender==Gender.Male && tracked && area.player.controlledCamera;
+        if (approaching)
+        {
+            // Let the face lead the last turn towards the lower, seated guest.
+            // Use the animated head frame so we never double the actor's yaw.
+            target=area.player.controlledCamera;
+            var local=Quaternion.Inverse(head.rotation*headBasis)*(target.position-origin.position);
+            float horizontal=new Vector2(local.x,local.z).magnitude;
+            yaw=Mathf.Clamp(Mathf.Atan2(local.x,local.z)*Mathf.Rad2Deg*.88f,-43f,43f);
+            pitch=Mathf.Clamp(Mathf.Atan2(-local.y,horizontal)*Mathf.Rad2Deg*.79f,-8f,29f);
+        }
+        else if (receiving)
+        {
+            // Turn toward the server before her hand reaches the face. Keep
+            // the yaw stable during contact instead of tracking the cup itself.
+            target=area.femaleRig.Head;
+            var across=Vector3.ProjectOnPlane(area.opening.female.position-area.opening.male.position,Vector3.up);
+            yaw=Mathf.Clamp(Vector3.SignedAngle(area.opening.male.forward,across,Vector3.up),-46f,46f);
+        }
+        else if (assisting)
         {
             // The right hand and seated root stay independent of this neck turn.
             var toward=Quaternion.Inverse(head.rotation*headBasis)*(area.femaleRig.AssistCrown.position-origin.position);
@@ -138,6 +162,20 @@ public sealed class RitualHostGazeController : MonoBehaviour
                 pitch=Mathf.Clamp(Mathf.Atan2(-toward.y,Mathf.Sqrt(toward.x*toward.x+toward.z*toward.z))*Mathf.Rad2Deg,-12f,25f);
             }
         }
+        // When the guest is seated, follow the downward sight line with
+        // the neck. Do not disturb animated bows, prop alignment or head IK.
+        bool standingLook = !male && tracked && !focus && !cue && target == area.player.controlledCamera
+            && !(ik.enableHeadIK && ik.headTarget) && area.femaleRig.Body.GetCurrentAnimatorStateInfo(0).IsName("idle")
+            && !area.femaleRig.Body.IsInTransition(0);
+        if (standingLook)
+        {
+            var toward = Quaternion.Inverse(head.rotation*headBasis)*(target.position-origin.position);
+            if (toward.z > .1f)
+            {
+                yaw = Mathf.Clamp(Mathf.Atan2(toward.x,toward.z)*Mathf.Rad2Deg*.68f,-24f,24f);
+                pitch = Mathf.Clamp(Mathf.Atan2(-toward.y,new Vector2(toward.x,toward.z).magnitude)*Mathf.Rad2Deg*.8f,-8f,26f);
+            }
+        }
         if (cue)
         {
             // Make eye contact, glance down first, then follow with a small nod.
@@ -153,19 +191,24 @@ public sealed class RitualHostGazeController : MonoBehaviour
             }
         }
         nod=Mathf.Lerp(nod,pitch,1-Mathf.Exp(-dt*8f));
-        turn=Mathf.Lerp(turn,yaw,1-Mathf.Exp(-dt*5f));
-        if ((Mathf.Abs(nod)>.05f || Mathf.Abs(turn)>.05f) && (male || focus || cue || (meal && meal.participantTarget) || (drink && drink.CupHeld)))
+        turn=Mathf.Lerp(turn,yaw,1-Mathf.Exp(-dt*(approaching ? 13f : 5f)));
+        if ((Mathf.Abs(nod)>.05f || Mathf.Abs(turn)>.05f) && (male || standingLook || focus || cue || (meal && meal.participantTarget) || (drink && drink.CupHeld)))
         {
             previousHead=head.localRotation;
             headAdjusted=true;
             head.rotation=head.rotation*headBasis*Quaternion.Euler(nod,turn,0)*Quaternion.Inverse(headBasis);
+        }
+        if (male)
+        {
+            area.HostLip=area.maleRig.Mouth.position;
+            area.HostFacing=Quaternion.AngleAxis(turn,Vector3.up)*area.opening.male.forward;
         }
         tracked=tracked && target;
         var basis = head.rotation*headBasis;
         var to = tracked ? target.position-origin.position : Vector3.zero;
         // Limit convergence on very close objects. Avoid staring sideways at targets behind the head.
         bool valid = to.sqrMagnitude>.0001f && Vector3.Dot(to.normalized,basis*Vector3.forward)>.22f;
-        Vector3 point = origin.position + to.normalized*Mathf.Max(.42f,to.magnitude);
+        Vector3 point = origin.position + to.normalized*Mathf.Max(male && !approaching ? .42f : 1.15f,to.magnitude);
         Aim(left,restLeft,ref leftAngles,point,basis,valid);
         Aim(right,restRight,ref rightAngles,point,basis,valid);
     }
@@ -178,11 +221,13 @@ public sealed class RitualHostGazeController : MonoBehaviour
         {
             goal.x=Mathf.Clamp(Mathf.Atan2(local.x,local.z)*Mathf.Rad2Deg,-yawLimit,yawLimit);
             goal.y=Mathf.Clamp(-Mathf.Atan2(local.y,Mathf.Sqrt(local.x*local.x+local.z*local.z))*Mathf.Rad2Deg,
-                -upLimit,downLimit);
+                -upLimit,male ? downLimit : Mathf.Min(8f,downLimit));
         }
         angles=Vector2.Lerp(angles,goal,1-Mathf.Exp(-Time.unscaledDeltaTime/Mathf.Max(.05f,responseSeconds)));
         var localFrame=Quaternion.Inverse(eye.parent.rotation)*basis;
-        eye.localRotation=localFrame*Quaternion.Euler(angles.y,angles.x,0)*Quaternion.Inverse(localFrame)*rest;
+        // Correct the iris offset in head space before adding tracking.
+        var neutral = male ? Quaternion.identity : Quaternion.Euler(1f,eye == left ? -12f : 12f,0f);
+        eye.localRotation=localFrame*Quaternion.Euler(angles.y,angles.x,0)*neutral*Quaternion.Inverse(localFrame)*rest;
     }
 
     void OnDestroy() => blink?.Dispose();

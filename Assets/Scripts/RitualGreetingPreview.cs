@@ -108,12 +108,12 @@ public partial class RitualGreetingPreview : MonoBehaviour
         ik.SetHeadTarget(focus, true);
         yield return new WaitForSeconds(.7f);
         if (SkipSource != null) yield break;
-        var approach = feetCenter + right*.525f + forward*.075f;
+        var approach = feetCenter + right*.405f + forward*.515f;
         approach.y = actor.position.y;
         yield return Move(actor, approach);
         if (Failure != null) yield break;
         if (SkipSource != null) yield break;
-        yield return TryFootContact(feetCenter);
+        yield return TryFootContact(center+forward*.31f);
         if (SkipSource != null) yield break;
 
         if (ContactDuration < FemaleContactHold && TryFootRetryPosition(out var retryPosition))
@@ -180,8 +180,6 @@ public partial class RitualGreetingPreview : MonoBehaviour
         {
             Vector3 frontOfStool = seat.position + Vector3.ProjectOnPlane(seat.forward, Vector3.up).normalized * 0.44f;
             yield return Move(host, frontOfStool);
-            if (Failure != null) yield break;
-            yield return Move(host, seat.position, allowOwnStool: true);
         }
         else
         {
@@ -194,7 +192,9 @@ public partial class RitualGreetingPreview : MonoBehaviour
             SetBool(host, chairSeat ? "Sit" : "SitDown", true);
             if (!chairSeat) RitualFloorSeat.Begin(opening.femaleVisible);
             RitualNavigationClearance.SetSeatedPriority(host, true);
-            yield return new WaitForSeconds(1.5f);
+            if (chairSeat && host == opening.male)
+                yield return RitualHostMotion.SettleOnStool(host, opening.maleVisible, seat, 1.5f);
+            else yield return new WaitForSeconds(1.5f);
         }
     }
     IEnumerator Move(Transform host, Vector3 p, bool allowOwnStool = false) =>
@@ -235,16 +235,25 @@ public partial class RitualGreetingPreview : MonoBehaviour
         if(carryChair){var delta=opening.male.position-chairLastMale;chair.position+=delta;chairLastMale=opening.male.position;PlayChairSlideAfterMovement(delta);var l=chair.Find("GripLeft");var r=chair.Find("GripRight");ApplyHands(opening.maleVisible.GetComponent<UniversalIKController>(),l,r);}}
     void ApplyFootReach()
     {
-        var toeOffset = RitualArrivalPlacement.SeatForward(player) * .06f + Vector3.up * .05f;
-        var leftContact = footR.position + toeOffset;
-        var rightContact = footL.position + toeOffset;
-        var towardFeet = Vector3.ProjectOnPlane((leftContact + rightContact) * .5f - actor.position, Vector3.up);
-        var bendAxis = Vector3.Cross(Vector3.up, towardFeet).normalized;
-        BowToFeet(leftContact, rightContact, bendAxis);
-        FootLeftError = Vector3.Distance(RitualPropGrip.Center(visible, true), leftContact);
-        FootRightError = Vector3.Distance(RitualPropGrip.Center(visible, false), rightContact);
+        if (footTake!=null)
+        {
+            footTake.Apply(takeFrame,takeWeight,takeReach,footL,footR,out float l,out float r);
+            FootLeftError=l;
+            FootRightError=r;
+        }
+        else
+        {
+            var toeOffset = RitualArrivalPlacement.SeatForward(player) * .09f + Vector3.up * .031f;
+            var leftContact = footR.position + toeOffset;
+            var rightContact = footL.position + toeOffset;
+            var towardFeet = Vector3.ProjectOnPlane((leftContact + rightContact) * .5f - actor.position, Vector3.up);
+            var bendAxis = Vector3.Cross(Vector3.up, towardFeet).normalized;
+            BowToFeet(leftContact, rightContact, bendAxis);
+            FootLeftError = Vector3.Distance(RitualPropGrip.Center(visible, true), leftContact);
+            FootRightError = Vector3.Distance(RitualPropGrip.Center(visible, false), rightContact);
+        }
         if (ContactDuration < FemaleContactHold && footReachBlend >= .99f && !Paused && SkipSource == null)
-            FootContactSeconds = Mathf.Max(FootLeftError,FootRightError) <= .045f
+            FootContactSeconds = Mathf.Max(FootLeftError,FootRightError) <= (footTake!=null ? .0015f : .045f)
                 ? FootContactSeconds + Time.deltaTime : 0f;
         if (!feltGreeting && FootContactSeconds>0f && !Paused && SkipSource==null)
         {

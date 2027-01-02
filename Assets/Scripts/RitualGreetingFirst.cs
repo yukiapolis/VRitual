@@ -304,7 +304,9 @@ public partial class RitualGreetingPreview
 
     IEnumerator FirstMaleContact()
     {
-        yield return Move(actor, center + forward * .54f);
+        // Leave enough reach for a shallow lean when the guest is tall.
+        float spacing = Mathf.Lerp(.54f, .34f, Mathf.InverseLerp(1.48f, 1.68f, RitualBodyCalibration.StandingHeight));
+        yield return Move(actor, center + forward * spacing);
         if (Failure != null || SkipSource != null) yield break;
         yield return Face(actor, center);
         var hands = player.playerAnimator.GetComponent<FemaleHandTrackingPreview>();
@@ -484,10 +486,10 @@ public partial class RitualGreetingPreview
     void KeepFootViewClear()
     {
         bool standing = player.poseController.CurrentPose == PlayerPoseController.PlayerPose.Stand;
-        var eye = player.controlledCamera;
         bool active = standing && SkipSource == null && (Stage == "FootGreeting" ||
             Stage == "RepositionForFootGreeting" || Stage == "MovingChair");
-        float target = active && FirstHeadValid() ? Mathf.InverseLerp(.66f, .97f, -eye.forward.y) : 0f;
+        // Plant once for the greeting. Looking away must not move either foot.
+        float target = active ? 1f : 0f;
         stanceWeight = Mathf.MoveTowards(stanceWeight, target, Time.deltaTime / .42f);
         if (!standing || stanceWeight <= 0f) return;
         var body = player.playerAnimator;
@@ -502,17 +504,36 @@ public partial class RitualGreetingPreview
                 new RitualPoseLimb(body, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, right - forward * .35f)
             };
         }
-        var chest = body.GetBoneTransform(HumanBodyBones.Chest);
-        float room = Vector3.Dot(eye.position - (chest ? chest : guestHips).position, forward);
-        float shift = Mathf.Clamp(.235f - room, 0f, .125f) * Mathf.SmoothStep(0f, 1f, stanceWeight);
-        if (shift < .001f) return;
+        float weight = Mathf.SmoothStep(0f,1f,stanceWeight);
         guestHipBase = guestHips.localPosition;
         wroteStance = true;
+        // A step-length stance opens the sight line to both insteps. Plant
+        // the feet in seat space so the idle sway cannot move a contact.
         foreach (var limb in planted) limb.Capture();
-        var delta = (-forward - Vector3.up * .19f) * shift;
-        foreach (var limb in planted) delta = limb.LimitShift(delta);
+        var delta = (-forward * .235f - Vector3.up * .07f) * weight;
         guestHips.position += delta;
-        foreach (var limb in planted) limb.Pin(stanceWeight * .65f);
+        Plant(0,HumanBodyBones.LeftFoot,HumanBodyBones.LeftToes,-1f);
+        Plant(1,HumanBodyBones.RightFoot,HumanBodyBones.RightToes,1f);
+        planted[2].Pin(weight);
+        planted[3].Pin(weight);
+
+        void Plant(int i,HumanBodyBones ankle,HumanBodyBones toe,float side)
+        {
+            var foot = body.GetBoneTransform(ankle);
+            var tip = body.GetBoneTransform(toe);
+            var rot = foot.rotation;
+            float scale = RitualBodyCalibration.StandingHeight / 1.7f;
+            if (tip)
+            {
+                var line = tip.position-foot.position;
+                var level = (forward + right * (.09f*side)).normalized;
+                rot = Quaternion.FromToRotation(line,level * .14f - Vector3.up * .045f)*rot;
+            }
+            var anchor = center + (forward*.245f+right*(.085f*side))*scale
+                + Vector3.up * RitualGuestFeet.StandingAnkle(scale,i==0);
+            planted[i].Reach(anchor,rot,weight);
+            RitualGuestFeet.AlignSole(body,i==0,forward,weight);
+        }
     }
 
     void RestoreGuestStance()
@@ -550,7 +571,7 @@ public partial class RitualGreetingPreview
         leftArm.Capture();
         rightArm.Capture();
         float weight = Mathf.SmoothStep(0, 1, footReachBlend);
-        footSpine.rotation = Quaternion.AngleAxis(36f * weight, bendAxis) * footSpine.rotation;
+        footSpine.rotation = Quaternion.AngleAxis(39f * weight, bendAxis) * footSpine.rotation;
         // The animated head is already looking down. Avoid adding the full
         // spine bend to the neck and driving the face into the participant.
         footHead.rotation = Quaternion.Slerp(footHead.rotation, gaze, .83f);
@@ -561,7 +582,7 @@ public partial class RitualGreetingPreview
     void ReachInstep(bool left, RitualPoseLimb arm, Vector3 goal, float weight)
     {
         var hand = visible.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
-        var palm = OrientPalm(left, actor.forward - Vector3.up * .8f, Vector3.down);
+        var palm = OrientPalm(left, actor.forward - Vector3.up * .10f, Vector3.down);
         var offset = Quaternion.Inverse(hand.rotation) * (RitualPropGrip.Center(visible, left) - hand.position);
         arm.Reach(goal - palm * offset, palm, weight);
     }
@@ -570,6 +591,11 @@ public partial class RitualGreetingPreview
     {
         if (SkipSource != null) yield break;
         contactActive = true;
+        if (!AutoStart)
+        {
+            yield return PlayFootGreeting();
+            yield break;
+        }
         footSpine = visible.GetBoneTransform(HumanBodyBones.Spine);
         footHead = visible.GetBoneTransform(HumanBodyBones.Head);
         leftArm = new RitualPoseLimb(visible, HumanBodyBones.LeftUpperArm,
@@ -577,6 +603,7 @@ public partial class RitualGreetingPreview
         rightArm = new RitualPoseLimb(visible, HumanBodyBones.RightUpperArm,
             HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, actor.right - actor.forward);
         SetBool(actor, "DunXia", true);
+        yield return RitualSpaceBindings.WaitForView(player,(footL.position+footR.position)*.5f);
         float elapsed = 0f;
         FootContactSeconds = 0f;
         while (SkipSource == null && elapsed < 5f && FootContactSeconds < FemaleContactHold)
@@ -615,8 +642,76 @@ public partial class RitualGreetingPreview
         yield return new WaitForSeconds(.85f);
     }
 
+    RitualFootGreeting footTake;
+    float takeFrame, takeWeight, takeReach;
+
+    IEnumerator PlayFootGreeting()
+    {
+        yield return RitualSpaceBindings.WaitForView(player,(footL.position+footR.position)*.5f);
+        if (SkipSource != null) yield break;
+        ik.SetHeadTarget(null,false);
+        FootContactSeconds = 0;
+        takeFrame=1; takeWeight=takeReach=0;
+        footTake=new RitualFootGreeting(visible,player.playerAnimator,forward,center.y+RitualSpaceBindings.FrontTile);
+        try
+        {
+            float held=0;
+            feet=true;
+            while(SkipSource==null && FootContactSeconds<FemaleContactHold && held<3f)
+            {
+                if(Paused)
+                {
+                    FootContactSeconds=held=0;
+                    takeFrame=Mathf.MoveTowards(takeFrame,Mathf.Min(takeFrame,52),Time.deltaTime*32);
+                }
+                else if(takeWeight<1) takeWeight=Mathf.MoveTowards(takeWeight,1,Time.deltaTime/.32f);
+                else if(takeFrame<62) takeFrame=Mathf.Min(62,takeFrame+Time.deltaTime*24);
+                else held+=Time.deltaTime;
+                takeReach=Mathf.SmoothStep(0,1,(takeFrame-43)/13);
+                footReachBlend=takeFrame>=62?1:0;
+                yield return null;
+            }
+            if(SkipSource==null && FootContactSeconds>=FemaleContactHold) ContactDuration=FootContactSeconds;
+            footReachBlend=0;
+            // Exit via the authored hand lift and reverse the initial descent to stand.
+            if(takeFrame>=62) takeFrame=86;
+            while(takeFrame>1)
+            {
+                float dt=Time.deltaTime*(SkipSource==null?24:48);
+                if(takeFrame>=86)
+                {
+                    takeFrame+=dt;
+                    takeReach=Mathf.SmoothStep(0,1,(107-takeFrame)/14);
+                    if(takeFrame>=120) takeFrame=32;
+                }
+                else
+                {
+                    takeFrame=Mathf.Max(1,takeFrame-dt);
+                    takeReach=Mathf.SmoothStep(0,1,(takeFrame-43)/13);
+                }
+                yield return null;
+            }
+            while(takeWeight>0)
+            {
+                takeWeight=Mathf.MoveTowards(takeWeight,0,Time.deltaTime/.32f);
+                yield return null;
+            }
+        }
+        finally { ReleaseTake(); }
+    }
+
+    void ReleaseTake()
+    {
+        if(footTake==null)return;
+        footTake.Dispose();
+        footTake=null;
+        feet=false;
+        footReachBlend=0;
+    }
+
     void EndFirstGreeting()
     {
+        ReleaseTake();
         RestoreGuestStance();
         RestoreFootPose();
         Forehead?.Restore();

@@ -7,12 +7,12 @@ public partial class RitualHostMealPreview
     bool demonstrating, selfFeeding, picked;
     float toPick, toMouth;
     Vector3 MouthContact => selfFeeding ? opening.Space.femaleRig.Mouth.position :
-        opening.Space.maleRig.Mouth.position + opening.male.forward*.018f;
+        opening.Space.HostLip + opening.Space.HostFacing*.018f;
 
     Vector3 DemonstrationGrip(Vector3 resting)
     {
         var from = Vector3.Lerp(resting,FoodCenter,toPick);
-        var forward = selfFeeding ? actor.forward : opening.male.forward;
+        var forward = selfFeeding ? actor.forward : opening.Space.HostFacing;
         // Approach from outside the lips. The nut reaches the mouth while
         // the serving palm stays below and forward of the bite point.
         var target = Vector3.Lerp(from,MouthContact,toMouth) +
@@ -29,6 +29,7 @@ public partial class RitualHostMealPreview
     IEnumerator Demonstrate(bool hostessEating)
     {
         selfFeeding = hostessEating;
+        if (!selfFeeding) yield return RitualSpaceBindings.WaitForView(player,MouthContact);
         demonstrating = true;
         SetStage(selfFeeding ? "HostessEating" : "OfferingFood");
         nut.Present();
@@ -160,6 +161,8 @@ public partial class RitualHostMealPreview
         var hands = player.playerAnimator.GetComponent<FemaleHandTrackingPreview>();
         if (!hands) { Block("Missing player hand tracking"); yield break; }
         bool low = RitualSession.SelectedGender == Gender.Woman;
+        // Establish the two-handed support before changing the leg pose.
+        yield return RitualTableTransfer.Blend(.3f,w=>supportWeight=w);
         if (low) { Bool("DunXia",true); yield return new WaitForSeconds(1.45f); }
         var shoulder = hostess.GetBoneTransform(HumanBodyBones.LeftUpperArm);
         var seat = RitualArrivalPlacement.SeatPosition(player);
@@ -175,6 +178,7 @@ public partial class RitualHostMealPreview
         if (SkipSource != null) SetStage("PlayerMealSkipped");
         yield return RitualTableTransfer.Blend(.7f,w => presentation=1-w);
         if (low) { Bool("DunXia",false); yield return new WaitForSeconds(1.2f); }
+        yield return RitualTableTransfer.Blend(.3f,w=>supportWeight=1-w);
     }
 
     IEnumerator ParticipantMeal(FemaleHandTrackingPreview hands)

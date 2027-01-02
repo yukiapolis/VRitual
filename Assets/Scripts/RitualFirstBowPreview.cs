@@ -52,6 +52,12 @@ public class RitualFirstBowPreview : MonoBehaviour
     KneelPose femalePose;
     UniversalIKController femaleIK;
     RitualSeatedAssist assist;
+    RitualBowDuet duet;
+    int duetFrame=1;
+    float release;
+    public bool UsesPairedClip { get; private set; }
+    public float ReachLimit => UsesPairedClip ? RitualBowDuet.MaxReach : .921f;
+
     protected virtual string Label => "FirstRitual";
     protected virtual bool FemaleHostReturnsToSeat => false;
     protected void SetStage(string s) { Stage=s; Debug.Log("["+Label+"] "+s,this); }
@@ -70,6 +76,8 @@ public class RitualFirstBowPreview : MonoBehaviour
     {
         if (!posing) return;
         posing = trackingBow = false;
+        duet?.Dispose();
+        duet=null;
         femalePose.Restore();
         if (femaleIK) femaleIK.enabled = ikWasEnabled;
         if (assist) assist.End();
@@ -133,10 +141,8 @@ public class RitualFirstBowPreview : MonoBehaviour
             yield return AwaitPosture("idle");
             if (Failure != null) yield break;
         }
-        var bow = opening.Space.Bow;
-        yield return Move(opening.female, bow.position);
+        yield return ApproachBow(opening,Block,()=>Failure!=null);
         if (Failure != null) yield break;
-        yield return Face(opening.female, bow.forward);
         yield return AwaitPosture("idle");
         if (Failure != null) yield break;
         if (GetType()==typeof(RitualFirstBowPreview)) yield return new WaitForSeconds(.45f);
@@ -160,9 +166,74 @@ public class RitualFirstBowPreview : MonoBehaviour
         ikWasEnabled = femaleIK.enabled;
         femaleIK.enabled = false;
         femalePose.Pause();
+        try
+        {
+            // Both the shoes and the kneeling partner's hands are on the front
+            // tile. Translate the pair together, preserving palm-to-hair contact.
+            float support = opening.maleSeat.position.y + RitualSpaceBindings.FrontTile;
+            duet=new RitualBowDuet(opening,support);
+            UsesPairedClip=true;
+        }
+        catch(Exception ex)
+        {
+            Debug.LogWarning("Paired bow unavailable, using existing poses. "+ex.Message,this);
+        }
         SetStage("Kneeling");
         yield return Animate(kneelSeconds,kneelCurve,true,false);
         if (Failure != null) yield break;
+        if(duet!=null) yield return PlayDuet();
+        else yield return PlayProcedural();
+        if(Failure!=null) yield break;
+        SetStage("StandingUp");
+        if(duet!=null)
+        {
+            for(float t=0;t<.9f && posing;t+=Time.deltaTime)
+            {
+                release=t/.9f;
+                yield return null;
+            }
+            release=1;
+        }
+        yield return Animate(standSeconds,kneelCurve,true,true);
+        RestorePose();
+        if(Failure!=null) yield break;
+        yield return FinishRitual();
+    }
+
+    IEnumerator PlayDuet()
+    {
+        int[] down={1,164,279}, low={79,213,327}, rise={101,229,343}, up={155,269,383};
+        for(int i=0;i<3 && posing;i++)
+        {
+            touched=false;
+            groundedPalmSeconds=0;
+            trackingBow=true;
+            SetStage("Bow"+(i+1));
+            int next=i==2?397:down[i+1];
+            bool recovering=false;
+            for(float elapsed=0;elapsed<(next-down[i])/24f && posing;elapsed+=Time.deltaTime)
+            {
+                duetFrame=down[i]+Mathf.FloorToInt(elapsed*24);
+                if(!recovering && duetFrame>=rise[i])
+                {
+                    recovering=true;
+                    SetStage("Recover"+(i+1));
+                }
+                BowProgress=recovering ? 1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(rise[i],up[i],duetFrame))
+                    : Mathf.SmoothStep(0,1,Mathf.InverseLerp(i==0?14:down[i],low[i],duetFrame));
+                yield return null;
+            }
+            if(!posing) yield break;
+            trackingBow=false;
+            if(groundedPalmSeconds>=.18f) groundedBows++;
+            if(touched) CrownContacts++;
+            BowCount++;
+        }
+        duetFrame=396;
+    }
+
+    IEnumerator PlayProcedural()
+    {
         yield return new WaitForSeconds(uprightSeconds);
         for (int i=1; i<=3; i++)
         {
@@ -185,11 +256,11 @@ public class RitualFirstBowPreview : MonoBehaviour
             if (touched) CrownContacts++;
             BowCount++;
         }
-        SetStage("StandingUp");
-        yield return Animate(standSeconds,kneelCurve,true,true);
-        RestorePose();
-        if (Failure != null) yield break;
-        if (CrownContacts != 3 || MaxReachRatio > .921f || MinimumHeadHeight < .06f ||
+    }
+
+    IEnumerator FinishRitual()
+    {
+        if (CrownContacts != 3 || MaxReachRatio > ReachLimit || MinimumHeadHeight < .06f ||
             UprightHeadHeight - MinimumHeadHeight < .14f || groundedBows != 3)
         {
             Block($"Contact validation: crown={CrownContacts}/3 palms={groundedBows}/3 headMin={MinimumHeadHeight:F3} maxGap={MaxHoverGap:F3}");
@@ -231,6 +302,29 @@ public class RitualFirstBowPreview : MonoBehaviour
             return;
         }
         if (!posing) return;
+        if(duet!=null)
+        {
+            duet.Apply(duetFrame,blend,release);
+            if(!trackingBow) return;
+            FemaleHeadHeight=duet.HeadHeight;
+            UprightHeadHeight=Mathf.Max(UprightHeadHeight,FemaleHeadHeight);
+            MinimumHeadHeight=Mathf.Min(MinimumHeadHeight,FemaleHeadHeight);
+            MaxReachRatio=Mathf.Max(MaxReachRatio,duet.Reach);
+            if(BowProgress>=1 && Stage.StartsWith("Bow",StringComparison.Ordinal))
+            {
+                HeadContactTarget=duet.Target;
+                LowestKneeHeight=Mathf.Min(LowestKneeHeight,duet.KneeHeight);
+                AssistanceError=duet.Gap;
+                MaxAssistanceError=Mathf.Max(MaxAssistanceError,AssistanceError);
+                MinimumPalmClearance=Mathf.Min(MinimumPalmClearance,AssistanceError);
+                MinimumForearmClearance=Mathf.Min(MinimumForearmClearance,duet.ForearmGap);
+                ClearanceSamples++;
+                ClosestPass=Stage;
+                if(duet.Grounded) groundedPalmSeconds+=Time.deltaTime;
+                if(AssistanceError<.005f) touched=true;
+            }
+            return;
+        }
         femalePose.Apply(BowProgress,blend);
         if (!assist || !assist.ApplyAfterPose(blend))
         {
@@ -271,6 +365,16 @@ public class RitualFirstBowPreview : MonoBehaviour
         }
     }
 
+    internal static IEnumerator ApproachBow(RitualOpeningPreview opening,System.Action<string> fail,System.Func<bool> abort)
+    {
+        var mark=opening.Space.Bow;
+        var actor=opening.female;
+        if(Vector3.ProjectOnPlane(mark.position-actor.position,Vector3.up).magnitude>.06f)
+            yield return RitualNavigationClearance.MoveSafe(opening,actor,mark.position,fail,abort,
+                serviceFocus:mark.position+mark.forward);
+        if(!abort()) yield return RitualHostMotion.TurnTowards(actor,mark.forward);
+    }
+
     IEnumerator Move(Transform host, Vector3 destination) =>
         RitualNavigationClearance.MoveSafe(opening, host, destination, Block, () => Failure != null);
 
@@ -284,7 +388,6 @@ public class RitualFirstBowPreview : MonoBehaviour
     }
     class KneelPose{
         Animator animator;Transform root;float floor;Dictionary<HumanBodyBones,Transform> bones=new Dictionary<HumanBodyBones,Transform>();Dictionary<Transform,Quaternion> rotations=new Dictionary<Transform,Quaternion>();Dictionary<Transform,Vector3> positions=new Dictionary<Transform,Vector3>();Quaternion hipRest,headRest;
-        Quaternion[] restingArms;
         Quaternion rightGripToBone;
         Vector3 leftPalmOffset, rightPalmOffset;
         Vector3 leftGroundPalm, rightGroundPalm;
@@ -292,7 +395,7 @@ public class RitualFirstBowPreview : MonoBehaviour
         public bool PalmsGrounded => leftGroundFound && rightGroundFound
             && PalmWithinGroundTolerance(true, leftGroundPalm)
             && PalmWithinGroundTolerance(false, rightGroundPalm);
-        static readonly HumanBodyBones[] ArmBones={HumanBodyBones.LeftUpperArm,HumanBodyBones.LeftLowerArm,HumanBodyBones.RightUpperArm,HumanBodyBones.RightLowerArm};bool wasEnabled,paused;float thigh;Vector3 upperOffset;
+        bool wasEnabled,paused;float thigh;Vector3 upperOffset;
         public KneelPose(Animator a,Transform r,float y){animator=a;root=r;floor=y;wasEnabled=a.enabled;for(int i=0;i<(int)HumanBodyBones.LastBone;i++){var t=a.GetBoneTransform((HumanBodyBones)i);if(t){bones[(HumanBodyBones)i]=t;rotations[t]=t.localRotation;positions[t]=t.localPosition;}}hipRest=Quaternion.Inverse(r.rotation)*Bone(HumanBodyBones.Hips).rotation;headRest=Quaternion.Inverse(r.rotation)*Bone(HumanBodyBones.Head).rotation;thigh=Vector3.Distance(Bone(HumanBodyBones.LeftUpperLeg).position,Bone(HumanBodyBones.LeftLowerLeg).position);upperOffset=Quaternion.Inverse(r.rotation)*(Bone(HumanBodyBones.LeftUpperLeg).position-Bone(HumanBodyBones.Hips).position);MeasureContacts();}
         public Quaternion LeftGripToBone {get;private set;}
         void MeasureContacts()
@@ -316,34 +419,20 @@ public class RitualFirstBowPreview : MonoBehaviour
             hips.position=new Vector3(root.position.x,floor+.09f+thigh*Mathf.Cos(kneeAngle)-upperOffset.y,root.position.z)
                 -root.forward*(thigh*Mathf.Sin(kneeAngle)+upperOffset.z);
             Leg(true,kneeAngle);Leg(false,kneeAngle);float pitch=101f*bow*Mathf.Deg2Rad;Torso(root.forward*Mathf.Sin(pitch)+Vector3.up*Mathf.Cos(pitch));var head=Bone(HumanBodyBones.Head);head.rotation=root.rotation*Quaternion.AngleAxis(42f*bow,Vector3.right)*headRest;
+            if (blend < 1f)
             {
-                // Capture one relaxed bend, then keep the elbow plane fixed relative to the torso.
-                if(restingArms==null)
-                {
-                    restingArms=new Quaternion[ArmBones.Length];
-                    foreach(bool left in new[]{true,false})
-                    {
-                        float side=left?-1:1;
-                        var thighBone=Bone(left?HumanBodyBones.LeftUpperLeg:HumanBodyBones.RightUpperLeg);
-                        // Tuck the upper arm beside the ribs, keeping the elbow behind the wrist.
-                        Arm(left,thighBone.position+root.forward*.205f+root.right*side*.05f,
-                            root.position+root.right*side*.24f-root.forward*.14f+Vector3.up*.44f);
-                    }
-                    for(int i=0;i<ArmBones.Length;i++)restingArms[i]=Bone(ArmBones[i]).localRotation;
-                }
-                else for(int i=0;i<ArmBones.Length;i++)Bone(ArmBones[i]).localRotation=restingArms[i];
-
-                float handPlant = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.18f, .87f, bow));
-                if (handPlant > 0f)
-                {
-                    PlantPalm(true, handPlant);
-                    PlantPalm(false, handPlant);
-                }
+                foreach(var kv in rotations) kv.Key.localRotation=Quaternion.Slerp(kv.Value,kv.Key.localRotation,blend);
+                hips.localPosition=Vector3.Lerp(positions[hips],hips.localPosition,blend);
             }
-            if (blend >= 1f) return;
-            foreach(var kv in rotations) kv.Key.localRotation=Quaternion.Slerp(kv.Value,kv.Key.localRotation,blend);
-            hips.localPosition=Vector3.Lerp(positions[hips],hips.localPosition,blend);
+            // Solve after the torso blend so rising and lowering follow the same clear path.
+            if (blend > 0f)
+            {
+                float plant=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.03f,.87f,bow));
+                PlantPalm(true,plant,blend);
+                PlantPalm(false,plant,blend);
+            }
         }
+
         Vector3 PalmOffset(bool left)
         {
             var wrist = Bone(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
@@ -381,7 +470,7 @@ public class RitualFirstBowPreview : MonoBehaviour
             return palm;
         }
 
-        void PlantPalm(bool left, float weight)
+        void PlantPalm(bool left, float weight, float blend)
         {
             float side = left ? -1f : 1f;
             var hand = Bone(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
@@ -389,17 +478,32 @@ public class RitualFirstBowPreview : MonoBehaviour
             var flatRotation = Quaternion.LookRotation(fingers, Vector3.up)
                 * (left ? LeftGripToBone : rightGripToBone);
             var palm = left ? leftGroundPalm : rightGroundPalm;
-            var plantedWrist = palm - flatRotation * (left ? leftPalmOffset : rightPalmOffset);
-            var target = Vector3.Lerp(hand.position, plantedWrist, weight);
+            // Keep the palm in front of the robe, then plant it beyond the kneecap.
+            var airborne = root.position + root.forward*.245f + root.right*(side*.165f);
+            airborne.y = floor+.455f;
+            float arc = 4f*weight*(1f-weight);
+            var center = Vector3.Lerp(airborne,palm,weight)
+                       + (root.forward*.058f + root.right*(side*.045f))*arc;
+            var relaxed = Quaternion.LookRotation(fingers-Vector3.up*.92f, Vector3.up)
+                        * (left ? LeftGripToBone : rightGripToBone);
+            var rotation = Quaternion.Slerp(relaxed,flatRotation,weight);
+            var wrist = center - rotation*(left ? leftPalmOffset : rightPalmOffset);
+            var target = Vector3.Lerp(hand.position,wrist,blend)
+                       + root.right*(side*.095f*4f*blend*(1f-blend));
+            rotation=Quaternion.Slerp(hand.rotation,rotation,blend);
             var upper = Bone(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
             var elbow = Bone(left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
             float reach = Vector3.Distance(upper.position, elbow.position) + Vector3.Distance(elbow.position, hand.position) - .005f;
             var delta = target - upper.position;
-            Vector3 vertical = Vector3.up * Mathf.Clamp(delta.y, -reach, reach);
-            float lateralReach = Mathf.Sqrt(Mathf.Max(0f, reach * reach - vertical.sqrMagnitude));
-            target = upper.position + vertical + Vector3.ClampMagnitude(Vector3.ProjectOnPlane(delta, Vector3.up), lateralReach);
-            var rotation = Quaternion.Slerp(hand.rotation, flatRotation, weight);
-            var elbowPole = root.position + root.right * (side * .30f) + Vector3.up * .39f;
+            // Keep the reach in front of the knees. Lower the palms only as the
+            // shoulder descends, rather than snapping the wrist under the shoulder.
+            var horizontal = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(delta,Vector3.up),reach*.86f);
+            float drop = Mathf.Sqrt(Mathf.Max(0f,reach*reach-horizontal.sqrMagnitude));
+            target = upper.position + horizontal + Vector3.up*Mathf.Clamp(delta.y,-drop,drop);
+
+            var elbowPole = root.position + root.right * (side * .34f) - root.forward*.12f;
+            elbowPole.y=floor+.42f;
+            elbowPole=Vector3.Lerp(elbow.position,elbowPole,blend);
             Arm(left, target, elbowPole);
             hand.rotation = rotation;
             float fingerWeight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.6f, 1f, weight));

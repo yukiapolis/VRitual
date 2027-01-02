@@ -28,7 +28,9 @@ public static class RitualNavigationClearance
             }
             if (!host.TryGetComponent<RitualHostMotion>(out var motion))
                 motion = host.gameObject.AddComponent<RitualHostMotion>();
-            motion.Configure(agent, host == opening.male ? opening.maleVisible : opening.femaleVisible);
+            motion.Configure(agent, host == opening.male ? opening.maleVisible : opening.femaleVisible, host == opening.male);
+            // Keep the agent from applying its last velocity heading again after ResetPath.
+            if (agent && motion.HasStride) agent.updateRotation = false;
         }
     }
 
@@ -50,7 +52,7 @@ public static class RitualNavigationClearance
         Func<bool> shouldAbort = null,
         float sampleRadius = 0.35f,
         float timeoutSeconds = 28f,
-        bool allowOwnStool = false)
+        bool allowOwnStool = false, Vector3? serviceFocus = null)
     {
         if (!actor)
         {
@@ -96,7 +98,25 @@ public static class RitualNavigationClearance
         }
 
         SetSeatedPriority(actor, false);
-        agent.updateRotation = true;
+        var motion = actor.GetComponent<RitualHostMotion>();
+        if (serviceFocus.HasValue && motion && motion.HasStride && waypoints.Count==0 &&
+            Vector3.Distance(actor.position,targetPos)>.25f && Vector3.Distance(actor.position,targetPos)<2.50f &&
+            !agent.Raycast(targetPos,out _))
+        {
+            yield return motion.Serve(targetPos,serviceFocus.Value,opening.femaleSeat.position.y,shouldAbort);
+            if (!agent || !agent.isOnNavMesh || (shouldAbort?.Invoke() ?? false)) yield break;
+            if (Vector3.ProjectOnPlane(actor.position-targetPos,Vector3.up).magnitude < .05f) yield break;
+        }
+        if (motion && motion.HasStride && checkPath.corners.Length > 1)
+        {
+            var direction = checkPath.corners[1] - actor.position;
+            direction.y = 0;
+            if (direction.magnitude > .2f && Vector3.Angle(actor.forward,direction) > 65f)
+                yield return RitualHostMotion.TurnTowards(actor,direction);
+            if (!actor || !agent || !agent.isOnNavMesh || (shouldAbort?.Invoke() ?? false)) yield break;
+        }
+        bool previousRotation = agent.updateRotation;
+        agent.updateRotation = !motion || !motion.HasStride;
         agent.isStopped = false;
         SetWalk(actor, true);
 
@@ -173,6 +193,7 @@ public static class RitualNavigationClearance
         {
             if (agent)
             {
+                agent.updateRotation = previousRotation;
                 agent.radius = HostAgentRadius;
                 agent.obstacleAvoidanceType = ObstacleAvoidanceType.HighQualityObstacleAvoidance;
                 if (agent.isOnNavMesh)
@@ -209,7 +230,11 @@ public static class RitualNavigationClearance
 
         // 1. The other host
         Transform other = actor == opening.male ? opening.female : opening.male;
-        if (other && other.gameObject.activeInHierarchy)
+        // The leader is already walking down the same lane. Keep live agent
+        // avoidance, but do not detour around his original spawn point.
+        bool following = opening.Stage == "Entering" && actor == opening.female
+            && totalDist > 10f && other && Vector3.Dot(other.forward,(end-start).normalized) > .95f;
+        if (!following && other && other.gameObject.activeInHierarchy)
         {
             obstacles.Add(new SoftObstacle { Position = other.position, Clearance = HostClearance });
         }

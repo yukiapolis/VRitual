@@ -92,6 +92,20 @@ public sealed class RitualArrivalPlacement : MonoBehaviour
         int idle=Animator.StringToHash("Base Layer.idle");
         if(player.playerAnimator.HasState(0,idle))player.playerAnimator.CrossFadeInFixedTime(idle,.1f);
         yield return new WaitForSeconds(.8f);
+#if UNITY_EDITOR
+        // A newly spawned simulator can restart at local zero after the courtyard.
+        // Shift the shared tracking space once, preserving subsequent sitting motion.
+        if (RitualXRInput.IsSimulated && Mathf.Abs(RitualBodyCalibration.Height(camera,rig)) < .05f)
+        {
+            var origin = rig.GetComponent<Unity.XR.CoreUtils.XROrigin>();
+            var offset = origin ? origin.CameraFloorOffsetObject : null;
+            if (offset && offset.transform != rig && camera.IsChildOf(offset.transform))
+            {
+                float eyeHeight = RitualBodyCalibration.Calibrated ? RitualBodyCalibration.StandingHeight : 1.70f;
+                offset.transform.position += Vector3.up * (eyeHeight - RitualBodyCalibration.Height(camera,rig));
+            }
+        }
+#endif
         TMP_Text title,text,label;Button next;
         panel=RitualOrientationPanel.Create(transform,camera.GetComponent<Camera>(),out title,out text,out next,out label);
         next.onClick.AddListener(()=>confirmed=true);
@@ -141,7 +155,7 @@ public sealed class RitualArrivalPlacement : MonoBehaviour
                 FailPlacement("Headset tracking did not stabilize for standing alignment.");
                 yield break;
             }
-            if (!RitualXRInput.IsTracked(XRNode.Head))
+            if (!RitualXRInput.IsTracked(XRNode.Head) || RitualBodyCalibration.Height(camera,rig) < .05f)
             {
                 trackedFrames = 0;
                 continue;
@@ -162,6 +176,7 @@ public sealed class RitualArrivalPlacement : MonoBehaviour
             trackedFrames++;
         }
         calibratedBodyPosition=body.position;calibratedBodyRotation=body.rotation;calibratedBodyScale=body.localScale;BodyAnchorCaptured=true;
+        RitualGuestFeet.Bind(player.playerAnimator, Anchor);
         StandingPlacementReady = true;
         if (male)
         {
@@ -188,6 +203,18 @@ public sealed class RitualArrivalPlacement : MonoBehaviour
             SittingProgress=Mathf.Clamp01(hold/.6f);
             if(low&&!loweredPanel){PositionPanel(camera);loweredPanel=true;}
             bool down=RitualXRInput.AnyPrimaryPressed();
+#if UNITY_EDITOR && ENABLE_INPUT_SYSTEM
+            if (RitualXRInput.IsSimulated)
+            {
+                bool ready = hold >= .6f;
+                next.interactable = ready;
+                text.text = ready ? "Seated height detected. Press Enter to confirm." :
+                    low ? "Hold still for a moment." :
+                    $"Hold right mouse + Q to lower, E to rise.\nEye height: {h*100:F0} cm. Lower below {(RitualBodyCalibration.StandingHeight-.2f)*100:F0} cm.";
+                if (ready && UnityEngine.InputSystem.Keyboard.current?.enterKey.wasPressedThisFrame == true)
+                    confirmed = true;
+            }
+#endif
             if (confirmed || (down && !previousButton))
             {
                 if (hold >= .6f)

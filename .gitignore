@@ -60,3 +60,5 @@ Filmstein_album/
 *.blend1
 *.blend2
 
+# Local secrets written by `elevenlabs onboard`
+/.env

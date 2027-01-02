@@ -62,6 +62,8 @@ public static class RitualBindingValidator
 
         foreach (var rig in new[]{space.maleRig,space.femaleRig})
         {
+            if ((rig.transform.lossyScale - Vector3.one).sqrMagnitude > .000001f)
+                errors.Add(rig.name + ": expected unit world scale on the ceremony host");
             if (rig.GetComponent<UniversalIKController>().lookAtEyesWeight != 0f)
                 errors.Add(rig.name + ": set lookAtEyesWeight to zero");
             foreach (var bone in new[]{HumanBodyBones.Spine,HumanBodyBones.LeftUpperArm,
@@ -76,7 +78,7 @@ public static class RitualBindingValidator
         var wrist = male.GetBoneTransform(HumanBodyBones.LeftHand);
         float length = Vector3.Distance(upper.position,lower.position) + Vector3.Distance(lower.position,wrist.position);
         if (Mathf.Abs(length - RitualSeatedAssist.MeasuredArmLength) > .015f)
-            errors.Add($"Male arm length {length:F4} m differs from 0.5114 m. Check rig scale.");
+            errors.Add($"Male arm length {length:F4} m differs from {RitualSeatedAssist.MeasuredArmLength:F4} m. Check rig scale.");
         var seat = space.Anchor("HostMaleSeat");
         if (Vector3.Dot(space.Bow.position-seat.position,seat.right) >= 0)
             errors.Add("HostFemaleBow must be on the seated host's left");

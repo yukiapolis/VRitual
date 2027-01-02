@@ -28,7 +28,17 @@ public class RitualOpeningPreview : MonoBehaviour
     private float basinCarryWeight = 1f, basinLean, basinReach, basinGripError;
     private Vector3 basinLeftStart, basinRightStart;
     private Vector3 BasinTableCenter => Space.Props.BasinDock.position;
-    public Vector3 BasinTablePosition => RitualTableTransfer.PositionNear(this, BasinTableCenter);
+    // Keep the turning legs outside the projecting stone step. The dock
+    // stays fixed. Use the same clearance when collecting and replacing the basin.
+    public Vector3 BasinTablePosition
+    {
+        get
+        {
+            var stand = RitualTableTransfer.PositionNear(this, BasinTableCenter);
+            var towardGuest = Space.Anchor("PlayerMaleSeat").position - Space.NavigationCollider.transform.position;
+            return stand + Vector3.ProjectOnPlane(towardGuest,Vector3.up).normalized * .275f;
+        }
+    }
     public bool BasinPickupSucceeded { get; private set; }
     // Each silent exchange keeps its own attention state.
     private readonly RitualAttentionState firstAttention = new RitualAttentionState();
@@ -45,6 +55,8 @@ public class RitualOpeningPreview : MonoBehaviour
     private void Awake()
     {
         if (!Space) { Fail("Missing or invalid RitualArea bindings"); return; }
+        if (gameObject.scene.name == "OpeningRitualPreview" && !GetComponent<RitualSkyTime>())
+            gameObject.AddComponent<RitualSkyTime>();
         HideHostUntilPlaced(male);
         HideHostUntilPlaced(female);
     }
@@ -75,6 +87,15 @@ public class RitualOpeningPreview : MonoBehaviour
         }
         player=Space.player;
         if(!player || !RitualSession.HasSelection) { Fail("Choose a role through the test courtyard first."); yield break; }
+        if (maleVisible.TryGetComponent<B37SeatedWardrobe>(out var man))
+            man.SetSupport(Space.HostStool.Find("SeatSurface"), .120f);
+        if (femaleVisible.TryGetComponent<B37SeatedWardrobe>(out var woman))
+        {
+            // The approved folded pose has a 174 mm hip height. Leave 1 mm for skinning.
+            woman.SetSupport(femaleSeat, RitualSpaceBindings.FrontTile + .175f);
+            if (femaleVisible.TryGetComponent<B37SeatVisual>(out var visual)) visual.BindFloor(this);
+        }
+        if (!arrival) RitualGuestFeet.Bind(player.playerAnimator, RitualArrivalPlacement.Seat(player));
         var seatedHands=maleVisible.GetComponent<RitualSeatedHostHands>();if(!seatedHands)seatedHands=maleVisible.gameObject.AddComponent<RitualSeatedHostHands>();seatedHands.Configure(maleVisible);
         var femaleSeatedHands=femaleVisible.GetComponent<RitualSeatedHostHands>();if(!femaleSeatedHands)femaleSeatedHands=femaleVisible.gameObject.AddComponent<RitualSeatedHostHands>();femaleSeatedHands.Configure(femaleVisible, true);
         if(playerChair) playerChair.SetActive(true);
@@ -90,6 +111,7 @@ public class RitualOpeningPreview : MonoBehaviour
             var agent=host.GetComponent<NavMeshAgent>();agent.enabled=false;
             foreach(var a in host.GetComponentsInChildren<Animator>(true)) { a.applyRootMotion=false; Bool(a,"Walk",false);Bool(a,"Sit",false);Bool(a,"SitDown",false); }
         }
+        RitualContactShadows.Bind(this);
         RitualNavigationClearance.Prepare(this);yield return new WaitForSeconds(.3f);
         if(!Place(male,maleEntrance.position)||!Place(female,femaleEntrance.position))yield break;
         femaleIK=femaleVisible.GetComponent<UniversalIKController>();
@@ -103,10 +125,6 @@ public class RitualOpeningPreview : MonoBehaviour
 
         SetStage("Entering");
         StartCoroutine(MaleEntry());
-        // Let the male host clear the shared entrance corridor before the female host enters.
-        float entryWaitEnd = Time.time + 3.4f;
-        while (Alive && Time.time < entryWaitEnd && !MaleSeated) yield return null;
-        if (!Alive) yield break;
         StartCoroutine(FemaleEntry());
         while(Alive&&(!MaleSeated||!FemaleSeated))yield return null;
         if (!Alive) yield break;
@@ -131,7 +149,7 @@ public class RitualOpeningPreview : MonoBehaviour
     {
         NavMeshHit hit; if(!NavMesh.SamplePosition(position,out hit,.4f,NavMesh.AllAreas)){Fail(host.name+" entrance is outside navigation.");return false;}
         host.position=hit.position;host.rotation=(host == male ? maleEntrance : femaleEntrance).rotation;
-        var agent=host.GetComponent<NavMeshAgent>();agent.enabled=true;agent.Warp(hit.position);agent.speed=.7f;agent.acceleration=1.2f;agent.angularSpeed=100;agent.autoBraking=true;agent.stoppingDistance=.06f;return true;
+        var agent=host.GetComponent<NavMeshAgent>();agent.enabled=true;agent.Warp(hit.position);agent.speed=1.16f;agent.acceleration=3.2f;agent.angularSpeed=210;agent.autoBraking=true;agent.stoppingDistance=.06f;return true;
     }
     private IEnumerator Walk(Transform host, Transform target, Vector3? approach = null, bool allowOwnStool = false)
     {
@@ -145,15 +163,41 @@ public class RitualOpeningPreview : MonoBehaviour
     }
     private IEnumerator Turn(Transform host) =>
         RitualHostMotion.TurnTowards(host, (host == male ? maleSeat : femaleSeat).forward);
+    private IEnumerator ApproachAltar(Transform host)
+    {
+        var agent=host.GetComponent<NavMeshAgent>();
+        var guest=Space.Anchor("PlayerMaleSeat");
+        // Follow the same paved lane. Split before the stool so the basin
+        // approaches the front of the altar instead of crossing the planter.
+        var lane=Space.EntrySplit - guest.right*(host==male ? 2.25f : 2.04f);
+        agent.speed=1.58f;
+        agent.acceleration=5f;
+        agent.angularSpeed=230f;
+        try
+        {
+            yield return Walk(host,tableApproach,lane);
+            if (!Alive) yield break;
+            agent.speed=1.18f;
+            agent.acceleration=2.8f;
+            if (host == male)
+                yield return Walk(male,maleSeat,maleSeat.position+maleSeat.forward*.44f);
+            else
+                yield return Walk(female,tableApproach,BasinTablePosition);
+        }
+        finally
+        {
+            agent.speed=1.16f;
+            agent.acceleration=3.2f;
+            agent.angularSpeed=210f;
+        }
+    }
+
     private IEnumerator MaleEntry()
     {
-        // Approach the stool from the front instead of walking through it from behind or the side.
-        Vector3 frontOfStool = maleSeat.position + Vector3.ProjectOnPlane(maleSeat.forward, Vector3.up).normalized * 0.44f;
-        yield return Walk(male, maleSeat, frontOfStool);
-        if (!Alive) yield break;
-        yield return Walk(male, maleSeat, maleSeat.position, allowOwnStool: true);
+        yield return ApproachAltar(male);
         if (!Alive) yield break;
         yield return Turn(male);
+        if (!Alive) yield break;
         // Brief acknowledgment while standing at his stool. No sound or response required.
         if (BeginLook(maleVisible))
         {
@@ -172,13 +216,13 @@ public class RitualOpeningPreview : MonoBehaviour
         }
         foreach (var a in male.GetComponentsInChildren<Animator>(true)) Bool(a, "Sit", true);
         RitualNavigationClearance.SetSeatedPriority(male, true);
-        yield return new WaitForSeconds(2);
+        yield return RitualHostMotion.SettleOnStool(male, maleVisible, maleSeat, 2f);
         MaleSeated = true;
         Debug.Log("[OpeningPreview] Male seated");
     }
     private IEnumerator FemaleEntry()
     {
-        yield return Walk(female, tableApproach, BasinTablePosition);
+        yield return ApproachAltar(female);
         if (!Alive) yield break;
         yield return TransferBasin(false);
         yield return Walk(female, femaleSeat);
@@ -244,9 +288,44 @@ public class RitualOpeningPreview : MonoBehaviour
         }
     }
 
+    RitualPoseLimb basinArmL, basinArmR;
+    bool posedBasinArms;
+
+    void Update()
+    {
+        if (!posedBasinArms) return;
+        basinArmL?.Restore();
+        basinArmR?.Restore();
+        posedBasinArms = false;
+    }
+
+    void SupportRim(bool left, Transform basin, Vector3 grip, ref RitualPoseLimb arm)
+    {
+        var hand = femaleVisible.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+        var index = femaleVisible.GetBoneTransform(left ? HumanBodyBones.LeftIndexProximal : HumanBodyBones.RightIndexProximal);
+        var little = femaleVisible.GetBoneTransform(left ? HumanBodyBones.LeftLittleProximal : HumanBodyBones.RightLittleProximal);
+        if (!hand || !index || !little) return;
+        Vector3 outside = basin.right * (left ? -1f : 1f);
+        Vector3 fingers = (index.position + little.position)*.5f - hand.position;
+        Vector3 normal = Vector3.Cross(index.position-hand.position,little.position-hand.position)*(left?1f:-1f);
+        if (normal.sqrMagnitude < 1e-10f) return;
+        // Fingers run along the rim, palm faces inward and wrist stays outside the wall.
+        Quaternion turn = Quaternion.LookRotation(basin.forward - basin.up*.12f - outside*.09f, -outside)
+                        * Quaternion.Inverse(Quaternion.LookRotation(fingers,normal));
+        Vector3 wrist = grip + outside*.021f - turn*fingers;
+        if (arm == null) arm = new RitualPoseLimb(femaleVisible,
+            left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm,
+            left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm,
+            left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand, Vector3.down);
+        arm.Pole = Vector3.down + outside*.55f;
+        arm.Capture();
+        arm.Reach(wrist,turn*hand.rotation,Mathf.SmoothStep(0f,1f,basinCarryWeight));
+        posedBasinArms = true;
+    }
+
     private void PoseBasin()
     {
-        var lean = new RitualTableTransfer.Lean(this, basinLean);
+        var lean = new RitualTableTransfer.Lean(this, basinLean, atBasin:true);
         if (!carry && !reachingForBasin) return;
 
         var props = Space.Props;
@@ -255,6 +334,9 @@ public class RitualOpeningPreview : MonoBehaviour
         var center = female.position + Vector3.up * .885f + female.forward * .38f;
         // Draw the level basin in before the turn. The towel rides the forearm.
         center += female.forward * (BasinAdvance - .11f * TowelOffer) + (Vector3.up*.095f + female.right*.07f)*TowelOffer;
+        // Lift the bowl while it passes the lip, then lower to the fixed dock.
+        float distance = Vector3.ProjectOnPlane(female.position-dock.position,Vector3.up).magnitude;
+        center.y += .105f * Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.98f,.69f,distance));
         var facing = Quaternion.LookRotation(Vector3.ProjectOnPlane(female.forward,Vector3.up));
         // Align both handles to the approaching actor, even when the ledge dock faces across the path.
         var leftGrip = visual.Find("GripLeft");
@@ -262,12 +344,20 @@ public class RitualOpeningPreview : MonoBehaviour
         if (carry)
             visual.SetPositionAndRotation(RitualTableTransfer.ClearTable(dock.position,center,basinCarryWeight),
                 Quaternion.Slerp(props.BasinRotation,facing,basinCarryWeight));
+        // Lift the fingertips over the stone lip during pickup, with
+        // zero added height at either endpoint of the reach.
+        var clearance = Vector3.up * (.115f * Mathf.Sin(Mathf.PI * basinReach));
         var left = leftGrip.position;
         var right = rightGrip.position;
         RitualTableTransfer.SetPalm(femaleVisible, femaleIK, carryLeft, true,
-            reachingForBasin ? Vector3.Lerp(basinLeftStart, left, basinReach) : left, lean);
+            reachingForBasin ? Vector3.Lerp(basinLeftStart, left, basinReach) + clearance : left, lean);
         RitualTableTransfer.SetPalm(femaleVisible, femaleIK, carryRight, false,
-                reachingForBasin ? Vector3.Lerp(basinRightStart, right, basinReach) : right, lean);
+                reachingForBasin ? Vector3.Lerp(basinRightStart, right, basinReach) + clearance : right, lean);
+        if (carry && basinCarryWeight > 0f)
+        {
+            SupportRim(true, visual, left, ref basinArmL);
+            SupportRim(false, visual, right, ref basinArmR);
+        }
         basinGripError = Mathf.Max(Vector3.Distance(RitualPropGrip.Center(femaleVisible, true), left),
             Vector3.Distance(RitualPropGrip.Center(femaleVisible, false), right));
     }

@@ -109,10 +109,10 @@ public static class Phase62Acceptance
         float start, since, lastNote, sideDelay, minClear=float.PositiveInfinity;
         float maxVisibleDistance, maxTrackedDistance;
         int previousHelp=-1;
-        bool sent, hintSeen, sawWater, sawDry, firstSwipe, secondSwipe, recovering, sawSeats;
+        bool sent, hintSeen, sawWater, sawDry, firstSwipe, secondSwipe, recovering;
         Vector3 seated, forward, right, wetLeft, wetRight;
         float Age => Time.time-since;
-        bool IsReturn => stage=="ReturnSeat" || stage=="Reseat" || stage=="SeatedPause";
+        bool IsReturn => stage=="ReturnBasin";
         bool FemaleRoute => route==Route.Female;
         bool Decline => route==Route.Refuse || route==Route.Facilitator;
         internal int StartAt {get;}
@@ -168,7 +168,6 @@ public static class Phase62Acceptance
                 if(stage!=null) note($"End {stage} duration={Age:F3} gaze={wash.GazeSeconds:F2}s");
                 if(stage=="Conversation2" && (route==Route.Delayed || FemaleRoute))
                     Check(wash.GazeSeconds<.3f,"Away-facing conversation did not test gaze-free handoff");
-                if(stage=="SeatedPause") Check(Age>=1.15f,"Seat pause too short");
                 stage=wash.Stage; since=Time.time; previousHelp=-1; lastNote=-1f;
                 Check(states.Add(stage),"Repeated stage "+stage);
                 note($"Wash/{stage} elapsed={Time.time-start:F2} clicks={wash.ClickCount} host={wash.HostWashSeconds:F3}/{wash.HostDrySeconds:F3} guestDry={wash.PlayerDrySeconds:F3} source={wash.SkipSource}");
@@ -297,17 +296,6 @@ public static class Phase62Acceptance
             if(stage=="PlayerDrying" && route==Route.Delayed && secondSwipe && wash.PlayerDrySeconds>1.35f)
                 Towel("62-06-guest-towel-right");
             if(stage=="ReturnBasin" && host.Space.Props.BasinDocked) Frame("62-07-return",focus,false);
-            if(stage=="SeatedPause" && !sawSeats && host.femaleVisible.GetBool("SitDown") && host.maleVisible.GetBool("Sit")
-                && !host.femaleVisible.IsInTransition(0)
-                && host.femaleVisible.GetCurrentAnimatorStateInfo(0).shortNameHash == Animator.StringToHash("SitDown")
-                && host.Space.Props.BasinDocked)
-            {
-                sawSeats=true;
-                var delta=Vector3.ProjectOnPlane(host.female.position-host.femaleSeat.position,Vector3.up);
-                note($"Settled seats male=Sit female=SitDown horizontal offset={delta.magnitude:F3}m");
-                Pair("62-08-sit");
-                shot("62-08-sit-eye");
-            }
             CheckClearance();
             var view=Quaternion.LookRotation(focus-eye);
             head(player.controlledCamera,eye,view);
@@ -428,10 +416,11 @@ public static class Phase62Acceptance
         bool CheckEnd()
         {
             Pair("62-09-end");
-            note($"Return seated={wash.ReturnedToSeat} washCount={wash.CompletionCount} playerWashed={wash.PlayerWashed} skipped={wash.PlayerSkipped} source={wash.SkipSource} hapticRequests={wash.HapticRequests} minHostPalmToHeadBone={minClear:F3}m minScalp={minScalp:F3}m at {nearAt} keyframeMaxTracked={maxTrackedDistance:F3}m keyframeMaxVisible={maxVisibleDistance:F3}m next={first.Stage}");
-            Check(wash.CompletionCount==1 && sawSeats && wash.ReturnedToSeat && host.Space.Props.BasinDocked,"Return seat or docking invalid");
+            note($"Standing handoff={!host.femaleVisible.GetBool("SitDown")} washCount={wash.CompletionCount} playerWashed={wash.PlayerWashed} skipped={wash.PlayerSkipped} source={wash.SkipSource} hapticRequests={wash.HapticRequests} minHostPalmToHeadBone={minClear:F3}m minScalp={minScalp:F3}m at {nearAt} keyframeMaxTracked={maxTrackedDistance:F3}m keyframeMaxVisible={maxVisibleDistance:F3}m next={first.Stage}");
+            Check(wash.CompletionCount==1 && !host.femaleVisible.GetBool("SitDown") && host.maleVisible.GetBool("Sit") &&
+                host.Space.Props.BasinDocked,"Standing handoff or docking invalid");
             Check(states.Contains("Conversation2") && states.Contains("WashSignal") && states.Contains("CollectBasin") &&
-                states.Contains("HostWashing") && states.Contains("HostDrying") && states.Contains("ReturnSeat") && states.Contains("Reseat") && states.Contains("SeatedPause") &&
+                states.Contains("HostWashing") && states.Contains("HostDrying") && !states.Contains("ReturnSeat") && !states.Contains("Reseat") && !states.Contains("SeatedPause") &&
                 states.Contains("ReturnBasin"),"Missing wash stage");
             Check(wash.ClickCount==1 && wash.HostWashSeconds>=2.99f && wash.HostDrySeconds>=1.99f,"Click or demonstration failed");
             Check(minScalp>0,"Host arm inside scalp proxy "+nearAt);

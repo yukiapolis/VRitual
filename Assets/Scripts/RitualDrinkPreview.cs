@@ -25,18 +25,16 @@ public sealed class RitualDrinkPreview : MonoBehaviour
     const float DrinkDuration = 2f;
     AudioSource hostSipAudio, cupWaterAudio;
     float sipHeight, trackedSipHeight, cupGripRadius;
-    float hostCarryGripBlend, cupTableLean;
+    float cupTableLean, servingLean, handover;
+    const float PlayerPourAngle = 28f;
     bool placingCup;
     Transform carryElbow, previousCarryElbow;
     Vector3 receivedCupCenter;
     float sipRadius;
-    // The circular cup stays upright in the guest's hand. Use the player-facing
-    // edge even when the authored SipPoint faces away at the tray's dock yaw.
-    Vector3 PlayerLipOffset => Vector3.up*halfHeight - RitualArrivalPlacement.SeatForward(player)*sipRadius;
+    // The controller targets an upright cup, independent of the animated sip angle.
+    Vector3 PlayerLipOffset => Vector3.up*halfHeight - RecipientForward(true)*sipRadius;
     public Vector3 PlayerSipCenter => PlayerMouth - PlayerLipOffset;
-    Quaternion hostGripToBone, hostCupWristRotation;
-    bool hostCupWristActive;
-    bool hasHostGripFrame, reachingForTableCup;
+    bool reachingForTableCup;
     float receivedAt;
     Transform trackedWrist;
     FemaleHandTrackingPreview receiverHands;
@@ -161,19 +159,17 @@ public sealed class RitualDrinkPreview : MonoBehaviour
         Stage=stage;
         Debug.Log("[DrinkPreview] "+stage,this);
     }
-    RitualPoseLimb servingArm;
-    bool servingPose;
-    float lowOffer;
-    void RestoreServingArm()
+    RitualCupGrip server, guestLeft, guestRight;
+    void RestoreDrinkPose()
     {
-        if (!servingPose) return;
-        servingArm.Restore();
-        servingPose=false;
+        server?.Restore();
+        guestLeft?.Restore();
+        guestRight?.Restore();
     }
 
     void Update()
     {
-        RestoreServingArm();
+        RestoreDrinkPose();
         if (!CanSkip) return;
         if (RitualWatchAgain.SuppressInput)
         {
@@ -256,11 +252,12 @@ public sealed class RitualDrinkPreview : MonoBehaviour
 
     void ResetCup()
     {
+        RestoreDrinkPose();
+        server = guestLeft = guestRight = null;
         ResetSlosh();
         reachingForTableCup = reachingBack = carrying = false;
-        hostCarryGripBlend = cupTableLean = 0f;
+        cupTableLean = servingLean = handover = 0f;
         placingCup = false;
-        hostCupWristActive = false;
         UpdateCarryArm(false);
         inviting=recovering=collectingReleased=false;
         ClearHint();
@@ -310,7 +307,7 @@ public sealed class RitualDrinkPreview : MonoBehaviour
         halfHeight = Vector3.Distance(rim.position,bottom.position) * .5f;
         sipRadius = Vector3.ProjectOnPlane(cup.transform.Find("SipPoint").position-rim.position,cup.transform.up).magnitude;
         cupGripRadius = Vector3.Distance(cup.transform.Find("GripLeft").position,cup.transform.Find("GripRight").position)*.5f;
-        hasHostGripFrame = FemaleHandTrackingPreview.TryGripToBone(opening.femaleVisible, false, out hostGripToBone);
+        server = new RitualCupGrip(opening.femaleVisible, false);
         PrepareDrinkingAudio();
         restRotation=cup.transform.rotation;grip=new GameObject("DrinkCupGrip").transform;grip.SetParent(opening.female, false);
         carryElbow = new GameObject("DrinkCarryElbow").transform;
@@ -331,10 +328,12 @@ public sealed class RitualDrinkPreview : MonoBehaviour
             center = RitualTableTransfer.ClearTable(pickupCenter, CarryCenter(), weight);
         });
         SetStage("CarryingCup");
-        var forward=Vector3.ProjectOnPlane(opening.male.forward,Vector3.up).normalized;
-        var hostPoint=opening.male.position+forward*.38f;
-        yield return Move(opening.Space.HostServicePoint);if(Failure!=null)yield break;
-        yield return Face(hostPoint);SetStage("HostOffering");
+        yield return RitualNavigationClearance.MoveSafe(opening, opening.female, opening.Space.HostServicePoint,
+            Block, () => Failure != null, serviceFocus: Mouth(false));
+        if (Failure!=null) yield break;
+        yield return Face(Mouth(false));
+        yield return RitualSpaceBindings.WaitForView(player,Mouth(false));
+        SetStage("HostOffering");
         yield return Present(false);if(Failure!=null)yield break;
         SetStage("HostDrinking");
         if (hostSipAudio) hostSipAudio.Play();
@@ -343,7 +342,8 @@ public sealed class RitualDrinkPreview : MonoBehaviour
         var seat=RitualArrivalPlacement.SeatPosition(player);
         var approach = opening.Space.ServePlayer.position;
         inviting=true;
-        SetStage("PlayerApproach");yield return Move(approach);if(Failure!=null)yield break;
+        SetStage("PlayerApproach");
+        yield return RitualNavigationClearance.MoveSafe(opening, opening.female, approach, Block, () => Failure != null, serviceFocus: seat);if(Failure!=null)yield break;
         yield return Face(seat);
         if (maleGuest) yield return OfferMaleGuest();
         else if (!Declined) yield return OfferFemaleGuest(approach,seat);
@@ -362,8 +362,10 @@ public sealed class RitualDrinkPreview : MonoBehaviour
         SetStage("ReturnCup");
         yield return PutDownCup(tableCenter);
         if (Failure != null) yield break;
-        yield return Move(opening.femaleSeat.position);if(Failure!=null)yield break;
-        yield return Face(seat);Bool("SitDown",true);yield return new WaitForSeconds(1);
+        // Hold the final exchange beside the host, ready for the third bow.
+        SetStage("ApproachBow");
+        yield return RitualFirstBowPreview.ApproachBow(opening,Block,()=>Failure!=null);
+        if (Failure!=null) yield break;
         CompletionCount++;SetStage("Complete");
     }
     IEnumerator OfferFemaleGuest(Vector3 approach, Vector3 seat)
@@ -468,7 +470,6 @@ public sealed class RitualDrinkPreview : MonoBehaviour
         Vector3 start = CupCenter;
         Quaternion startRotation = cup.transform.rotation;
         placingCup = true;
-        hostCarryGripBlend = 0f;
         SetStage("LowerCup");
         yield return RitualTableTransfer.Blend(.85f, weight =>
         {
@@ -480,7 +481,6 @@ public sealed class RitualDrinkPreview : MonoBehaviour
         placingCup = false;
         RitualPropSet.Dock(cup.transform, opening.Space.Props.CupSlot);
         ik.SetHandTarget(false, null, false, 0);
-        hostCupWristActive = false;
         yield return RitualTableTransfer.Blend(.4f, weight => cupTableLean = 1f - weight);
     }
 
@@ -517,7 +517,6 @@ public sealed class RitualDrinkPreview : MonoBehaviour
             if (contact >= .2f) yield break;
 
             ik.SetHandTarget(false, null, false, 0);
-            hostCupWristActive = false;
             yield return RitualTableTransfer.Blend(.35f, weight => cupTableLean = 1f - weight);
         }
         Block("Host could not grip the table cup after repositioning");
@@ -633,7 +632,7 @@ public sealed class RitualDrinkPreview : MonoBehaviour
             RitualArrivalPlacement.SeatPosition(player)+Vector3.up*RitualBodyCalibration.SeatedHeight;
         var forward=RitualArrivalPlacement.SeatForward(player);
         // Keep the rim in the lower field of view before the guest gives permission.
-        var display=seated+forward*.355f-Vector3.up*(halfHeight+.105f);
+        var display=seated+forward*.355f-Vector3.up*(halfHeight+.055f);
         var eye=player.controlledCamera;
         bool repeatAfterLoss=false;
         while (!Declined && !HasSipped && (OfferCount<2 || repeatAfterLoss))
@@ -686,6 +685,7 @@ public sealed class RitualDrinkPreview : MonoBehaviour
             {
                 var acceptedAt=eye.position;
                 SetStage("ApproachPlayerLips");
+                var approachStart = center;
                 float contact=0,sip=0;
                 for (float time=0;time<6f && !Declined && !HasSipped;)
                 {
@@ -698,11 +698,14 @@ public sealed class RitualDrinkPreview : MonoBehaviour
                         break;
                     float dt=Time.deltaTime;
                     time+=dt;
+                    servingLean = .54f*Mathf.SmoothStep(0,1,time/.5f);
                     var mouth=Mouth(true);
-                    var rim=cup.transform.rotation*Quaternion.Inverse(restRotation)*PlayerLipOffset;
-                    center=Vector3.MoveTowards(center,mouth-rim,.38f*dt);
+                    var rim=LipOffset(true);
+                    // Ease into contact. Once touching, follow the tracked mouth directly.
+                    float reach = Mathf.SmoothStep(0,1,time/.85f);
+                    center = Vector3.Lerp(approachStart,mouth-rim,reach);
                     RimError=Vector3.Distance(center+rim,mouth);
-                    if (RimError>.065f || HostHandError>.15f)
+                    if (RimError>.008f || HostHandError>.025f)
                     {
                         if (sip>0) break;
                         contact=0;
@@ -713,9 +716,7 @@ public sealed class RitualDrinkPreview : MonoBehaviour
                     if (sip==0) SetStage("PlayerDrinking");
                     sip+=dt;
                     DrinkingProgress=Mathf.Clamp01(sip/DrinkDuration);
-                    var axis=Vector3.Cross(Vector3.up,forward);
-                    var tilt=18f*Mathf.Sin(Mathf.PI*DrinkingProgress);
-                    cup.transform.rotation=Quaternion.AngleAxis(tilt,axis)*restRotation;
+                    SetSipPose(true,PlayerPourAngle*PourWeight(DrinkingProgress));
                     HasSipped=DrinkingProgress>=1f;
                 }
             }
@@ -728,10 +729,12 @@ public sealed class RitualDrinkPreview : MonoBehaviour
                 Decline(elapsed>=20f?"Timeout":"Withdrawn");
             if (repeatAfterLoss) TrackingRecoveryCount++;
             SetStage("WithdrawingPlayerCup");
+            float startLean=servingLean;
             var startCenter=center;
             var startRotation=cup.transform.rotation;
             yield return RitualTableTransfer.Blend(1f,weight=>
             {
+                servingLean=startLean*(1-weight);
                 center=Vector3.Lerp(startCenter,CarryCenter(),weight);
                 cup.transform.rotation=Quaternion.Slerp(startRotation,restRotation,weight);
             });
@@ -815,24 +818,81 @@ public sealed class RitualDrinkPreview : MonoBehaviour
             previousCarryElbow = null;
         }
     }
-    Vector3 Mouth(bool participant)=>participant?player.controlledCamera.position+player.controlledCamera.forward*.10f-Vector3.up*.09f:opening.Space.maleRig.Mouth.position;
-    Vector3 RecipientForward(bool participant)=>participant?Vector3.ProjectOnPlane(player.controlledCamera.forward,Vector3.up).normalized:opening.male.forward;
+    Vector3 Mouth(bool participant)
+    {
+        // The host marker is inside the lip mesh. Use the outer lip surface.
+        if (!participant) return opening.Space.HostLip + opening.Space.HostFacing*.0146f;
+        // Match the eating interaction when the local head mesh is hidden.
+        var eye = player.controlledCamera;
+        return RitualHostMealPreview.EstimateMouth(eye.position,eye.rotation,new Vector3(0,-.09f,.035f),.02f);
+    }
+
+    Vector3 RecipientForward(bool participant)
+    {
+        if (!participant) return opening.Space.HostFacing;
+        var flat = Vector3.ProjectOnPlane(player.controlledCamera.forward,Vector3.up);
+        return flat.sqrMagnitude > .01f ? flat.normalized : RitualArrivalPlacement.SeatForward(player);
+    }
+
+    // Pivot around the near edge of the rim, raising the base away from the chin.
+    Vector3 LipOffset(bool participant) =>
+        cup.transform.rotation * Quaternion.Inverse(restRotation) *
+        (Vector3.up*halfHeight - RecipientForward(participant)*sipRadius);
+
+    void SetSipPose(bool participant, float degrees)
+    {
+        var axis = Vector3.Cross(RecipientForward(participant),Vector3.up);
+        cup.transform.rotation = Quaternion.AngleAxis(degrees,axis)*restRotation;
+        center = Mouth(participant)-LipOffset(participant);
+    }
+
     IEnumerator Present(bool participant)
     {
-        var from=CarryCenter();float t=0;
-        while(t<2){t+=Time.deltaTime;center=Vector3.Lerp(from,Mouth(participant)-Vector3.up*halfHeight,Mathf.SmoothStep(0,1,t/2));yield return null;}
-        center=Mouth(participant)-Vector3.up*halfHeight;
-        float deadline=Time.time+6,held=0;
-        while(held<.4f){held=HostHandError<.15f?held+Time.deltaTime:0;if(Time.time>deadline){Block("Cup holding hand cannot reach: "+HostHandError);yield break;}yield return null;}
-        RimError=Vector3.Distance(center+Vector3.up*halfHeight,Mouth(participant));
+        var from = CarryCenter();
+        yield return RitualTableTransfer.Blend(2f, weight =>
+        {
+            servingLean = weight * .56f;
+            center = Vector3.Lerp(from,Mouth(participant)-LipOffset(participant),weight);
+        });
+        float deadline = Time.time+6, held = 0;
+        while (held < .4f)
+        {
+            SetSipPose(participant,0);
+            held = HostHandError < .012f ? held+Time.deltaTime : 0;
+            if (Time.time > deadline)
+            {
+                Block("Cup holding hand cannot reach: "+HostHandError);
+                yield break;
+            }
+            yield return null;
+        }
+        RimError = Vector3.Distance(center+LipOffset(participant),Mouth(participant));
     }
+
+    // Zero angular velocity at lift, maximum tilt and return.
+    static float PourWeight(float progress) => .5f-.5f*Mathf.Cos(2f*Mathf.PI*progress);
+
     IEnumerator TiltAndHold(bool participant,float seconds)
     {
-        var axis=Vector3.Cross(Vector3.up,RecipientForward(participant)).normalized;float t=0;
-        while(t<seconds){t+=Time.deltaTime;if(participant)DrinkingProgress=Mathf.Clamp01(t/seconds);float tilt=Mathf.Sin(Mathf.Clamp01(t/seconds)*Mathf.PI)*18;cup.transform.rotation=Quaternion.AngleAxis(tilt,axis)*restRotation;yield return null;}
-        cup.transform.rotation=restRotation;
+        for (float t=0; t<seconds; t+=Time.deltaTime)
+        {
+            SetSipPose(participant,18f*PourWeight(t/seconds));
+            yield return null;
+        }
+        SetSipPose(participant,0);
     }
-    IEnumerator Retract(){var from=center;float t=0;while(t<1.6f){t+=Time.deltaTime;center=Vector3.Lerp(from,CarryCenter(),Mathf.SmoothStep(0,1,t/1.6f));yield return null;}center=CarryCenter();}
+
+    IEnumerator Retract()
+    {
+        var from = center;
+        float startLean = servingLean;
+        yield return RitualTableTransfer.Blend(1.6f, weight =>
+        {
+            servingLean = startLean*(1-weight);
+            center = Vector3.Lerp(from,CarryCenter(),weight);
+        });
+    }
+
     public void EvaluateCupReceive(bool leftTracked,bool rightTracked,Vector3 left,Vector3 right)
     {
         if (RitualWatchAgain.SuppressInput || !OfferReady || received || Declined) return;
@@ -846,14 +906,14 @@ public sealed class RitualDrinkPreview : MonoBehaviour
     public void EvaluateDrinkingPose(float dt,bool tracked,Vector3 cupPosition,Vector3 mouth)
     {
         if(RitualWatchAgain.SuppressInput)return;
-        float distance=Vector3.Distance(cupPosition+PlayerLipOffset,mouth);
-        bool near = distance < .18f;
+        float distance=Vector3.Distance(cupPosition+LipOffset(true),mouth);
+        bool near = distance < .008f;
         bool lowered = cupPosition.y <= sipHeight-.12f && distance > .22f;
         if(trackedWrist)
         {
             var physicalCenter = TrackedCupCenter();
             float rimDistance = Vector3.Distance(physicalCenter+PlayerLipOffset,mouth);
-            near |= rimDistance < .12f && distance < .25f;
+            near &= rimDistance < .08f;
             lowered |= physicalCenter.y <= trackedSipHeight-.12f && rimDistance > .22f
                 && cupPosition.y < sipHeight-.035f;
         }
@@ -932,21 +992,32 @@ public sealed class RitualDrinkPreview : MonoBehaviour
 
     void LateUpdate()
     {
-        var lean = cupTableLean > 0f ? new RitualTableTransfer.Lean(opening, cupTableLean) : default;
-        if ((!carrying && !reachingForTableCup) || !cup) return;
+        var lean = servingLean > 0f ? new RitualTableTransfer.Lean(opening,servingLean,true)
+            : cupTableLean > 0f ? new RitualTableTransfer.Lean(opening, cupTableLean) : default;
+        if ((!carrying && !reachingForTableCup) || !cup)
+        {
+            server?.Release();
+            guestLeft?.Release();
+            guestRight?.Release();
+            return;
+        }
         bool hostCarrying = carrying && !heldHand && !placingCup
             && (Stage == "CarryingCup" || Stage == "PlayerApproach" || Stage == "ReturnCup");
         if (hostCarrying) center = CarryCenter();
         else UpdateCarryArm(false);
-        hostCarryGripBlend = heldHand ? 0f
-            : Mathf.MoveTowards(hostCarryGripBlend, hostCarrying ? 1f : 0f, Time.deltaTime / .15f);
+        // Leave the bottom of the cup for the server, including left-handed returns.
+        bool low = !maleGuest && opening.femaleVisible.GetBool("DunXia");
+        handover = Mathf.MoveTowards(handover,low ? 1f : 0f,Time.deltaTime/.32f);
         bool handTracked=heldHand && !recovering && !collectingReleased && ReceivingHandTracked();
+        if (!handTracked || !leftRecipient) guestLeft?.Release();
+        if (!handTracked || leftRecipient) guestRight?.Release();
         if (heldHand)
         {
             if (collectingReleased)
             {
                 // Refusal releases the object, without pulling either tracked wrist.
                 center=Vector3.MoveTowards(center,CupReturnTarget,.42f*Time.deltaTime);
+                cup.transform.rotation=Quaternion.RotateTowards(cup.transform.rotation,restRotation,100f*Time.deltaTime);
             }
             else if (handTracked)
             {
@@ -956,23 +1027,35 @@ public sealed class RitualDrinkPreview : MonoBehaviour
                     receivedAt = Time.unscaledTime;
                 }
                 handLostAt = -1f;
-                var palm = RitualPropGrip.Center(player.playerAnimator, leftRecipient);
-                float blend = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Time.unscaledTime - receivedAt) / .16f));
-                // Keep the grip anchored to XR when a seated arm is limited by the rig.
+                float blend = Mathf.SmoothStep(0f,1f,(Time.unscaledTime-receivedAt)/.16f);
                 var physical = TrackedCupCenter();
-                var visual = palm + PlayerPalmToCup(leftRecipient);
-                center = Vector3.Lerp(receivedCupCenter,physical + Vector3.ClampMagnitude(visual-physical,.04f),blend);
+                float distance = Vector3.Distance(physical,PlayerSipCenter);
+                float assist = HeadTracked && !Declined && !reachingBack
+                    ? Mathf.SmoothStep(0,1,Mathf.InverseLerp(.12f,.06f,distance)) : 0;
+                SetSipPose(true,PlayerPourAngle*assist);
+                center = Vector3.Lerp(receivedCupCenter,Vector3.Lerp(physical,center,assist),blend);
             }
             else if (handLostAt < 0f) handLostAt = Time.unscaledTime;
         }
         cup.transform.position=center-cup.transform.TransformVector(localCenter);
         if(heldHand){
+            if (handTracked)
+            {
+                var guest = leftRecipient ? (guestLeft ??= new RitualCupGrip(player.playerAnimator,true))
+                    : (guestRight ??= new RitualCupGrip(player.playerAnimator,false));
+                var side = RitualArrivalPlacement.SeatRight(player)*(leftRecipient ? -1 : 1);
+                var forward = RitualArrivalPlacement.SeatForward(player);
+                var upperGrip = center + cup.transform.up*(handover*.022f);
+                guest.Hold(upperGrip,cup.transform.up,sipRadius,forward-side*.65f,
+                    side*.70f+Vector3.down*1.35f-forward*.40f);
+                RimError = Vector3.Distance(center+LipOffset(true),Mouth(true));
+            }
             UpdateSlosh(handTracked && HeadTracked && !Declined && !reachingBack);
             EvaluateDrinkingPose(Time.unscaledDeltaTime, handTracked && HeadTracked, CupCenter, Mouth(true));
             if (!reachingBack || (!handTracked && !collectingReleased))
             {
-                hostCupWristActive = false;
                 ik.SetHandTarget(false, null, false, 0);
+                server.Release();
                 return;
             }
         }
@@ -980,45 +1063,24 @@ public sealed class RitualDrinkPreview : MonoBehaviour
             reachingBack?CupReturnTarget+Vector3.ClampMagnitude(center-CupReturnTarget,.14f):center;
         var direction = Vector3.ProjectOnPlane(gripCenter - opening.female.position, Vector3.up).normalized;
         if (direction.sqrMagnitude < .01f) direction = opening.female.forward;
-        var cupTilt = cup.transform.rotation * Quaternion.Inverse(restRotation);
-        var contact = gripCenter - cupTilt * direction * cupGripRadius;
-        var hand = opening.femaleVisible.GetBoneTransform(HumanBodyBones.RightHand);
-        if (hasHostGripFrame && hand)
-        {
-            if (!hostCupWristActive) hostCupWristRotation = hand.rotation;
-            hostCupWristActive = true;
-            var desired = Quaternion.LookRotation(Vector3.up, -direction) * hostGripToBone;
-            // The carry animation supplies the arm posture; only correct its wrist within that reach.
-            var gripRotation = Quaternion.RotateTowards(hand.rotation, desired, 35f);
-            hostCupWristRotation = Quaternion.Slerp(hostCupWristRotation, gripRotation,
-                1f - Mathf.Exp(-Time.deltaTime / .10f));
-            hand.rotation = hostCupWristRotation;
-        }
-        grip.position = RitualPropGrip.WristForGrip(opening.femaleVisible, false, contact);
-        if (cupTableLean > 0f) grip.position = lean.BeforeLean(grip.position);
+        var host = opening.female;
+        var pole = host.right + Vector3.Lerp(Vector3.down*1.3f,host.forward*.42f+Vector3.up*.18f,handover);
+        var heading = Quaternion.AngleAxis(12f,Vector3.up)*direction;
+        // Open the receiving fingers while waiting for the guest to offer the cup back.
+        float closure = reachingForTableCup ? cupTableLean : 1f;
+        if (reachingBack) closure = Mathf.SmoothStep(0,1,
+            Mathf.InverseLerp(.10f,.025f,Vector3.Distance(center,gripCenter)));
+        var lowerGrip = gripCenter - cup.transform.up*(handover*.029f);
+        var goal = server.Hold(lowerGrip,cup.transform.up,sipRadius,heading,pole,closure);
+        HostHandError = Vector3.Distance(opening.femaleVisible.GetBoneTransform(HumanBodyBones.RightHand).position,goal);
+        grip.position = servingLean > 0f || cupTableLean > 0f ? lean.BeforeLean(goal) : goal;
         ik.enableIK = true;
         ik.SetHandTarget(false, grip, true, 0);
         if (hostCarrying) UpdateCarryArm(true);
-        // Keep the forearm outside the raised knee during the low handover.
-        bool low=!maleGuest && opening.femaleVisible.GetBool("DunXia");
-        lowOffer=Mathf.MoveTowards(lowOffer,low ? 1f : 0f,Time.deltaTime/.32f);
-        if (lowOffer>0 && hand)
-        {
-            servingArm ??= new RitualPoseLimb(opening.femaleVisible,HumanBodyBones.RightUpperArm,
-                HumanBodyBones.RightLowerArm,HumanBodyBones.RightHand,opening.female.right);
-            servingArm.Pole=opening.female.right + opening.female.forward*.42f+Vector3.up*.18f;
-            servingArm.Capture();
-            servingArm.Reach(grip.position,hand.rotation,Mathf.SmoothStep(0f,1f,lowOffer));
-            servingPose=true;
-        }
-        var hostPalm = RitualPropGrip.Center(opening.femaleVisible, false);
-        HostHandError = Vector3.Distance(hostPalm, contact);
-        // Small alignment corrections keep the cup against the palm without dragging it through the torso.
-        if (carrying) cup.transform.position += Vector3.ClampMagnitude(hostPalm - contact, .035f) * hostCarryGripBlend;
     }
     IEnumerator Move(Vector3 target) =>
         RitualNavigationClearance.MoveSafe(opening, opening.female, target, Block, () => Failure != null);
     IEnumerator Face(Vector3 target) => RitualHostMotion.TurnTowards(opening.female, target - opening.female.position);
     void Bool(string name,bool value){foreach(var a in opening.female.GetComponentsInChildren<Animator>(true))foreach(var p in a.parameters)if(p.name==name&&p.type==AnimatorControllerParameterType.Bool){a.SetBool(name,value);break;}}
-    void OnDisable(){RestoreServingArm();if(response)response.Cancel();ResetCup();}
+    void OnDisable(){if(response)response.Cancel();ResetCup();}
 }

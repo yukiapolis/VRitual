@@ -98,11 +98,11 @@ public static class RitualTableTransfer
 
         // At the waist-high ledge the wrists are already near the handles.
         // Keep the larger forward reach exclusive to serving the seated host.
-        public Lean(RitualOpeningPreview opening, float weight, bool servingHost = false)
+        public Lean(RitualOpeningPreview opening, float weight, bool servingHost = false, bool atBasin = false)
         {
             var spine = opening.femaleVisible.GetBoneTransform(HumanBodyBones.Spine);
             pivot = spine.position;
-            float degrees = (servingHost ? 28f : 5f) * Mathf.Clamp01(weight);
+            float degrees = (servingHost ? 28f : atBasin ? 19f : 5f) * Mathf.Clamp01(weight);
             var bend = Quaternion.AngleAxis(degrees, opening.female.right);
             spine.rotation = bend * spine.rotation;
             inverse = Quaternion.Inverse(bend);

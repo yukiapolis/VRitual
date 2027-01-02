@@ -3,16 +3,26 @@ using System;using System.IO;using System.Linq;using UnityEditor;using UnityEdit
 // Feeds real Simulator device states. Never calls ritual Confirm/Evaluate or enables bypass flags.
 [InitializeOnLoad]public static class RitualSimulatorWalkthrough
 {
+ static float washStageStart;
+ static Quaternion preWashL,preWashR;
+ static bool washingHands;
  static double started,changed;static string previous;static Vector3 seatedHead,seatedRigPosition,cupReceive;static bool haveSeat,chosen,localStarted;static Quaternion look;static string Report=>"/private/tmp/vritual-mac-regression-"+SessionState.GetInt("SimulatorAudit.Role",0)+".txt";
- static RitualSimulatorWalkthrough(){InputSystem.onAfterUpdate+=Tick;EditorApplication.playModeStateChanged+=s=>{if(s==PlayModeStateChange.EnteredPlayMode&&SessionState.GetBool("SimulatorAudit.Run",false)){started=changed=EditorApplication.timeSinceStartup;previous="";haveSeat=chosen=localStarted=false;
+ static readonly System.Collections.Generic.List<float> frameTimesMs = new System.Collections.Generic.List<float>(30000);
+ static int lastSampledFrame = -1;
+ static RitualSimulatorWalkthrough(){InputSystem.onAfterUpdate+=Tick;EditorApplication.playModeStateChanged+=s=>{if(s==PlayModeStateChange.EnteredPlayMode&&SessionState.GetBool("SimulatorAudit.Run",false)){started=changed=EditorApplication.timeSinceStartup;previous="";haveSeat=chosen=localStarted=washingHands=false;frameTimesMs.Clear();lastSampledFrame=-1;
     Application.runInBackground = true;
-    if (!SessionState.GetBool("SimulatorAudit.CupOnly",false)
+    bool realTime = SessionState.GetBool("SimulatorAudit.RealTime", false);
+    if (!realTime
+        && !SessionState.GetBool("SimulatorAudit.CupOnly",false)
         && !SessionState.GetBool("SimulatorAudit.MealOnly",false)
         && !SessionState.GetBool("SimulatorAudit.ChairOnly",false)
         && !SessionState.GetBool("SimulatorAudit.ThroughDrink",false)) Time.timeScale = 2f;
-    File.WriteAllText(Report,"Actual simulated Input System devices; time scale="+Time.timeScale+".\n");}if(s==PlayModeStateChange.EnteredEditMode)SessionState.SetBool("SimulatorAudit.Run",false);};}
+    else Time.timeScale = 1f;
+    File.WriteAllText(Report,"Actual simulated Input System devices; time scale="+Time.timeScale+".\n");}if(s==PlayModeStateChange.EnteredEditMode){SessionState.SetBool("SimulatorAudit.Run",false);SessionState.SetBool("SimulatorAudit.RealTime",false);}};}
  [MenuItem("Tools/VRitual/Simulator/Walk Boy Through Ceremony")]static void Boy()=>Run(0);
  [MenuItem("Tools/VRitual/Simulator/Walk Girl Through Ceremony")]static void Girl()=>Run(1);
+ [MenuItem("Tools/VRitual/Simulator/Walk Boy Through Ceremony (1x)")]static void Boy1x(){SessionState.SetBool("SimulatorAudit.RealTime",true);Run(0);}
+ [MenuItem("Tools/VRitual/Simulator/Walk Girl Through Ceremony (1x)")]static void Girl1x(){SessionState.SetBool("SimulatorAudit.RealTime",true);Run(1);}
  [MenuItem("Tools/VRitual/Simulator/Check Boy Cup Input")]static void BoyCup()=>Run(0,true);
  [MenuItem("Tools/VRitual/Simulator/Check Boy Cup Reoffer")]static void BoyCupReturn()=>Run(0,true,cupCase:1);
  [MenuItem("Tools/VRitual/Simulator/Check Boy Cup Decline")]static void BoyCupDecline()=>Run(0,true,cupCase:2);
@@ -35,8 +45,9 @@ using System;using System.IO;using System.Linq;using UnityEditor;using UnityEdit
  static void ThroughDrink()=>Run(1,false,false,true,false,true);
  static void Run(int role,bool cupOnly=false,bool mealOnly=false,bool leftMeal=false,bool chairOnly=false,bool throughDrink=false,int cupCase=0){if(Application.isPlaying)throw new Exception("Stop first");RitualPlayModeEntry.UseInteractive();SessionState.SetInt("SimulatorAudit.CupCase",cupCase);SessionState.SetBool("SimulatorAudit.ThroughDrink",throughDrink);SessionState.SetBool("SimulatorAudit.ChairOnly",chairOnly);SessionState.SetBool("SimulatorAudit.MealOnly",mealOnly);SessionState.SetBool("SimulatorAudit.LeftMeal",leftMeal);SessionState.SetBool("SimulatorAudit.CupOnly",cupOnly);SessionState.SetInt("SimulatorAudit.Role",role);SessionState.SetBool("SimulatorAudit.Run",true);EditorApplication.isPlaying=true;}
  static void Note(string s)=>File.AppendAllText(Report,s+"\n");
- static void Finish(string s){Note(s);SessionState.SetBool("SimulatorAudit.Run",false);EditorApplication.delayCall+=()=>{if(Application.isPlaying)EditorApplication.isPlaying=false;};}
+ static void Finish(string s){if(frameTimesMs.Count>10){frameTimesMs.Sort();double sum=0;for(int i=0;i<frameTimesMs.Count;i++)sum+=frameTimesMs[i];double avg=sum/frameTimesMs.Count;float p50=frameTimesMs[(int)(frameTimesMs.Count*0.50f)],p95=frameTimesMs[(int)(frameTimesMs.Count*0.95f)],p99=frameTimesMs[(int)(frameTimesMs.Count*0.99f)],max=frameTimesMs[frameTimesMs.Count-1];Note($"Telemetry: wall={(EditorApplication.timeSinceStartup-started):F2}s frames={frameTimesMs.Count} avgMs={avg:F2} p50={p50:F2} p95={p95:F2} p99={p99:F2} max={max:F2} avgFPS={(1000.0/avg):F1}");}Note(s);SessionState.SetBool("SimulatorAudit.Run",false);SessionState.SetBool("SimulatorAudit.RealTime",false);EditorApplication.delayCall+=()=>{if(Application.isPlaying)EditorApplication.isPlaying=false;};}
  static void Tick(){if(!Application.isPlaying||!SessionState.GetBool("SimulatorAudit.Run",false)||started<=0)return;try{
+ if(Time.frameCount!=lastSampledFrame){lastSampledFrame=Time.frameCount;float ms=Time.unscaledDeltaTime*1000f;if(ms>0.1f&&ms<2000f)frameTimesMs.Add(ms);}
  double now=EditorApplication.timeSinceStartup;if(now-started>600){Finish("FAIL overall timeout");return;}
  var scene=SceneManager.GetActiveScene().path;
  bool mealOnly=SessionState.GetBool("SimulatorAudit.MealOnly",false);
@@ -137,13 +148,14 @@ using System;using System.IO;using System.Linq;using UnityEditor;using UnityEdit
  if(stage=="Drink/HostAcknowledgesDrink")observedDrinkNod=true;
  if(stage=="Drink/PlayerDrinkSkipped")observedDrinkSkip=true;
  }
- if(stage!=previous){Note(stage);previous=stage;changed=now;if(stage=="Drink/PlayerHoldingCup")cupReceive=drink.CupCenter;
+ if(stage!=previous){washStageStart=Time.time;Note(stage);previous=stage;changed=now;if(stage=="Drink/PlayerHoldingCup")cupReceive=drink.CupCenter;
  if(stage=="Drink/AwaitCupLowered")Note("Sip hold="+drink.SipHold.ToString("F2")+"s");
  if(stage=="Drink/RecoveringCupTracking" && role==Gender.Woman){
      Finish($"FAIL unexpected recovery sip={drink.SipHold:F2} lower={drink.LowerHold:F2} lip error={Vector3.Distance(drink.CupCenter,drink.PlayerSipCenter):F3}m");return;}
  if(stage=="Drink/AwaitCupAtMouth"||stage=="Drink/AwaitCupReceive")Note("Host face distance="+Vector3.Distance(o.femaleVisible.GetBoneTransform(HumanBodyBones.Head).position,p.controlledCamera.position).ToString("F2")+"m");
  if(stage=="Drink/TakingCupBack")Note("Lower hold="+drink.LowerHold.ToString("F2")+"s");}
- if(now-changed>40){Finish("FAIL no stage progress: "+stage+" tracking="+RitualXRInput.IsTracked(XRNode.Head)+"/"+RitualXRInput.IsTracked(XRNode.LeftHand)+"/"+RitualXRInput.IsTracked(XRNode.RightHand));return;}
+ double stallLimit = SessionState.GetBool("SimulatorAudit.RealTime", false) ? 75 : 40;
+ if(now-changed>stallLimit){string extra="";if(active&&active.Stage=="AwaitShoulders"&&active.Reach){var lw=p.playerAnimator.GetBoneTransform(HumanBodyBones.LeftHand);var rw=p.playerAnimator.GetBoneTransform(HumanBodyBones.RightHand);extra=$" LReady={active.Reach.LeftReady} RReady={active.Reach.RightReady} LTrkDist={Vector3.Distance(hands.LeftTarget.position,active.Reach.leftGoal.position):F3} RTrkDist={Vector3.Distance(hands.RightTarget.position,active.Reach.rightGoal.position):F3} LVisDist={(lw?Vector3.Distance(lw.position,active.Reach.leftGoal.position):-1f):F3} RVisDist={(rw?Vector3.Distance(rw.position,active.Reach.rightGoal.position):-1f):F3}";}Finish("FAIL no stage progress: "+stage+" tracking="+RitualXRInput.IsTracked(XRNode.Head)+"/"+RitualXRInput.IsTracked(XRNode.LeftHand)+"/"+RitualXRInput.IsTracked(XRNode.RightHand)+extra);return;}
  Vector3 head=seatedHead+Vector3.ProjectOnPlane(p.playerRigRoot.position-seatedRigPosition,Vector3.up);if(combined||cupOnly)head.y=p.playerRigRoot.position.y+RitualBodyCalibration.SeatedHeight;bool button=false;Vector3 gaze=Vector3.zero;
  if(o.Stage=="Conversation")gaze=o.GazeTarget.position;
  if(wash.Stage=="Conversation2")gaze=wash.GazeTarget.position;
@@ -165,8 +177,70 @@ using System;using System.IO;using System.Linq;using UnityEditor;using UnityEdit
  var restLeft=lap-side*.18f;var restRight=lap+side*.18f;
  Vector3 l=restLeft,r=restRight;bool tracked=true;
  if(active&&active.Stage=="AwaitShoulders"&&active.Reach){l=active.Reach.leftGoal.position;r=active.Reach.rightGoal.position;if(now-changed<1.2)r+=Vector3.down*.5f;else if(now-changed<1.7)tracked=false;}
- if(wash.Stage=="PlayerWashing"||wash.Stage=="PlayerDrying"){l=wash.LeftGoal.position-RitualPropGrip.TrackedPalmOffset(p.playerAnimator,true,hands.LeftTarget);
- r=wash.RightGoal.position-RitualPropGrip.TrackedPalmOffset(p.playerAnimator,false,hands.RightTarget);}
+ // Hold both shoulders through the bow. Returning to the lap here signals withdrawal.
+ if(active && active.Stage=="MaleContact" && active.Reach)
+ {
+     l=active.Reach.leftGoal.position;
+     r=active.Reach.rightGoal.position;
+     look=Quaternion.LookRotation(fwd);
+ }
+ Quaternion? controlL=null,controlR=null;
+ if(wash.Stage=="PlayerWashing"||wash.Stage=="PlayerDrying")
+ {
+     bool wet=wash.Stage=="PlayerWashing";
+     float elapsed=Time.time-washStageStart;
+     var water=o.Space.Props.WashCenter.position;
+     var axis=Vector3.ProjectOnPlane(fwd,Vector3.up).normalized;
+     Vector3 Palm(bool left)
+     {
+         float sign=left?-1f:1f;
+         var rest=left?restLeft:restRight;
+         var goal=(left?wash.LeftGoal:wash.RightGoal).position;
+         var over=water+side*(sign*.064f)+Vector3.up*.14f;
+         if(wet)
+         {
+             var lifted=rest+Vector3.up*(over.y-rest.y);
+             if(elapsed<.45f)return Vector3.Lerp(rest,lifted,Mathf.SmoothStep(0,1,elapsed/.45f));
+             if(elapsed<.95f)return Vector3.Lerp(lifted,over,Mathf.SmoothStep(0,1,(elapsed-.45f)/.5f));
+             var stroke=axis*(sign*.035f*Mathf.Sin(7f*elapsed));
+             return Vector3.Lerp(over,goal+stroke+Vector3.up*.007f,Mathf.SmoothStep(0,1,(elapsed-.95f)/.45f));
+         }
+         if(elapsed<.55f)return Vector3.Lerp(water+side*(sign*.064f),over,Mathf.SmoothStep(0,1,elapsed/.55f));
+         var clear=over-axis*.23f;
+         if(elapsed<1.7f)return Vector3.Lerp(over,clear,Mathf.SmoothStep(0,1,(elapsed-.55f)/.55f));
+         return Vector3.Lerp(clear,goal+Vector3.up*(sign*.032f*Mathf.Sin(7f*elapsed)),Mathf.SmoothStep(0,1,(elapsed-1.7f)/.55f));
+     }
+     if(!washingHands)
+     {
+         preWashL=hands.leftController.rotation;
+         preWashR=hands.rightController.rotation;
+         washingHands=true;
+     }
+     // Angle the fingers down into the water with the wrists above the rim.
+     float pitch=wet?1.05f:Mathf.Lerp(1.05f,.1f,Mathf.SmoothStep(0,1,(elapsed-.55f)/.8f));
+     var grip=Quaternion.LookRotation(axis-Vector3.up*pitch,Vector3.up);
+     Vector3 Wrist(bool left, out Quaternion? controllerRotation)
+     {
+         var hand=p.playerAnimator.GetBoneTransform(left?HumanBodyBones.LeftHand:HumanBodyBones.RightHand);
+         var offset=left?hands.leftRotationOffset:hands.rightRotationOffset;
+         var bone=left?hands.LeftGripToBone:hands.RightGripToBone;
+         var rotation=Quaternion.Slerp(left?preWashL:preWashR,grip*Quaternion.Inverse(Quaternion.Euler(offset)),
+             wet?Mathf.SmoothStep(0,1,elapsed/.8f):1f);
+         controllerRotation=rotation;
+         var localPalm=Quaternion.Inverse(hand.rotation)*(RitualPropGrip.Center(p.playerAnimator,left)-hand.position);
+         return Palm(left)-rotation*Quaternion.Euler(offset)*bone*localPalm;
+     }
+     l=Wrist(true,out controlL);
+     r=Wrist(false,out controlR);
+     var focus=wet?water:Vector3.Lerp(water,wash.WipePoint,Mathf.SmoothStep(0,1,(elapsed-.7f)/1.1f));
+     look=Quaternion.LookRotation(focus-head);
+ }
+ else if(washingHands)
+ {
+     controlL=preWashL;
+     controlR=preWashR;
+     washingHands=false;
+ }
  bool pinch=meal.Stage=="AwaitFoodReceive" && now-changed>=1.5;
  if(meal.Stage=="AwaitFoodReceive"||meal.Stage=="AwaitPieceAtMouth"){
  var target=meal.Stage=="AwaitFoodReceive"?meal.FoodCenter:meal.ParticipantMouthTarget;
@@ -199,7 +273,9 @@ using System;using System.IO;using System.Linq;using UnityEditor;using UnityEdit
              break;
      }
  }
- if((combined||cupOnly) && drink.Stage=="AwaitCupReceive" && now-changed<2.5)r=restRight;
+ // In the full ceremony, too, offer the cup before reaching for it.
+ // A wrist already inside the grip volume cannot register an approach.
+ if(role==Gender.Woman && drink.Stage=="AwaitCupReceive" && now-changed<2.5)r=restRight;
  bool headTracked=true;
  if(maleCup){
  bool retreat=(cupCase==1||cupCase==2) && offers==1 && (((drink.Stage=="PlayerOffering"&&now-changed>.15)||drink.Stage=="PlayerDrinking")||drink.Stage=="WithdrawingPlayerCup"||(drink.Stage=="WaitingToReoffer"&&(cupCase==2||now-changed<1.2)));
@@ -223,8 +299,12 @@ using System;using System.IO;using System.Linq;using UnityEditor;using UnityEdit
  Finish((ok?"PASS":"FAIL")+" male cup case="+cupCase+" offers="+offers+" withdrawals="+withdrawals+" drinks="+drink.DrinkingCount+" complete="+drink.CompletionCount+" hostNod="+observedDrinkNod+" trackingGap="+observedTrackingGap+" skipped="+drink.PlayerSkippedDrink+" maxSipRimError="+maxSipRimError);return;}
  }
  FeedHead(hmd,p.controlledCamera.parent.InverseTransformPoint(head),Quaternion.Inverse(p.controlledCamera.parent.rotation)*look,headTracked);
- Feed(left,hands.leftController,l,hands.leftPositionOffset,tracked,button || (pinch && useLeft));
- Feed(right,hands.rightController,r,hands.rightPositionOffset,tracked,button || (pinch && !useLeft));
+ Feed(left,hands.leftController,l,hands.leftPositionOffset,tracked,button || (pinch && useLeft),controlL);
+ // The seated male guest accepts with a rising edge on A. Leave the focused
+ // withdrawal/reoffer cases to their own input sequence.
+ bool acceptCup=!cupOnly && role==Gender.Male && stage=="Drink/PlayerOffering"
+     && now-changed>.7 && now-changed<1.3;
+ Feed(right,hands.rightController,r,hands.rightPositionOffset,tracked,button || acceptCup || (pinch && !useLeft),controlR);
  if(cupOnly&&drink.Stage=="Complete"){Note("Cup check: drinks="+drink.DrinkingCount+" count="+drink.CompletionCount+" handError="+drink.HostHandError+" rimError="+drink.RimError);Finish("PASS actual Simulator cup input");return;}
  if (dep.Stage == "ExperienceComplete")
  {
@@ -346,5 +426,5 @@ using System;using System.IO;using System.Linq;using UnityEditor;using UnityEdit
  drink.BeginLocalTest();
  }
  static void FeedHead(XRSimulatedHMD hmd,Vector3 position,Quaternion rotation,bool tracked=true){var state=new XRSimulatedHMDState();state.Reset();state.isTracked=tracked;state.trackingState=tracked?3:0;state.centerEyePosition=state.devicePosition=position;state.centerEyeRotation=state.deviceRotation=rotation;InputState.Change(hmd,state);var sim=UnityEngine.Object.FindFirstObjectByType<XRDeviceSimulator>();if(sim){var f=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;sim.GetType().GetField("m_HMDState",f).SetValue(sim,state);sim.GetType().GetField("m_HMDIsTracked",f).SetValue(sim,tracked);}}
- static void Feed(XRSimulatedController device,Transform controller,Vector3 wrist,Vector3 offset,bool tracked,bool button){var s=new XRSimulatedControllerState();s.Reset();s.isTracked=tracked;s.trackingState=tracked?3:0;s.devicePosition=controller.parent.InverseTransformPoint(wrist-controller.TransformVector(offset));s.deviceRotation=Quaternion.Inverse(controller.parent.rotation)*controller.rotation;s=s.WithButton(ControllerButton.PrimaryButton,button);InputState.Change(device,s);var sim=UnityEngine.Object.FindFirstObjectByType<XRDeviceSimulator>();if(sim){var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;sim.GetType().GetField("m_PrimaryButtonInput",flags).SetValue(sim,button);var field=device.usages.Contains(UnityEngine.InputSystem.CommonUsages.LeftHand)?"m_LeftControllerState":"m_RightControllerState";sim.GetType().GetField(field,flags).SetValue(sim,s);}}
+ static void Feed(XRSimulatedController device,Transform controller,Vector3 wrist,Vector3 offset,bool tracked,bool button,Quaternion? orientation=null){var s=new XRSimulatedControllerState();s.Reset();s.isTracked=tracked;s.trackingState=tracked?3:0;s.devicePosition=controller.parent.InverseTransformPoint(wrist-(orientation.HasValue?orientation.Value*Vector3.Scale(controller.lossyScale,offset):controller.TransformVector(offset)));s.deviceRotation=Quaternion.Inverse(controller.parent.rotation)*(orientation??controller.rotation);s=s.WithButton(ControllerButton.PrimaryButton,button);InputState.Change(device,s);var sim=UnityEngine.Object.FindFirstObjectByType<XRDeviceSimulator>();if(sim){var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;sim.GetType().GetField("m_PrimaryButtonInput",flags).SetValue(sim,button);var field=device.usages.Contains(UnityEngine.InputSystem.CommonUsages.LeftHand)?"m_LeftControllerState":"m_RightControllerState";sim.GetType().GetField(field,flags).SetValue(sim,s);}}
 }

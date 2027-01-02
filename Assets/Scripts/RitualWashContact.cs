@@ -77,6 +77,12 @@ public partial class RitualWashPreview
         ui.gameObject.SetActive(true);
     }
 
+    Material washText;
+    void OnDestroy()
+    {
+        if(washText) Destroy(washText);
+    }
+
     void MakeUI()
     {
         var go=new GameObject("WashInstructions");
@@ -84,14 +90,27 @@ public partial class RitualWashPreview
         var canvas=go.AddComponent<Canvas>();
         canvas.renderMode=RenderMode.WorldSpace;
         var rect=go.GetComponent<RectTransform>();
-        rect.sizeDelta=new Vector2(650,120);
+        rect.sizeDelta=new Vector2(490,64);
+        canvas.sortingOrder=110;
+        var back=go.AddComponent<UnityEngine.UI.Image>();
+        back.raycastTarget=false;
+        back.color=new Color(.025f,.035f,.07f,.86f);
+        back.material=Resources.Load<Material>("UI/RitualProgressOverlay");
         rect.localScale=Vector3.one*.001f;
         ui=rect;
         var text=new GameObject("Text");
         text.transform.SetParent(rect,false);
         prompt=text.AddComponent<TextMeshProUGUI>();
         prompt.rectTransform.sizeDelta=rect.sizeDelta;
-        prompt.fontSize=29;
+        prompt.fontSize=26;
+        var overlay=Resources.Load<Material>("UI/WashTextOverlay");
+        if(overlay && prompt.fontSharedMaterial)
+        {
+            washText=new Material(prompt.fontSharedMaterial);
+            washText.shader=overlay.shader;
+            washText.renderQueue=overlay.renderQueue;
+            prompt.fontSharedMaterial=washText;
+        }
         prompt.alignment=TextAlignmentOptions.Center;
         prompt.raycastTarget=false;
     }
@@ -176,9 +195,14 @@ public partial class RitualWashPreview
                 SampleControllers(valid);
             }
         }
+        if (lip && !drying && valid)
+        {
+            KeepSleeveClear(true, ref guestL, ref posedL);
+            KeepSleeveClear(false, ref guestR, ref posedR);
+        }
         if (HintVisible && eye)
         {
-            ui.position=eye.position+eye.forward*.86f-eye.up*.18f;
+            ui.position=eye.position+eye.forward*.92f+eye.up*.215f;
             ui.rotation=eye.rotation;
         }
         if (ownsBasin)
@@ -278,10 +302,35 @@ public partial class RitualWashPreview
     }
 
 
+    RitualPoseLimb guestL, guestR;
+    bool posedL, posedR;
+
+    // Bend the elbow out over the rim while preserving the tracked wrist pose.
+    void KeepSleeveClear(bool left, ref RitualPoseLimb arm, ref bool posed)
+    {
+        if (!(left ? hands.TracksLeftWrist : hands.TracksRightWrist)) return;
+        var body=player.playerAnimator;
+        var hand=body.GetBoneTransform(left?HumanBodyBones.LeftHand:HumanBodyBones.RightHand);
+        var delta=hand.position-BasinCenter();
+        float near=1f-Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.15f,.29f,delta.magnitude));
+        if (near<=0f) return;
+        if (arm==null) arm=new RitualPoseLimb(body,
+            left?HumanBodyBones.LeftUpperArm:HumanBodyBones.RightUpperArm,
+            left?HumanBodyBones.LeftLowerArm:HumanBodyBones.RightLowerArm,
+            left?HumanBodyBones.LeftHand:HumanBodyBones.RightHand,Vector3.down);
+        arm.Pole=RitualArrivalPlacement.SeatRight(player)*(left?-1f:1f)-Vector3.up*.21f;
+        arm.Capture();
+        arm.Pin(near);
+        posed=true;
+    }
+
     RitualPoseLimb armL,armR;
     bool corrected;
     void Update()
     {
+        if (posedL) guestL.Restore();
+        if (posedR) guestR.Restore();
+        posedL=posedR=false;
         if (!corrected) return;
         armL.Restore();
         armR.Restore();
