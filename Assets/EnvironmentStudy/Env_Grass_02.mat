@@ -31,7 +31,7 @@ Material:
     m_Floats:
     - _Cutoff: 0.46
     m_Colors:
-    - _Color: {r: 0.3398192, g: 0.3584906, b: 0, a: 1}
-    - _Tip: {r: 0.5130752, g: 0.5660378, b: 0, a: 1}
+    - _Color: {r: 0.25, g: 0.29, b: 0.15, a: 1}
+    - _Tip: {r: 0.39, g: 0.43, b: 0.24, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

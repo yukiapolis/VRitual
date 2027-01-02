@@ -4,36 +4,68 @@ using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.UI;
 
 /// <summary>
-/// Builds starry-sky sanctuary WorldSpace dialogue bubbles & themed cards with procedural
-/// 9-slice rounded corners and delicate warm-gold borders (no ugly hard-edged boxes!).
+/// Builds unified VRitual WorldSpace sanctuary cards matching the Courtyard deep-teal
+/// and antique-gold starburst design system (with procedural fallback if sprites are missing).
 /// </summary>
 public static class RitualOrientationPanel
 {
     private static Sprite cachedPanelSprite;
-    private static Sprite cachedButtonSprite;
+    private static Sprite cachedButtonNormal;
+    private static Sprite cachedButtonHighlight;
+    private static Sprite cachedButtonPressed;
+    private static bool themeLoaded;
+
+    private static readonly Color InkWarmIvory = new Color32(255, 246, 220, 255);
+    private static readonly Color BodyMistTeal = new Color32(215, 234, 229, 255);
+    private static readonly Color AccentGold = new Color32(226, 189, 121, 255);
+
+    private static void EnsureThemeSprites()
+    {
+        if (themeLoaded) return;
+        themeLoaded = true;
+        cachedPanelSprite = Resources.Load<Sprite>("UI/Theme/RitualOrientationPanel");
+        cachedButtonNormal = Resources.Load<Sprite>("UI/Theme/Button_Normal");
+        cachedButtonHighlight = Resources.Load<Sprite>("UI/Theme/Button_Highlight");
+        cachedButtonPressed = Resources.Load<Sprite>("UI/Theme/Button_Pressed");
+    }
 
     public static Sprite GetRoundedPanelSprite()
     {
+        EnsureThemeSprites();
         if (cachedPanelSprite) return cachedPanelSprite;
         cachedPanelSprite = CreateRoundedBorderSprite(
             128, 128, 22, 3,
-            new Color(0.055f, 0.072f, 0.135f, 0.90f),
-            new Color(0.91f, 0.79f, 0.53f, 0.52f));
+            new Color(0.051f, 0.176f, 0.204f, 0.94f),
+            new Color(0.886f, 0.741f, 0.475f, 0.75f));
         return cachedPanelSprite;
     }
 
     public static Sprite GetRoundedButtonSprite()
     {
-        if (cachedButtonSprite) return cachedButtonSprite;
-        cachedButtonSprite = CreateRoundedBorderSprite(
+        EnsureThemeSprites();
+        if (cachedButtonNormal) return cachedButtonNormal;
+        cachedButtonNormal = CreateRoundedBorderSprite(
             128, 64, 16, 2,
-            new Color(0.14f, 0.24f, 0.34f, 0.96f),
-            new Color(0.93f, 0.81f, 0.54f, 0.78f));
-        return cachedButtonSprite;
+            new Color(0.110f, 0.275f, 0.285f, 0.96f),
+            new Color(0.886f, 0.741f, 0.475f, 0.85f));
+        return cachedButtonNormal;
+    }
+
+    private static void ApplySlicedSprite(Image image, Sprite sprite, float targetWidth)
+    {
+        if (!image || !sprite) return;
+        image.sprite = sprite;
+        image.type = Image.Type.Sliced;
+        image.color = Color.white;
+        image.preserveAspect = false;
+        if (targetWidth > 1f)
+            image.pixelsPerUnitMultiplier = sprite.rect.width / targetWidth;
     }
 
     public static RectTransform Create(Transform parent, Camera camera, out TMP_Text title, out TMP_Text body, out Button next, out TMP_Text nextLabel)
     {
+        EnsureThemeSprites();
+
         var go = new GameObject("OrientationPanel", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup), typeof(TrackedDeviceGraphicRaycaster));
         go.transform.SetParent(parent, false);
         var canvas = go.GetComponent<Canvas>();
@@ -42,56 +74,74 @@ public static class RitualOrientationPanel
         canvas.sortingOrder = 20;
 
         var rect = go.GetComponent<RectTransform>();
-        rect.sizeDelta = new Vector2(880, 520);
-        rect.localScale = Vector3.one * 0.00125f;
+        const float panelW = 880f;
+        const float panelH = 520f;
+        rect.sizeDelta = new Vector2(panelW, panelH);
+        rect.localScale = Vector3.one * 0.00118f;
 
         var bg = go.AddComponent<Image>();
-        bg.sprite = GetRoundedPanelSprite();
-        bg.type = Image.Type.Sliced;
-        bg.color = Color.white;
+        ApplySlicedSprite(bg, GetRoundedPanelSprite(), panelW);
 
-        // Subtle warm-gold speaker badge at top
-        var badge = Text(rect, "SpeakerBadge", new Vector2(0, 212), new Vector2(760, 36), 21);
+        // Subtle antique-gold eyebrow badge at top
+        var badge = Text(rect, "SpeakerBadge", new Vector2(0, 198), new Vector2(680, 36), 20);
         badge.text = "•  TRIBAL GUIDE  •";
-        badge.color = new Color(0.93f, 0.81f, 0.54f, 0.95f);
+        badge.color = AccentGold;
         badge.characterSpacing = 6f;
 
-        // Delicate gold divider rule
+        // Delicate antique-gold divider rule (matching CourtyardPolishUI proportions)
         var rule = new GameObject("GoldRule", typeof(RectTransform), typeof(Image));
         rule.transform.SetParent(rect, false);
         var rr = rule.GetComponent<RectTransform>();
-        rr.sizeDelta = new Vector2(540, 2);
-        rr.anchoredPosition = new Vector2(0, 184);
-        rule.GetComponent<Image>().color = new Color(0.91f, 0.79f, 0.53f, 0.35f);
+        rr.sizeDelta = new Vector2(220, 2);
+        rr.anchoredPosition = new Vector2(0, 166);
+        var ruleImg = rule.GetComponent<Image>();
+        ruleImg.color = AccentGold;
+        ruleImg.raycastTarget = false;
 
-        title = Text(rect, "Title", new Vector2(0, 134), new Vector2(780, 68), 38);
-        title.fontStyle = FontStyles.Bold;
-        title.color = new Color(0.97f, 0.96f, 0.94f, 1f);
+        title = Text(rect, "Title", new Vector2(0, 102), new Vector2(720, 68), 42);
+        title.fontStyle = FontStyles.Normal;
+        title.color = InkWarmIvory;
 
-        body = Text(rect, "Instructions", new Vector2(0, -12), new Vector2(760, 200), 29);
-        body.color = new Color(0.86f, 0.89f, 0.96f, 0.96f);
+        body = Text(rect, "Instructions", new Vector2(0, -14), new Vector2(700, 156), 29);
+        body.color = BodyMistTeal;
         body.lineSpacing = 8f;
 
+        const float btnW = 460f;
+        const float btnH = 88f;
         var b = new GameObject("Continue", typeof(RectTransform), typeof(Image), typeof(Button));
         b.transform.SetParent(rect, false);
         var br = b.GetComponent<RectTransform>();
-        br.sizeDelta = new Vector2(540, 76);
-        br.anchoredPosition = new Vector2(0, -182);
+        br.sizeDelta = new Vector2(btnW, btnH);
+        br.anchoredPosition = new Vector2(0, -156);
         var bImg = b.GetComponent<Image>();
-        bImg.sprite = GetRoundedButtonSprite();
-        bImg.type = Image.Type.Sliced;
-        bImg.color = Color.white;
+        var btnNormal = GetRoundedButtonSprite();
+        ApplySlicedSprite(bImg, btnNormal, btnW);
 
         next = b.GetComponent<Button>();
-        var cb = next.colors;
-        cb.normalColor = Color.white;
-        cb.highlightedColor = new Color(1.15f, 1.12f, 1.04f, 1f);
-        cb.pressedColor = new Color(0.82f, 0.82f, 0.86f, 1f);
-        next.colors = cb;
+        next.targetGraphic = bImg;
+        if (cachedButtonHighlight && cachedButtonPressed)
+        {
+            next.transition = Selectable.Transition.SpriteSwap;
+            next.spriteState = new SpriteState
+            {
+                highlightedSprite = cachedButtonHighlight,
+                selectedSprite = cachedButtonHighlight,
+                pressedSprite = cachedButtonPressed,
+                disabledSprite = btnNormal
+            };
+        }
+        else
+        {
+            var cb = next.colors;
+            cb.normalColor = Color.white;
+            cb.highlightedColor = new Color(1.14f, 1.12f, 1.04f, 1f);
+            cb.pressedColor = new Color(0.84f, 0.86f, 0.88f, 1f);
+            next.colors = cb;
+        }
 
-        nextLabel = Text(br, "Label", Vector2.zero, new Vector2(500, 64), 28);
-        nextLabel.fontStyle = FontStyles.Bold;
-        nextLabel.color = new Color(0.98f, 0.94f, 0.84f, 1f);
+        nextLabel = Text(br, "Label", Vector2.zero, new Vector2(360, 64), 29);
+        nextLabel.fontStyle = FontStyles.Normal;
+        nextLabel.color = InkWarmIvory;
 
         return rect;
     }
@@ -99,12 +149,12 @@ public static class RitualOrientationPanel
     public static void StyleRolePanel(SelectPanel panel)
     {
         if (!panel) return;
+        EnsureThemeSprites();
         var rootImg = panel.GetComponent<Image>();
         if (rootImg)
         {
-            rootImg.sprite = GetRoundedPanelSprite();
-            rootImg.type = Image.Type.Sliced;
-            rootImg.color = Color.white;
+            float w = rootImg.rectTransform.rect.width > 1f ? rootImg.rectTransform.rect.width : 1000f;
+            ApplySlicedSprite(rootImg, GetRoundedPanelSprite(), w);
         }
         foreach (var btn in new[] { panel.MaleBtn, panel.WomanBtn })
         {
@@ -113,15 +163,14 @@ public static class RitualOrientationPanel
             // Preserve authored Boy/Girl figure silhouette sprites; only style untextured fallback buttons.
             if (img && img.sprite == null)
             {
-                img.sprite = GetRoundedButtonSprite();
-                img.type = Image.Type.Sliced;
-                img.color = Color.white;
+                float bw = img.rectTransform.rect.width > 1f ? img.rectTransform.rect.width : 304f;
+                ApplySlicedSprite(img, GetRoundedButtonSprite(), bw);
             }
             var tmp = btn.GetComponentInChildren<TMP_Text>(true);
             if (tmp)
             {
-                tmp.color = new Color(0.98f, 0.94f, 0.84f, 1f);
-                tmp.fontStyle = FontStyles.Bold;
+                tmp.color = InkWarmIvory;
+                tmp.fontStyle = FontStyles.Normal;
             }
         }
     }
