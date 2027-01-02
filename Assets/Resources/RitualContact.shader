@@ -15,7 +15,8 @@ Shader "VRitual/Contact"
             Name "UniversalForward"
             Tags { "LightMode"="UniversalForward" }
             Cull Off ZWrite Off ZTest LEqual
-            Blend SrcAlpha OneMinusSrcAlpha
+            ColorMask RGB
+            Blend DstColor Zero
 
             HLSLPROGRAM
             #pragma vertex vert
@@ -56,7 +57,10 @@ Shader "VRitual/Contact"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(IN);
 
                 half edge = saturate(1.0h - dot(IN.uv.xy, IN.uv.xy));
-                return half4(0.013h, 0.012h, 0.026h, edge * edge * edge * IN.uv.z);
+                half softCore = smoothstep(0.0h, 0.85h, edge);
+                half alpha = saturate(softCore * softCore * IN.uv.z * 1.45h);
+                half3 shadowTint = lerp(half3(1.0h, 1.0h, 1.0h), half3(0.10h, 0.09h, 0.16h), alpha);
+                return half4(shadowTint, 1.0h);
             }
             ENDHLSL
         }
