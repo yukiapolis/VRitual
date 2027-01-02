@@ -304,7 +304,7 @@ public sealed class RitualArrivalPlacement : MonoBehaviour
         }
     }
 
-    void PositionPanel(Transform camera){var forward=Vector3.ProjectOnPlane(camera.forward,Vector3.up).normalized;panel.position=camera.position+forward*1.5f-Vector3.up*.3f;panel.rotation=Quaternion.LookRotation(forward);}
+    void PositionPanel(Transform camera){var forward=Vector3.ProjectOnPlane(camera.forward,Vector3.up).normalized;panel.position=camera.position+forward*1.68f-Vector3.up*.02f;panel.rotation=Quaternion.LookRotation(forward);}
     public static Transform Seat(PlayerController p)=>RitualSession.SelectedGender==Gender.Male?p.playerMaleSeatPoint:p.playerFemaleFloorPoint;
     public static Vector3 SeatPosition(PlayerController p)=>Seat(p)?Seat(p).position:p.playerRigRoot.position;
     public static Vector3 SeatRight(PlayerController p)=>Seat(p)?Seat(p).right:p.playerRigRoot.right;
